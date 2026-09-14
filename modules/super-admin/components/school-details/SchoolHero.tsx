@@ -99,13 +99,15 @@ export function SchoolHero({ data }: { data: schoolHeroProps }) {
           <p className="text-sm text-black/50 my-0.5">Affiliation No : {data?.affiliationNo}</p>
         </div>
 
-        <div className="py-2 text-xs flex items-center gap-2">
-          {data?.tags?.map((tag, index) => (
-            <h1 key={index} className="px-2.5 py-1 bg-gray-50 ring ring-light-border rounded-full text-black/50 flex items-center gap-2">
-              # {tag}
-            </h1>
-          ))}
-        </div>
+        {Array.isArray(data?.tags) && data.tags.length > 0 && (
+          <div className="py-2 text-xs flex items-center gap-2">
+            {data.tags.map((tag, index) => (
+              <h1 key={index} className="px-2.5 py-1 bg-gray-50 ring ring-light-border rounded-full text-black/50 flex items-center gap-2">
+                # {tag}
+              </h1>
+            ))}
+          </div>
+        )}
 
         <div className="py-2 flex items-center gap-2">
           <Link href={`/schools/edit/${data?.slug}`} className="text-sm rounded-md py-1.5 px-3 flex items-center gap-1 border border-light-border text-black/90 hover:bg-gray-100 transition cursor-pointer">

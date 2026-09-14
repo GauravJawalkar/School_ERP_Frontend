@@ -8,10 +8,32 @@ interface SchoolAcademicsSectionProps {
   data: any
 }
 
+const normalizeStringArray = (val: any): string[] => {
+  if (!val) return []
+  if (Array.isArray(val)) return val.map(String).map(s => s.trim()).filter(Boolean)
+  if (typeof val === "string") {
+    const trimmed = val.trim()
+    if (!trimmed) return []
+    if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+      try {
+        const parsed = JSON.parse(trimmed)
+        if (Array.isArray(parsed)) {
+          return parsed.map(String).map(s => s.trim()).filter(Boolean)
+        }
+      } catch {}
+    }
+    return trimmed.split(",").map(s => s.trim()).filter(Boolean)
+  }
+  return []
+}
+
 export function SchoolAcademicsSection({ data }: SchoolAcademicsSectionProps) {
   const contactInfo = data?.contactInfo || {}
   const additionalInfo = data?.additionalInfo || {}
   const addressDetails = contactInfo?.address_details || {}
+
+  const boardsAffiliated = normalizeStringArray(additionalInfo?.boardsAffiliated)
+  const coreValues = normalizeStringArray(additionalInfo?.coreValues)
 
   return (
     <div className="border border-light-border bg-white rounded-xl p-5 shadow-xs space-y-5">
@@ -30,8 +52,8 @@ export function SchoolAcademicsSection({ data }: SchoolAcademicsSectionProps) {
           Affiliated Boards
         </h4>
         <div className="flex flex-wrap gap-1.5 pt-0.5">
-          {additionalInfo?.boardsAffiliated && additionalInfo.boardsAffiliated.length > 0 ? (
-            additionalInfo.boardsAffiliated.map((board: string, i: number) => (
+          {boardsAffiliated.length > 0 ? (
+            boardsAffiliated.map((board: string, i: number) => (
               <span
                 key={i}
                 className="text-xs bg-neutral-100 text-black/75 border border-light-border px-2.5 py-0.5 rounded-full font-medium"
@@ -125,7 +147,7 @@ export function SchoolAcademicsSection({ data }: SchoolAcademicsSectionProps) {
         </div>
       </div>
 
-      {(additionalInfo?.missionStatement || additionalInfo?.visionStatement || (additionalInfo?.coreValues && additionalInfo.coreValues.length > 0)) && (
+      {(additionalInfo?.missionStatement || additionalInfo?.visionStatement || coreValues.length > 0) && (
         <div className="space-y-3 pt-1">
           <h4 className="text-[11px] font-semibold text-black/50 uppercase tracking-wider flex items-center gap-1.5">
             <FileText size={12} /> Identity & Values
@@ -142,11 +164,11 @@ export function SchoolAcademicsSection({ data }: SchoolAcademicsSectionProps) {
               "{additionalInfo.missionStatement}"
             </div>
           )}
-          {additionalInfo?.coreValues && additionalInfo.coreValues.length > 0 && (
+          {coreValues.length > 0 && (
             <div className="pt-1">
               <p className="font-semibold text-black/50 text-[10px] uppercase tracking-wider mb-1.5">Core Values</p>
               <div className="flex flex-wrap gap-1.5">
-                {additionalInfo.coreValues.map((value: string, index: number) => (
+                {coreValues.map((value: string, index: number) => (
                   <span key={index} className="text-[10px] bg-black text-white px-2 py-0.5 rounded-sm font-semibold tracking-wide uppercase">
                     {value}
                   </span>
