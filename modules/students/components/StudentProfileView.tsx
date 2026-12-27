@@ -123,14 +123,24 @@ export default function StudentProfileView({
 
             {/* Summary KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs">
-                    <p className="text-[10px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1.5">
-                        <GraduationCap size={13} /> Enrollments
-                    </p>
-                    <p className="text-xl font-bold text-black mt-1 tabular-nums">
-                        {student.enrollmentHistory.length}
-                    </p>
-                    <p className="text-[11px] text-black/50 mt-0.5">Academic sessions recorded</p>
+                <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <p className="text-[10px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1.5">
+                            <GraduationCap size={13} /> Enrollments
+                        </p>
+                        <p className="text-xl font-bold text-black mt-1 tabular-nums">
+                            {student.enrollmentHistory.length}
+                        </p>
+                        <p className="text-[11px] text-black/50 mt-0.5">Academic sessions recorded</p>
+                    </div>
+                    <CanAccess permission="attendance.view">
+                        <Link
+                            href="/attendance"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-black hover:underline mt-2"
+                        >
+                            Open Attendance →
+                        </Link>
+                    </CanAccess>
                 </div>
                 <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs flex flex-col justify-between">
                     <div>

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Plus, Trash2, Pencil, Layers, CalendarClock, ReceiptText, Loader2, X } from "lucide-react";
+import { Plus, Trash2, Pencil, Layers, CalendarClock, ReceiptText, Loader2 } from "lucide-react";
 import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { usePermission } from "@/hooks/usePermission";
 import {
     DEFAULT_LATE_FINE_PER_DAY,
@@ -699,419 +700,473 @@ export default function FeeStructureManager({
                 />
             )}
 
-            {/* Modal: Add Fee Head */}
-            {showHeadModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <form
-                        onSubmit={handleCreateHead}
-                        className="bg-white rounded-2xl border border-light-border shadow-2xl w-full max-w-md overflow-hidden"
-                    >
-                        <div className="px-5 py-4 border-b border-light-border flex items-center justify-between">
-                            <h3 className="text-sm font-bold text-black">Add Fee Head</h3>
-                            <button type="button" onClick={() => setShowHeadModal(false)} className="cursor-pointer text-black/50 hover:text-black">
-                                <X size={16} />
-                            </button>
+            {/* Drawer: Add Fee Head */}
+            <SlideOverDrawer
+                isOpen={showHeadModal}
+                onClose={() => setShowHeadModal(false)}
+                title="Add Fee Head"
+                subtitle="Define a fee component such as tuition, transport, or exam fee"
+                icon={<ReceiptText size={15} />}
+                onSubmit={handleCreateHead}
+                footer={
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => setShowHeadModal(false)}
+                            className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={createFeeHead.isPending}
+                            className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                            {createFeeHead.isPending && <Loader2 size={13} className="animate-spin" />}
+                            Save Fee Head
+                        </button>
+                    </>
+                }
+            >
+                <div className="space-y-4 text-xs">
+                    <div>
+                        <label className="font-semibold block mb-1.5">Fee Name *</label>
+                        <input
+                            type="text"
+                            value={headForm.feeName}
+                            onChange={(e) => setHeadForm({ ...headForm, feeName: e.target.value })}
+                            placeholder="e.g. Tuition Fee"
+                            className="w-full h-10 px-3 rounded-lg border border-light-border focus:outline-none focus:ring-2 focus:ring-black/10"
+                        />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="font-semibold block mb-1.5">Fee Type *</label>
+                            <select
+                                value={headForm.feeType}
+                                onChange={(e) => setHeadForm({ ...headForm, feeType: e.target.value as FeeType })}
+                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                            >
+                                {FEE_TYPE_OPTIONS.map((t) => (
+                                    <option key={t.value} value={t.value}>{t.label}</option>
+                                ))}
+                            </select>
                         </div>
-                        <div className="p-5 space-y-3 text-xs">
+                        <div>
+                            <label className="font-semibold block mb-1.5">Tax (%)</label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                value={headForm.taxPercentage}
+                                onChange={(e) => setHeadForm({ ...headForm, taxPercentage: e.target.value })}
+                                className="w-full h-10 px-3 rounded-lg border border-light-border tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10"
+                            />
+                        </div>
+                    </div>
+                    <div>
+                        <label className="font-semibold block mb-1.5">Description</label>
+                        <input
+                            type="text"
+                            value={headForm.description}
+                            onChange={(e) => setHeadForm({ ...headForm, description: e.target.value })}
+                            placeholder="Optional description"
+                            className="w-full h-10 px-3 rounded-lg border border-light-border focus:outline-none focus:ring-2 focus:ring-black/10"
+                        />
+                    </div>
+                    <label className="inline-flex items-center gap-2 font-semibold cursor-pointer pt-1">
+                        <input
+                            type="checkbox"
+                            checked={headForm.isRefundable}
+                            onChange={(e) => setHeadForm({ ...headForm, isRefundable: e.target.checked })}
+                            className="accent-black"
+                        />
+                        Refundable (e.g. caution deposit)
+                    </label>
+                    {headError && (
+                        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                            {headError}
+                        </div>
+                    )}
+                </div>
+            </SlideOverDrawer>
+
+            {/* Drawer: Add/Edit Fee Structure */}
+            <SlideOverDrawer
+                isOpen={showStructureModal}
+                onClose={() => setShowStructureModal(false)}
+                title={editingStructure ? "Edit Fee Structure" : "Add Class Fee Structure"}
+                subtitle="Configure fee amount and billing frequency for a class"
+                icon={<Layers size={15} />}
+                onSubmit={handleSaveStructure}
+                footer={
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => setShowStructureModal(false)}
+                            className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={createFeeStructure.isPending || updateFeeStructure.isPending}
+                            className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                            {(createFeeStructure.isPending || updateFeeStructure.isPending) && (
+                                <Loader2 size={13} className="animate-spin" />
+                            )}
+                            {editingStructure ? "Update Structure" : "Save Structure"}
+                        </button>
+                    </>
+                }
+            >
+                <div className="space-y-4 text-xs">
+                    {!editingStructure && (
+                        <>
                             <div>
-                                <label className="font-semibold block mb-1">Fee Name *</label>
-                                <input
-                                    type="text"
-                                    value={headForm.feeName}
-                                    onChange={(e) => setHeadForm({ ...headForm, feeName: e.target.value })}
-                                    placeholder="e.g. Tuition Fee"
-                                    className="w-full h-9 px-3 rounded-lg border border-light-border"
-                                />
+                                <label className="font-semibold block mb-1.5">Academic Year *</label>
+                                <select
+                                    value={structForm.academicYearId}
+                                    onChange={(e) => setStructForm({ ...structForm, academicYearId: e.target.value })}
+                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                                >
+                                    <option value="">Select academic year</option>
+                                    {academicYears.map((y) => (
+                                        <option key={y.id} value={y.id}>{y.name}</option>
+                                    ))}
+                                </select>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="font-semibold block mb-1">Fee Type *</label>
+                                    <label className="font-semibold block mb-1.5">Class *</label>
                                     <select
-                                        value={headForm.feeType}
-                                        onChange={(e) => setHeadForm({ ...headForm, feeType: e.target.value as FeeType })}
-                                        className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
+                                        value={structForm.classId}
+                                        onChange={(e) => setStructForm({ ...structForm, classId: e.target.value })}
+                                        className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
                                     >
-                                        {FEE_TYPE_OPTIONS.map((t) => (
-                                            <option key={t.value} value={t.value}>{t.label}</option>
+                                        <option value="">Select class</option>
+                                        {classes.map((c) => (
+                                            <option key={c.id} value={c.id}>Class {c.className}</option>
                                         ))}
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="font-semibold block mb-1">Tax (%)</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        max="100"
-                                        step="0.01"
-                                        value={headForm.taxPercentage}
-                                        onChange={(e) => setHeadForm({ ...headForm, taxPercentage: e.target.value })}
-                                        className="w-full h-9 px-3 rounded-lg border border-light-border tabular-nums"
-                                    />
-                                </div>
-                            </div>
-                            <div>
-                                <label className="font-semibold block mb-1">Description</label>
-                                <input
-                                    type="text"
-                                    value={headForm.description}
-                                    onChange={(e) => setHeadForm({ ...headForm, description: e.target.value })}
-                                    placeholder="Optional description"
-                                    className="w-full h-9 px-3 rounded-lg border border-light-border"
-                                />
-                            </div>
-                            <label className="inline-flex items-center gap-2 font-semibold cursor-pointer pt-1">
-                                <input
-                                    type="checkbox"
-                                    checked={headForm.isRefundable}
-                                    onChange={(e) => setHeadForm({ ...headForm, isRefundable: e.target.checked })}
-                                    className="accent-black"
-                                />
-                                Refundable (e.g. caution deposit)
-                            </label>
-                            {headError && <p className="text-rose-600 font-medium">{headError}</p>}
-                        </div>
-                        <div className="px-5 py-3.5 border-t border-light-border bg-neutral-50 flex justify-end gap-2">
-                            <button type="button" onClick={() => setShowHeadModal(false)} className="h-8 px-3 rounded-lg border border-light-border bg-white text-xs font-semibold cursor-pointer">Cancel</button>
-                            <button type="submit" disabled={createFeeHead.isPending} className="h-8 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
-                                {createFeeHead.isPending && <Loader2 size={12} className="animate-spin" />} Save Fee Head
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            )}
-
-            {/* Modal: Add/Edit Fee Structure */}
-            {showStructureModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <form
-                        onSubmit={handleSaveStructure}
-                        className="bg-white rounded-2xl border border-light-border shadow-2xl w-full max-w-md overflow-hidden"
-                    >
-                        <div className="px-5 py-4 border-b border-light-border flex items-center justify-between">
-                            <h3 className="text-sm font-bold text-black">
-                                {editingStructure ? "Edit Fee Structure" : "Add Class Fee Structure"}
-                            </h3>
-                            <button type="button" onClick={() => setShowStructureModal(false)} className="cursor-pointer text-black/50 hover:text-black">
-                                <X size={16} />
-                            </button>
-                        </div>
-                        <div className="p-5 space-y-3 text-xs">
-                            {!editingStructure && (
-                                <>
-                                    <div>
-                                        <label className="font-semibold block mb-1">Academic Year *</label>
-                                        <select
-                                            value={structForm.academicYearId}
-                                            onChange={(e) => setStructForm({ ...structForm, academicYearId: e.target.value })}
-                                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                        >
-                                            <option value="">Select academic year</option>
-                                            {academicYears.map((y) => (
-                                                <option key={y.id} value={y.id}>{y.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="font-semibold block mb-1">Class *</label>
-                                            <select
-                                                value={structForm.classId}
-                                                onChange={(e) => setStructForm({ ...structForm, classId: e.target.value })}
-                                                className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                            >
-                                                <option value="">Select class</option>
-                                                {classes.map((c) => (
-                                                    <option key={c.id} value={c.id}>Class {c.className}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="font-semibold block mb-1">Fee Head *</label>
-                                            <select
-                                                value={structForm.feeHeadId}
-                                                onChange={(e) => setStructForm({ ...structForm, feeHeadId: e.target.value })}
-                                                className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                            >
-                                                <option value="">Select fee head</option>
-                                                {feeHeads.map((h) => (
-                                                    <option key={h.id} value={h.id}>{h.feeName}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="font-semibold block mb-1">Amount (₹) *</label>
-                                    <input
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
-                                        value={structForm.amount}
-                                        onChange={(e) => setStructForm({ ...structForm, amount: e.target.value })}
-                                        className="w-full h-9 px-3 rounded-lg border border-light-border tabular-nums"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="font-semibold block mb-1">Frequency *</label>
+                                    <label className="font-semibold block mb-1.5">Fee Head *</label>
                                     <select
-                                        value={structForm.frequency}
-                                        onChange={(e) => setStructForm({ ...structForm, frequency: e.target.value as FeeFrequency })}
-                                        className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
+                                        value={structForm.feeHeadId}
+                                        onChange={(e) => setStructForm({ ...structForm, feeHeadId: e.target.value })}
+                                        className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
                                     >
-                                        {FEE_FREQUENCY_OPTIONS.map((f) => (
-                                            <option key={f.value} value={f.value}>{f.label}</option>
+                                        <option value="">Select fee head</option>
+                                        {feeHeads.map((h) => (
+                                            <option key={h.id} value={h.id}>{h.feeName}</option>
                                         ))}
                                     </select>
                                 </div>
                             </div>
-                            <label className="inline-flex items-center gap-2 font-semibold cursor-pointer pt-1">
-                                <input
-                                    type="checkbox"
-                                    checked={structForm.isCompulsory}
-                                    onChange={(e) => setStructForm({ ...structForm, isCompulsory: e.target.checked })}
-                                    className="accent-black"
-                                />
-                                Compulsory for all students in this class
-                            </label>
-                            {structError && <p className="text-rose-600 font-medium">{structError}</p>}
+                        </>
+                    )}
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="font-semibold block mb-1.5">Amount (₹) *</label>
+                            <input
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                value={structForm.amount}
+                                onChange={(e) => setStructForm({ ...structForm, amount: e.target.value })}
+                                className="w-full h-10 px-3 rounded-lg border border-light-border tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10"
+                            />
                         </div>
-                        <div className="px-5 py-3.5 border-t border-light-border bg-neutral-50 flex justify-end gap-2">
-                            <button type="button" onClick={() => setShowStructureModal(false)} className="h-8 px-3 rounded-lg border border-light-border bg-white text-xs font-semibold cursor-pointer">Cancel</button>
-                            <button type="submit" disabled={createFeeStructure.isPending || updateFeeStructure.isPending} className="h-8 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
-                                {(createFeeStructure.isPending || updateFeeStructure.isPending) && <Loader2 size={12} className="animate-spin" />}
-                                {editingStructure ? "Update Structure" : "Save Structure"}
-                            </button>
+                        <div>
+                            <label className="font-semibold block mb-1.5">Frequency *</label>
+                            <select
+                                value={structForm.frequency}
+                                onChange={(e) => setStructForm({ ...structForm, frequency: e.target.value as FeeFrequency })}
+                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                            >
+                                {FEE_FREQUENCY_OPTIONS.map((f) => (
+                                    <option key={f.value} value={f.value}>{f.label}</option>
+                                ))}
+                            </select>
                         </div>
-                    </form>
+                    </div>
+                    <label className="inline-flex items-center gap-2 font-semibold cursor-pointer pt-1">
+                        <input
+                            type="checkbox"
+                            checked={structForm.isCompulsory}
+                            onChange={(e) => setStructForm({ ...structForm, isCompulsory: e.target.checked })}
+                            className="accent-black"
+                        />
+                        Compulsory for all students in this class
+                    </label>
+                    {structError && (
+                        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                            {structError}
+                        </div>
+                    )}
                 </div>
-            )}
+            </SlideOverDrawer>
 
-            {/* Modal: Add/Edit Installment */}
-            {showInstallmentModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <form
-                        onSubmit={handleSaveInstallment}
-                        className="bg-white rounded-2xl border border-light-border shadow-2xl w-full max-w-md overflow-hidden"
-                    >
-                        <div className="px-5 py-4 border-b border-light-border flex items-center justify-between">
-                            <h3 className="text-sm font-bold text-black">
-                                {editingInstallment ? "Edit Installment & Late Fine" : "Add Fee Installment"}
-                            </h3>
-                            <button type="button" onClick={() => setShowInstallmentModal(false)} className="cursor-pointer text-black/50 hover:text-black">
-                                <X size={16} />
-                            </button>
-                        </div>
-                        <div className="p-5 space-y-3 text-xs">
-                            {!editingInstallment && (
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label className="font-semibold block mb-1">Academic Year *</label>
-                                        <select
-                                            value={instForm.academicYearId}
-                                            onChange={(e) => setInstForm({ ...instForm, academicYearId: e.target.value })}
-                                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                        >
-                                            <option value="">Select year</option>
-                                            {academicYears.map((y) => (
-                                                <option key={y.id} value={y.id}>{y.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label className="font-semibold block mb-1">Installment # *</label>
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            value={instForm.installmentNumber}
-                                            onChange={(e) => setInstForm({ ...instForm, installmentNumber: e.target.value })}
-                                            className="w-full h-9 px-3 rounded-lg border border-light-border tabular-nums"
-                                        />
-                                    </div>
-                                </div>
+            {/* Drawer: Add/Edit Installment */}
+            <SlideOverDrawer
+                isOpen={showInstallmentModal}
+                onClose={() => setShowInstallmentModal(false)}
+                title={editingInstallment ? "Edit Installment & Late Fine" : "Add Fee Installment"}
+                subtitle={`Default late fine is ₹${DEFAULT_LATE_FINE_PER_DAY}/day — customize per school`}
+                icon={<CalendarClock size={15} />}
+                onSubmit={handleSaveInstallment}
+                footer={
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => setShowInstallmentModal(false)}
+                            className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={createInstallment.isPending || updateInstallment.isPending}
+                            className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                            {(createInstallment.isPending || updateInstallment.isPending) && (
+                                <Loader2 size={13} className="animate-spin" />
                             )}
+                            {editingInstallment ? "Update Installment" : "Save Installment"}
+                        </button>
+                    </>
+                }
+            >
+                <div className="space-y-4 text-xs">
+                    {!editingInstallment && (
+                        <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="font-semibold block mb-1">Installment Name *</label>
+                                <label className="font-semibold block mb-1.5">Academic Year *</label>
+                                <select
+                                    value={instForm.academicYearId}
+                                    onChange={(e) => setInstForm({ ...instForm, academicYearId: e.target.value })}
+                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                                >
+                                    <option value="">Select year</option>
+                                    {academicYears.map((y) => (
+                                        <option key={y.id} value={y.id}>{y.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="font-semibold block mb-1.5">Installment # *</label>
                                 <input
-                                    type="text"
-                                    value={instForm.name}
-                                    onChange={(e) => setInstForm({ ...instForm, name: e.target.value })}
-                                    placeholder="e.g. Quarter 1 (Apr - Jun)"
-                                    className="w-full h-9 px-3 rounded-lg border border-light-border"
+                                    type="number"
+                                    min="1"
+                                    value={instForm.installmentNumber}
+                                    onChange={(e) => setInstForm({ ...instForm, installmentNumber: e.target.value })}
+                                    className="w-full h-10 px-3 rounded-lg border border-light-border tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10"
                                 />
                             </div>
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="font-semibold block mb-1">Due Date *</label>
-                                    <input
-                                        type="date"
-                                        value={instForm.dueDate}
-                                        onChange={(e) => setInstForm({ ...instForm, dueDate: e.target.value })}
-                                        className="w-full h-9 px-2.5 rounded-lg border border-light-border tabular-nums"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="font-semibold block mb-1">Late Fine Start Date</label>
-                                    <input
-                                        type="date"
-                                        value={instForm.lateFeeStartDate}
-                                        onChange={(e) => setInstForm({ ...instForm, lateFeeStartDate: e.target.value })}
-                                        className="w-full h-9 px-2.5 rounded-lg border border-light-border tabular-nums"
-                                    />
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="font-semibold block mb-1">Fine Per Day (₹)</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        value={instForm.finePerDay}
-                                        onChange={(e) => setInstForm({ ...instForm, finePerDay: e.target.value })}
-                                        className="w-full h-9 px-3 rounded-lg border border-light-border tabular-nums"
-                                    />
-                                    <p className="text-[10px] text-black/45 mt-0.5">Default ₹{DEFAULT_LATE_FINE_PER_DAY}/day</p>
-                                </div>
-                                <div>
-                                    <label className="font-semibold block mb-1">Max Fine Cap (₹)</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        value={instForm.maxFine}
-                                        onChange={(e) => setInstForm({ ...instForm, maxFine: e.target.value })}
-                                        placeholder="Optional cap"
-                                        className="w-full h-9 px-3 rounded-lg border border-light-border tabular-nums"
-                                    />
-                                </div>
-                            </div>
-                            {instError && <p className="text-rose-600 font-medium">{instError}</p>}
                         </div>
-                        <div className="px-5 py-3.5 border-t border-light-border bg-neutral-50 flex justify-end gap-2">
-                            <button type="button" onClick={() => setShowInstallmentModal(false)} className="h-8 px-3 rounded-lg border border-light-border bg-white text-xs font-semibold cursor-pointer">Cancel</button>
-                            <button type="submit" disabled={createInstallment.isPending || updateInstallment.isPending} className="h-8 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
-                                {(createInstallment.isPending || updateInstallment.isPending) && <Loader2 size={12} className="animate-spin" />}
-                                {editingInstallment ? "Update Installment" : "Save Installment"}
-                            </button>
+                    )}
+                    <div>
+                        <label className="font-semibold block mb-1.5">Installment Name *</label>
+                        <input
+                            type="text"
+                            value={instForm.name}
+                            onChange={(e) => setInstForm({ ...instForm, name: e.target.value })}
+                            placeholder="e.g. Quarter 1 (Apr - Jun)"
+                            className="w-full h-10 px-3 rounded-lg border border-light-border focus:outline-none focus:ring-2 focus:ring-black/10"
+                        />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="font-semibold block mb-1.5">Due Date *</label>
+                            <input
+                                type="date"
+                                value={instForm.dueDate}
+                                onChange={(e) => setInstForm({ ...instForm, dueDate: e.target.value })}
+                                className="w-full h-10 px-2.5 rounded-lg border border-light-border tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10"
+                            />
                         </div>
-                    </form>
+                        <div>
+                            <label className="font-semibold block mb-1.5">Late Fine Start Date</label>
+                            <input
+                                type="date"
+                                value={instForm.lateFeeStartDate}
+                                onChange={(e) => setInstForm({ ...instForm, lateFeeStartDate: e.target.value })}
+                                className="w-full h-10 px-2.5 rounded-lg border border-light-border tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10"
+                            />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="font-semibold block mb-1.5">Fine Per Day (₹)</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={instForm.finePerDay}
+                                onChange={(e) => setInstForm({ ...instForm, finePerDay: e.target.value })}
+                                className="w-full h-10 px-3 rounded-lg border border-light-border tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10"
+                            />
+                            <p className="text-[10px] text-black/45 mt-1">Default ₹{DEFAULT_LATE_FINE_PER_DAY}/day</p>
+                        </div>
+                        <div>
+                            <label className="font-semibold block mb-1.5">Max Fine Cap (₹)</label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="1"
+                                value={instForm.maxFine}
+                                onChange={(e) => setInstForm({ ...instForm, maxFine: e.target.value })}
+                                placeholder="Optional cap"
+                                className="w-full h-10 px-3 rounded-lg border border-light-border tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10"
+                            />
+                        </div>
+                    </div>
+                    {instError && (
+                        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                            {instError}
+                        </div>
+                    )}
                 </div>
-            )}
+            </SlideOverDrawer>
 
-            {/* Modal: Bulk Generate Invoices */}
-            {showBulkModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="bg-white rounded-2xl border border-light-border shadow-2xl w-full max-w-md overflow-hidden">
-                        <div className="px-5 py-4 border-b border-light-border flex items-center justify-between">
-                            <h3 className="text-sm font-bold text-black">Bulk Generate Invoices</h3>
-                            <button type="button" onClick={() => setShowBulkModal(false)} className="cursor-pointer text-black/50 hover:text-black">
-                                <X size={16} />
+            {/* Drawer: Bulk Generate Invoices */}
+            <SlideOverDrawer
+                isOpen={showBulkModal}
+                onClose={() => setShowBulkModal(false)}
+                title="Bulk Generate Invoices"
+                subtitle="Issue installment invoices to an entire class or section"
+                icon={<ReceiptText size={15} />}
+                onSubmit={bulkResult ? undefined : handleBulkGenerate}
+                footer={
+                    bulkResult ? (
+                        <button
+                            type="button"
+                            onClick={() => setShowBulkModal(false)}
+                            className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer"
+                        >
+                            Done
+                        </button>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => setShowBulkModal(false)}
+                                className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
+                            >
+                                Cancel
                             </button>
-                        </div>
-                        {bulkResult ? (
-                            <div className="p-5 space-y-4 text-xs">
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                                        <p className="text-[10px] font-bold uppercase text-emerald-700">Generated</p>
-                                        <p className="text-xl font-bold text-emerald-800 tabular-nums">{bulkResult.generatedCount}</p>
-                                    </div>
-                                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
-                                        <p className="text-[10px] font-bold uppercase text-amber-700">Skipped</p>
-                                        <p className="text-xl font-bold text-amber-800 tabular-nums">{bulkResult.skippedCount}</p>
-                                    </div>
-                                </div>
-                                {bulkResult.skipped.length > 0 && (
-                                    <div className="max-h-40 overflow-y-auto border border-light-border rounded-lg divide-y divide-light-border">
-                                        {bulkResult.skipped.map((s) => (
-                                            <div key={s.studentId} className="px-3 py-2">
-                                                <p className="font-semibold text-black">{s.studentName}</p>
-                                                <p className="text-[11px] text-black/55">{s.reason}</p>
-                                            </div>
-                                        ))}
-                                    </div>
+                            <button
+                                type="submit"
+                                disabled={bulkGenerateInvoices.isPending}
+                                className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                                {bulkGenerateInvoices.isPending && (
+                                    <Loader2 size={13} className="animate-spin" />
                                 )}
-                                <div className="flex justify-end">
-                                    <button type="button" onClick={() => setShowBulkModal(false)} className="h-8 px-4 rounded-lg bg-black text-white text-xs font-semibold cursor-pointer">Done</button>
+                                Generate Invoices
+                            </button>
+                        </>
+                    )
+                }
+            >
+                {bulkResult ? (
+                    <div className="space-y-4 text-xs">
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                                <p className="text-[10px] font-bold uppercase text-emerald-700">Generated</p>
+                                <p className="text-2xl font-bold text-emerald-800 tabular-nums mt-0.5">{bulkResult.generatedCount}</p>
+                            </div>
+                            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                                <p className="text-[10px] font-bold uppercase text-amber-700">Skipped</p>
+                                <p className="text-2xl font-bold text-amber-800 tabular-nums mt-0.5">{bulkResult.skippedCount}</p>
+                            </div>
+                        </div>
+                        {bulkResult.skipped.length > 0 && (
+                            <div className="space-y-2">
+                                <p className="font-semibold text-black">Skipped Students</p>
+                                <div className="max-h-72 overflow-y-auto border border-light-border rounded-lg divide-y divide-light-border">
+                                    {bulkResult.skipped.map((s) => (
+                                        <div key={s.studentId} className="px-3.5 py-2.5">
+                                            <p className="font-semibold text-black">{s.studentName}</p>
+                                            <p className="text-[11px] text-black/55">{s.reason}</p>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                        ) : (
-                            <form onSubmit={handleBulkGenerate}>
-                                <div className="p-5 space-y-3 text-xs">
-                                    <p className="text-black/55">
-                                        Generates invoices for all active students in the chosen class. Students who already have an invoice for this installment are skipped safely.
-                                    </p>
-                                    <div>
-                                        <label className="font-semibold block mb-1">Academic Year *</label>
-                                        <select
-                                            value={bulkForm.academicYearId}
-                                            onChange={(e) => setBulkForm({ ...bulkForm, academicYearId: e.target.value, installmentId: "" })}
-                                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                        >
-                                            <option value="">Select academic year</option>
-                                            {academicYears.map((y) => (
-                                                <option key={y.id} value={y.id}>{y.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="font-semibold block mb-1">Class *</label>
-                                            <select
-                                                value={bulkForm.classId}
-                                                onChange={(e) => setBulkForm({ ...bulkForm, classId: e.target.value, sectionId: "" })}
-                                                className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                            >
-                                                <option value="">Select class</option>
-                                                {classes.map((c) => (
-                                                    <option key={c.id} value={c.id}>Class {c.className}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="font-semibold block mb-1">Section (Optional)</label>
-                                            <select
-                                                value={bulkForm.sectionId}
-                                                onChange={(e) => setBulkForm({ ...bulkForm, sectionId: e.target.value })}
-                                                className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                            >
-                                                <option value="">All sections</option>
-                                                {(selectedBulkClass?.sections || []).map((s) => (
-                                                    <option key={s.id} value={s.id}>Sec {s.name}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className="font-semibold block mb-1">Installment *</label>
-                                        <select
-                                            value={bulkForm.installmentId}
-                                            onChange={(e) => setBulkForm({ ...bulkForm, installmentId: e.target.value })}
-                                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                        >
-                                            <option value="">Select installment</option>
-                                            {bulkInstallments.map((inst) => (
-                                                <option key={inst.id} value={inst.id}>
-                                                    #{inst.installmentNumber} {inst.installmentName}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    {bulkError && <p className="text-rose-600 font-medium">{bulkError}</p>}
-                                </div>
-                                <div className="px-5 py-3.5 border-t border-light-border bg-neutral-50 flex justify-end gap-2">
-                                    <button type="button" onClick={() => setShowBulkModal(false)} className="h-8 px-3 rounded-lg border border-light-border bg-white text-xs font-semibold cursor-pointer">Cancel</button>
-                                    <button type="submit" disabled={bulkGenerateInvoices.isPending} className="h-8 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
-                                        {bulkGenerateInvoices.isPending && <Loader2 size={12} className="animate-spin" />}
-                                        Generate Invoices
-                                    </button>
-                                </div>
-                            </form>
                         )}
                     </div>
-                </div>
-            )}
+                ) : (
+                    <div className="space-y-4 text-xs">
+                        <p className="text-black/60 leading-relaxed">
+                            Generates invoices for all active students in the chosen class. Students who already have an invoice for this installment are skipped safely.
+                        </p>
+                        <div>
+                            <label className="font-semibold block mb-1.5">Academic Year *</label>
+                            <select
+                                value={bulkForm.academicYearId}
+                                onChange={(e) => setBulkForm({ ...bulkForm, academicYearId: e.target.value, installmentId: "" })}
+                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                            >
+                                <option value="">Select academic year</option>
+                                {academicYears.map((y) => (
+                                    <option key={y.id} value={y.id}>{y.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="font-semibold block mb-1.5">Class *</label>
+                                <select
+                                    value={bulkForm.classId}
+                                    onChange={(e) => setBulkForm({ ...bulkForm, classId: e.target.value, sectionId: "" })}
+                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                                >
+                                    <option value="">Select class</option>
+                                    {classes.map((c) => (
+                                        <option key={c.id} value={c.id}>Class {c.className}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="font-semibold block mb-1.5">Section (Optional)</label>
+                                <select
+                                    value={bulkForm.sectionId}
+                                    onChange={(e) => setBulkForm({ ...bulkForm, sectionId: e.target.value })}
+                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                                >
+                                    <option value="">All sections</option>
+                                    {(selectedBulkClass?.sections || []).map((s) => (
+                                        <option key={s.id} value={s.id}>Sec {s.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="font-semibold block mb-1.5">Installment *</label>
+                            <select
+                                value={bulkForm.installmentId}
+                                onChange={(e) => setBulkForm({ ...bulkForm, installmentId: e.target.value })}
+                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
+                            >
+                                <option value="">Select installment</option>
+                                {bulkInstallments.map((inst) => (
+                                    <option key={inst.id} value={inst.id}>
+                                        #{inst.installmentNumber} {inst.installmentName}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        {bulkError && (
+                            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                                {bulkError}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </SlideOverDrawer>
         </div>
     );
 }
