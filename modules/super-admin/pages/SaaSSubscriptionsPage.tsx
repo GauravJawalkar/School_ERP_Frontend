@@ -136,12 +136,21 @@ export function SaaSSubscriptionsPage() {
     });
 
     const triggerEmailAlertMutation = useMutation({
-        mutationFn: async (schoolName: string) => {
-            await new Promise(resolve => setTimeout(resolve, 600));
-            return { success: true };
+        mutationFn: async ({ instituteId }: { instituteId: number; schoolName: string }) => {
+            const res = await ApiClient.post(`${BASE_URL}/saas/subscriptions/remind`, {
+                instituteId
+            });
+            return res.data;
         },
-        onSuccess: (_, schoolName) => {
-            toast.success(`Billing notification alert dispatched to ${schoolName}.`);
+        onSuccess: (data, vars) => {
+            toast.success(
+                data?.message || `Billing notification alert dispatched to ${vars.schoolName}.`
+            );
+        },
+        onError: (err: any) => {
+            toast.error(
+                err?.response?.data?.message || "Failed to send billing notification alert."
+            );
         }
     });
 
@@ -313,7 +322,9 @@ export function SaaSSubscriptionsPage() {
                             contracts={contracts}
                             plans={plans}
                             onUpdateContract={(payload) => updateContractMutation.mutateAsync(payload)}
-                            onTriggerEmailAlert={(name) => triggerEmailAlertMutation.mutate(name)}
+                            onTriggerEmailAlert={(instituteId, name) =>
+                                triggerEmailAlertMutation.mutate({ instituteId, schoolName: name })
+                            }
                         />
                     </div>
                 )}

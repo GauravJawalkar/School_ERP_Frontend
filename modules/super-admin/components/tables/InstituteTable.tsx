@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
-import { Ban, Pencil, Trash2, UserCog, CirclePlus, Eye } from "lucide-react";
+import { Ban, Pencil, Trash2, UserCog, CirclePlus, Eye, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
-import { ApiClient } from "@/interceptors/ApiClient";
+import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { schoolDataApi } from "@/interfaces/interface";
 import { formatDate } from "@/lib/helpers/formatDate";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import DeleteInstituteDrawer from "../drawers/DeleteInstituteDrawer";
 import {
     formatBillingCycle,
     formatSubscriptionDate,
@@ -22,6 +24,8 @@ import {
 
 export function InstituteTable() {
     const router = useRouter();
+    const queryClient = useQueryClient();
+    const [schoolToDelete, setSchoolToDelete] = useState<schoolDataApi | null>(null);
 
     const getAllSchools = async () => {
         const response = await ApiClient.get(`${BASE_URL}/institute/allSchools`);
@@ -32,6 +36,53 @@ export function InstituteTable() {
         queryKey: ["getAllSchools"],
         queryFn: getAllSchools,
         refetchOnWindowFocus: false
+    });
+
+    const invalidateAll = () => {
+        queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboardStats"] });
+        queryClient.invalidateQueries({ queryKey: ["dashboardCharts"] });
+        queryClient.invalidateQueries({ queryKey: ["getSchoolAdmis"] });
+    };
+
+    const toggleStatusMutation = useMutation({
+        mutationFn: async ({ slug, status }: { slug: string; status: string }) => {
+            const res = await ApiClient.patch(`${BASE_URL}/institute/${slug}/status`, { status });
+            return res.data;
+        },
+        onSuccess: (_, vars) => {
+            toast.success(
+                `School ${vars.status === "ACTIVE" ? "activated" : "suspended"} successfully!`
+            );
+            invalidateAll();
+        },
+        onError: (err: any) => toast.error(extractApiErrorMessage(err, "Failed to update school status."))
+    });
+
+    const softDeleteMutation = useMutation({
+        mutationFn: async (slug: string) => {
+            const res = await ApiClient.delete(`${BASE_URL}/institute/${slug}`);
+            return res.data;
+        },
+        onSuccess: (data) => {
+            toast.success(data?.message || "School deactivated successfully.");
+            setSchoolToDelete(null);
+            invalidateAll();
+        },
+        onError: (err: any) => toast.error(extractApiErrorMessage(err, "Failed to deactivate school."))
+    });
+
+    const hardDeleteMutation = useMutation({
+        mutationFn: async (slug: string) => {
+            const res = await ApiClient.delete(`${BASE_URL}/institute/${slug}/hard`);
+            return res.data;
+        },
+        onSuccess: (data) => {
+            toast.success(data?.message || "School permanently deleted.");
+            setSchoolToDelete(null);
+            invalidateAll();
+        },
+        onError: (err: any) => toast.error(extractApiErrorMessage(err, "Failed to permanently delete school."))
     });
 
     const columns: DataTableColumn<schoolDataApi>[] = useMemo(
@@ -248,36 +299,55 @@ export function InstituteTable() {
                     disabled: isFetching || isError
                 }}
                 selectable
-                actions={(school) => [
-                    {
-                        label: "View Details",
-                        icon: <Eye size={15} />,
-                        onClick: () => router.push(`/schools/${school.schoolSlug}`)
-                    },
-                    {
-                        label: "Edit",
-                        icon: <Pencil size={15} />,
-                        onClick: () => router.push(`/schools/edit/${school.schoolSlug}`)
-                    },
-                    {
-                        label: "Admins",
-                        icon: <UserCog size={15} />,
-                        onClick: () => router.push(`/schools/admins`)
-                    },
-                    {
-                        label: "Suspend",
-                        icon: <Ban size={15} />,
-                        onClick: () => console.log("Suspend School")
-                    },
-                    {
-                        label: "Delete",
-                        icon: <Trash2 size={15} />,
-                        danger: true,
-                        onClick: () => console.log("Delete School")
-                    }
-                ]}
+                actions={(school) => {
+                    const isActive = (school.schoolStatus || "").toUpperCase() === "ACTIVE";
+                    const isInactive = (school.schoolStatus || "").toUpperCase() === "INACTIVE";
+                    return [
+                        {
+                            label: "View Details",
+                            icon: <Eye size={15} />,
+                            onClick: () => router.push(`/schools/${school.schoolSlug}`)
+                        },
+                        {
+                            label: "Edit",
+                            icon: <Pencil size={15} />,
+                            onClick: () => router.push(`/schools/edit/${school.schoolSlug}`)
+                        },
+                        {
+                            label: "Admins",
+                            icon: <UserCog size={15} />,
+                            onClick: () => router.push(`/schools/admins`)
+                        },
+                        {
+                            label: isActive ? "Suspend" : "Activate",
+                            icon: isActive ? <Ban size={15} /> : <CheckCircle2 size={15} />,
+                            onClick: () =>
+                                toggleStatusMutation.mutate({
+                                    slug: school.schoolSlug,
+                                    status: isActive ? "SUSPENDED" : "ACTIVE"
+                                })
+                        },
+                        {
+                            label: isInactive ? "Delete Permanently" : "Deactivate (Delete)",
+                            icon: <Trash2 size={15} />,
+                            danger: true,
+                            onClick: () => setSchoolToDelete(school)
+                        }
+                    ];
+                }}
                 pagination={{ pageSize: 15 }}
             />
+            {schoolToDelete && (
+                <DeleteInstituteDrawer
+                    isOpen={Boolean(schoolToDelete)}
+                    schoolName={schoolToDelete.schoolName}
+                    schoolStatus={schoolToDelete.schoolStatus}
+                    onClose={() => setSchoolToDelete(null)}
+                    onConfirmSoftDelete={() => softDeleteMutation.mutate(schoolToDelete.schoolSlug)}
+                    onConfirmHardDelete={() => hardDeleteMutation.mutate(schoolToDelete.schoolSlug)}
+                    isPending={softDeleteMutation.isPending || hardDeleteMutation.isPending}
+                />
+            )}
         </CanAccess>
     );
 }

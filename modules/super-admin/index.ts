@@ -1,7 +1,8 @@
 // Public API Barrel Export for SuperAdmin Module
 
 // Pages
-export { SaaSPlansPage } from "./pages/SaaSPlansPage";
+export { SuperAdminDashboard } from "./pages/SuperAdminDashboard";
+export { SchoolsDirectoryPage } from "./pages/SchoolsDirectoryPage";
 export { SaaSSubscriptionsPage } from "./pages/SaaSSubscriptionsPage";
 export { SaaSBillingPage } from "./pages/SaaSBillingPage";
 export { SaaSInstitutesDashboard } from "./pages/SaaSInstitutesDashboard";
@@ -12,8 +13,6 @@ export { SubscriptionDashboard } from "./pages/SubscriptionDashboard";
 export { SchoolAnalyticsDashboard } from "./pages/SchoolAnalyticsDashboard";
 
 // Components & Tables
-export { PlansTable } from "./components/PlansTable";
-export { CreatePlanModal } from "./components/CreatePlanModal";
 export { default as SaaSInstitutesTable } from "./components/tables/SaaSInstitutesTable";
 export { SchoolAdminsTable } from "./components/tables/SchoolAdminsTable";
 export { InstituteTable } from "./components/tables/InstituteTable";

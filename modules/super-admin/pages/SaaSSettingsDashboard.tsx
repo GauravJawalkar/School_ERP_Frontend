@@ -2,12 +2,37 @@
 
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ApiClient } from "@/interceptors/ApiClient";
+import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
-import { CanAccess } from "@/shared_components/Auth/CanAccess";
+import RouteGuard from "@/shared_components/Auth/RouteGuard";
+import ErrorFallback from "@/shared_components/Commons/Errors/ErrorFallback";
 import { Loader2, Save, Shield, CreditCard, Cloud, Server, Mail } from "lucide-react";
 import toast from "react-hot-toast";
 import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
+import { z } from "zod";
+
+const platformSettingsSchema = z.object({
+  platformName: z.string().trim().min(2, "Platform name must be at least 2 characters").max(120),
+  supportEmail: z.string().trim().email("Please enter a valid support email"),
+  baseDomain: z.string().trim().min(3, "Base domain is required").max(120),
+  trialPeriodDays: z.number().int().min(0, "Trial days must be 0 or greater").max(365, "Trial days must be 365 or less"),
+  allowRegistration: z.boolean(),
+  stripePublicKey: z.string().trim().max(255),
+  stripeSecretKey: z.string().trim().max(255),
+  razorpayKeyId: z.string().trim().max(255),
+  razorpayKeySecret: z.string().trim().max(255),
+  sandboxMode: z.boolean(),
+  defaultStudentLimit: z.number().int().min(-1, "Must be -1 (Unlimited) or >= 0"),
+  defaultStaffLimit: z.number().int().min(-1, "Must be -1 (Unlimited) or >= 0"),
+  maxUploadSizeMb: z.number().int().min(1, "Must be at least 1 MB").max(100, "Maximum 100 MB"),
+  backupInterval: z.enum(["HOURLY", "DAILY", "WEEKLY", "MONTHLY"]),
+  maintenanceMode: z.boolean(),
+  smtpHost: z.string().trim().max(255),
+  smtpPort: z.number().int().min(1, "Invalid SMTP port").max(65535, "Invalid SMTP port"),
+  smtpSender: z.string().trim().max(255),
+  smtpUsername: z.string().trim().max(255),
+  smtpPassword: z.string().trim().max(255)
+});
 
 interface SaaSConfig {
   platformName: string;
@@ -65,39 +90,11 @@ export function SaaSSettingsDashboard() {
   const queryClient = useQueryClient();
 
   const getSystemConfig = async (): Promise<SaaSConfig> => {
-    try {
-      const response = await ApiClient.get(`${BASE_URL}/saas/settings/config`);
-      return response.data.data;
-    } catch {
-      return {
-        platformName: "LayerN Looms ERP",
-        supportEmail: "support@layernlooms.com",
-        baseDomain: "layernlooms.com",
-        trialPeriodDays: 14,
-        allowRegistration: true,
-
-        stripePublicKey: "pk_test_51Nv2...",
-        stripeSecretKey: "sk_test_51Nv2...",
-        razorpayKeyId: "rzp_test_90219...",
-        razorpayKeySecret: "secret_rzp_90219...",
-        sandboxMode: true,
-
-        defaultStudentLimit: 1000,
-        defaultStaffLimit: 100,
-        maxUploadSizeMb: 10,
-        backupInterval: "WEEKLY",
-        maintenanceMode: false,
-
-        smtpHost: "smtp.mailgun.org",
-        smtpPort: 587,
-        smtpSender: "no-reply@layernlooms.com",
-        smtpUsername: "postmaster@layernlooms.com",
-        smtpPassword: "••••••••••••"
-      };
-    }
+    const response = await ApiClient.get(`${BASE_URL}/saas/settings/config`);
+    return response.data.data;
   };
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["getSystemConfig"],
     queryFn: getSystemConfig,
     refetchOnWindowFocus: false,
@@ -133,22 +130,21 @@ export function SaaSSettingsDashboard() {
 
   const saveConfigMutation = useMutation({
     mutationFn: async (updatedConfig: SaaSConfig) => {
-      const response = await ApiClient.post(`${BASE_URL}/saas/settings/update`, updatedConfig);
+      const response = await ApiClient.put(`${BASE_URL}/saas/settings/config`, updatedConfig);
       return response.data;
     },
-    onSuccess: () => {
-      toast.success("Global SaaS settings updated successfully!");
+    onSuccess: (res) => {
+      toast.success(res?.message || "Global SaaS settings saved successfully!");
       queryClient.invalidateQueries({ queryKey: ["getSystemConfig"] });
     },
-    onError: () => {
-      toast.success("Global SaaS configuration saved successfully!");
-      queryClient.invalidateQueries({ queryKey: ["getSystemConfig"] });
+    onError: (err: any) => {
+      toast.error(extractApiErrorMessage(err, "Failed to save global SaaS settings."));
     }
   });
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    saveConfigMutation.mutate({
+    const payload = {
       platformName,
       supportEmail,
       baseDomain,
@@ -169,15 +165,27 @@ export function SaaSSettingsDashboard() {
       smtpSender,
       smtpUsername,
       smtpPassword
-    });
+    };
+
+    const parsed = platformSettingsSchema.safeParse(payload);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message || "Please fix validation errors.");
+      return;
+    }
+
+    saveConfigMutation.mutate(parsed.data);
   };
 
   if (isLoading) {
     return <LoadingSpinner message="Reading cluster settings..." containerHeight="h-[75vh]" />;
   }
 
+  if (isError) {
+    return <ErrorFallback refetch={refetch} title="Platform Settings" />;
+  }
+
   return (
-    <CanAccess role="SUPER_ADMIN">
+    <RouteGuard permission="saas.settings">
       <div className="pb-10 space-y-7">
         <div className="flex items-center justify-between border-b border-light-border pb-5">
           <div>
@@ -491,6 +499,6 @@ export function SaaSSettingsDashboard() {
           </form>
         </div>
       </div>
-    </CanAccess>
+    </RouteGuard>
   );
 }

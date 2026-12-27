@@ -24,7 +24,7 @@ interface SaaSActiveContractsTableProps {
     contracts: Contract[];
     plans: any[];
     onUpdateContract: (payload: any) => Promise<any> | void;
-    onTriggerEmailAlert: (schoolName: string) => void;
+    onTriggerEmailAlert: (instituteId: number, schoolName: string) => void;
 }
 
 const getPlanStyles = (tier: string = "") => {
@@ -175,7 +175,7 @@ export default function SaaSActiveContractsTable({
         {
             label: "Trigger Email Alert",
             icon: <Mail size={14} />,
-            onClick: () => onTriggerEmailAlert(contract.schoolName)
+            onClick: () => onTriggerEmailAlert(contract.instituteId, contract.schoolName)
         },
         {
             label: "Override Contract",

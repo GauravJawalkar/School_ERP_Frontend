@@ -2,93 +2,101 @@
 
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  ResponsiveContainer,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    Tooltip,
+    CartesianGrid,
+    ResponsiveContainer
 } from "recharts";
 
-const revenueData = [
-  { month: "Apr", revenue: 12000 },
-  { month: "May", revenue: 18000 },
-  { month: "Jun", revenue: 15000 },
-  { month: "Jul", revenue: 22000 },
-  { month: "Aug", revenue: 26000 },
-  { month: "Sep", revenue: 24000 },
-  { month: "Oct", revenue: 30000 },
-  { month: "Nov", revenue: 28000 },
-  { month: "Dec", revenue: 35000 },
-  { month: "Jan", revenue: 40000 },
-  { month: "Feb", revenue: 37000 },
-  { month: "Mar", revenue: 42000 },
-];
+interface MonthlyRevenueChartProps {
+    data?: Array<{ month: string; revenue: number }>;
+    year?: number;
+    availableYears?: number[];
+    onYearChange?: (year: number) => void;
+    isLoading?: boolean;
+}
 
-export function MonthlyRevenueChart() {
-  return (
-    <CanAccess permission={'saas.billing.view'}>
-      <div className="w-full h-87.5 bg-white rounded-2xl border border-light-border p-4 focus:outline-none">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg">Revenue Analytics</h2>
-          <div className="flex items-center gap-2">
-            <select className="text-sm appearance-auto outline-none p-1.5 border border-light-border rounded-md">
-              <option value="">Year</option>
-              <option value="">2026</option>
-            </select>
-          </div>
-        </div>
-        <ResponsiveContainer width="100%" height="100%" className={"pt-5 pb-10 text-sm"}>
-          <BarChart data={revenueData} barSize={30}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+export function MonthlyRevenueChart({
+    data = [],
+    year = new Date().getFullYear(),
+    availableYears,
+    onYearChange,
+    isLoading = false
+}: MonthlyRevenueChartProps) {
+    const years = availableYears && availableYears.length > 0 ? availableYears : [year];
+    const hasRevenue = data.some((d) => d.revenue > 0);
 
-            <XAxis
-              dataKey="month"
-              tick={{ fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-            />
+    return (
+        <CanAccess permission="saas.billing.view">
+            <div className="w-full h-87.5 bg-white rounded-2xl border border-light-border p-4 flex flex-col">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-base font-semibold text-black">Revenue Analytics</h2>
+                    <select
+                        value={year}
+                        onChange={(e) => onYearChange?.(Number(e.target.value))}
+                        className="text-xs font-medium outline-none px-2.5 py-1.5 border border-light-border rounded-md bg-white cursor-pointer tabular-nums"
+                    >
+                        {years.map((y) => (
+                            <option key={y} value={y}>
+                                {y}
+                            </option>
+                        ))}
+                    </select>
+                </div>
 
-            <YAxis
-              dataKey={"revenue"}
-              tick={{ fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(value) => `₹ ${value / 1000}K`}
-            />
-
-            <Tooltip
-              contentStyle={{
-                borderRadius: "8px",
-                border: "1px solid #e5e7eb",
-                fontSize: "12px",
-                padding: "6px 10px",
-                textTransform: "capitalize"
-              }}
-              labelStyle={{
-                fontSize: "11px",
-                color: "text-black/70",
-              }}
-              itemStyle={{
-                fontSize: "12px",
-                fontWeight: 500,
-              }}
-              cursor={{ fill: "rgba(0,0,0,0.05)" }}
-              formatter={(value) => value !== undefined ? `₹${value.toLocaleString()}` : ""}
-            />
-
-            <Bar
-              dataKey="revenue"
-              radius={[6, 6, 0, 0]}
-              className="fill-neutral-800"
-              tabIndex={-1}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </CanAccess>
-  );
+                {isLoading ? (
+                    <div className="flex-1 rounded-xl bg-neutral-100 animate-pulse" />
+                ) : !hasRevenue ? (
+                    <div className="flex-1 flex items-center justify-center text-xs text-black/45">
+                        No settled payments recorded for {year}.
+                    </div>
+                ) : (
+                    <div className="flex-1 min-h-0">
+                        <ResponsiveContainer width="100%" height="100%" className="text-xs">
+                            <BarChart data={data} barSize={28}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                <XAxis
+                                    dataKey="month"
+                                    tick={{ fontSize: 12 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                />
+                                <YAxis
+                                    tick={{ fontSize: 12 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tickFormatter={(value) => `₹${Math.round(value / 1000)}K`}
+                                />
+                                <Tooltip
+                                    contentStyle={{
+                                        borderRadius: "8px",
+                                        border: "1px solid #e5e7eb",
+                                        fontSize: "12px",
+                                        padding: "6px 10px"
+                                    }}
+                                    cursor={{ fill: "rgba(0,0,0,0.05)" }}
+                                    formatter={(value) =>
+                                        value !== undefined
+                                            ? `₹${Number(value).toLocaleString("en-IN")}`
+                                            : ""
+                                    }
+                                />
+                                <Bar
+                                    dataKey="revenue"
+                                    radius={[6, 6, 0, 0]}
+                                    className="fill-neutral-800"
+                                    tabIndex={-1}
+                                />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                )}
+            </div>
+        </CanAccess>
+    );
 }
 
 export default MonthlyRevenueChart;

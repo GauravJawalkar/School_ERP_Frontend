@@ -2,81 +2,85 @@
 
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  ResponsiveContainer,
+    LineChart,
+    Line,
+    XAxis,
+    YAxis,
+    Tooltip,
+    CartesianGrid,
+    ResponsiveContainer
 } from "recharts";
 
-const trendData = [
-  { month: "Apr", revenue: 12000 },
-  { month: "May", revenue: 13500 },
-  { month: "Jun", revenue: 17000 },
-  { month: "Jul", revenue: 21000 },
-  { month: "Aug", revenue: 24000 },
-  { month: "Sep", revenue: 27000 },
-  { month: "Oct", revenue: 31000 },
-  { month: "Nov", revenue: 34000 },
-  { month: "Dec", revenue: 36500 },
-  { month: "Jan", revenue: 39500 },
-  { month: "Feb", revenue: 42000 },
-  { month: "Mar", revenue: 45000 },
-];
+interface RevenueTrendChartProps {
+    data?: Array<{ month: string; revenue: number }>;
+    isLoading?: boolean;
+}
 
-export function RevenueTrendChart() {
-  return (
-    <CanAccess permission={'saas.billing.view'}>
-      <div className="w-full h-87.5 bg-white rounded-2xl border border-light-border p-4">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg">Revenue Trend</h2>
-        </div>
+export function RevenueTrendChart({
+    data = [],
+    isLoading = false
+}: RevenueTrendChartProps) {
+    const hasRevenue = data.some((d) => d.revenue > 0);
 
-        <ResponsiveContainer width="100%" height="100%" className="pt-5 pb-10 text-sm">
-          <LineChart data={trendData}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+    return (
+        <CanAccess permission="saas.billing.view">
+            <div className="w-full h-87.5 bg-white rounded-2xl border border-light-border p-4 flex flex-col">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-base font-semibold text-black">Cumulative Revenue Trend</h2>
+                </div>
 
-            <XAxis
-              dataKey="month"
-              tick={{ fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-            />
-
-            <YAxis
-              tick={{ fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(value) => `₹ ${value / 1000}K`}
-            />
-
-            <Tooltip
-              contentStyle={{
-                borderRadius: "8px",
-                border: "1px solid #e5e7eb",
-                fontSize: "12px",
-                padding: "6px 10px",
-                textTransform: "capitalize",
-              }}
-              formatter={(value) => value !== undefined ? `₹${value.toLocaleString()}` : ""}
-            />
-
-            <Line
-              type="monotone"
-              dataKey="revenue"
-              stroke="#262626"
-              strokeWidth={2.5}
-              dot={{ r: 3 }}
-              activeDot={{ r: 5 }}
-              tabIndex={-1}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    </CanAccess>
-  );
+                {isLoading ? (
+                    <div className="flex-1 rounded-xl bg-neutral-100 animate-pulse" />
+                ) : !hasRevenue ? (
+                    <div className="flex-1 flex items-center justify-center text-xs text-black/45">
+                        No revenue trend data yet.
+                    </div>
+                ) : (
+                    <div className="flex-1 min-h-0">
+                        <ResponsiveContainer width="100%" height="100%" className="text-xs">
+                            <LineChart data={data}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                <XAxis
+                                    dataKey="month"
+                                    tick={{ fontSize: 12 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                />
+                                <YAxis
+                                    tick={{ fontSize: 12 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tickFormatter={(value) => `₹${Math.round(value / 1000)}K`}
+                                />
+                                <Tooltip
+                                    contentStyle={{
+                                        borderRadius: "8px",
+                                        border: "1px solid #e5e7eb",
+                                        fontSize: "12px",
+                                        padding: "6px 10px"
+                                    }}
+                                    formatter={(value) =>
+                                        value !== undefined
+                                            ? `₹${Number(value).toLocaleString("en-IN")}`
+                                            : ""
+                                    }
+                                />
+                                <Line
+                                    type="monotone"
+                                    dataKey="revenue"
+                                    stroke="#262626"
+                                    strokeWidth={2.5}
+                                    dot={{ r: 3 }}
+                                    activeDot={{ r: 5 }}
+                                    tabIndex={-1}
+                                />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </div>
+                )}
+            </div>
+        </CanAccess>
+    );
 }
 
 export default RevenueTrendChart;

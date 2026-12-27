@@ -1,7 +1,7 @@
 "use client";
 
 import { useSidebarNav } from "@/hooks/useSidebarNav";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { ChevronDown, ChevronRight, ChevronsUpDown, User, Settings, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,7 +13,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
     const navGroups = useSidebarNav();
     const [openItems, setOpenItems] = useState<Set<string>>(new Set());
     const pathname = usePathname();
-    const { user } = useAuthStore();
+    const user = useAuthStore((s) => s.user);
     const { logout } = useLogout();
     const userRole = user?.roles?.[0] || 'Employee';
 
@@ -35,13 +35,13 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
         };
     }, []);
 
-    const toggleItem = (href: string) => {
+    const toggleItem = useCallback((href: string) => {
         setOpenItems((prev) => {
             const next = new Set(prev);
             next.has(href) ? next.delete(href) : next.add(href);
             return next;
         });
-    };
+    }, []);
 
     // Helper function to format role names
     function formatRole(role?: string) {

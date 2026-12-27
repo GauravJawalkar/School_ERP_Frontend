@@ -12,18 +12,20 @@ import {
     Plus
 } from "lucide-react";
 import Link from "next/link";
-import { ApiClient } from "@/interceptors/ApiClient";
+import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { schoolAdminsApi } from "@/interfaces/interface";
 import { useRouter } from "next/navigation";
 import AddAdminModal from "../drawers/AddAdminModal";
+import DeleteInstituteDrawer from "../drawers/DeleteInstituteDrawer";
 import toast from "react-hot-toast";
 import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
 
 export function SchoolAdminsTable() {
     const [expandedSchool, setExpandedSchool] = useState<number | null>(null);
     const [openModal, setOpenModal] = useState(false);
+    const [schoolToDelete, setSchoolToDelete] = useState<schoolAdminsApi | null>(null);
     const queryClient = useQueryClient();
     const [selectedSchool, setSelectedSchool] = useState({
         schoolName: "",
@@ -97,6 +99,34 @@ export function SchoolAdminsTable() {
     }) => {
         handelUpdateUserStatusMutation.mutate(data);
     };
+
+    const softDeleteSchoolMutation = useMutation({
+        mutationFn: async (slug: string) => {
+            const res = await ApiClient.delete(`${BASE_URL}/institute/${slug}`);
+            return res.data;
+        },
+        onSuccess: (data) => {
+            toast.success(data?.message || "School deactivated successfully.");
+            setSchoolToDelete(null);
+            queryClient.invalidateQueries({ queryKey: ["getSchoolAdmis"] });
+            queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
+        },
+        onError: (err: any) => toast.error(extractApiErrorMessage(err, "Failed to deactivate school."))
+    });
+
+    const hardDeleteSchoolMutation = useMutation({
+        mutationFn: async (slug: string) => {
+            const res = await ApiClient.delete(`${BASE_URL}/institute/${slug}/hard`);
+            return res.data;
+        },
+        onSuccess: (data) => {
+            toast.success(data?.message || "School permanently deleted.");
+            setSchoolToDelete(null);
+            queryClient.invalidateQueries({ queryKey: ["getSchoolAdmis"] });
+            queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
+        },
+        onError: (err: any) => toast.error(extractApiErrorMessage(err, "Failed to permanently delete school."))
+    });
 
     const columns: DataTableColumn<schoolAdminsApi>[] = useMemo(
         () => [
@@ -376,20 +406,23 @@ export function SchoolAdminsTable() {
                     }}
                     selectable
                     renderSubRow={renderSubRow}
-                    actions={(school) => [
-                        {
-                            label: "Edit",
-                            icon: <Pencil size={15} />,
-                            onClick: () =>
-                                router.push(`/schools/edit/${school.schoolSlug}`)
-                        },
-                        {
-                            label: "Delete",
-                            icon: <Trash2 size={15} />,
-                            danger: true,
-                            onClick: () => console.log("Delete School")
-                        }
-                    ]}
+                    actions={(school) => {
+                        const isInactive = (school.schoolStatus || "").toUpperCase() === "INACTIVE";
+                        return [
+                            {
+                                label: "Edit",
+                                icon: <Pencil size={15} />,
+                                onClick: () =>
+                                    router.push(`/schools/edit/${school.schoolSlug}`)
+                            },
+                            {
+                                label: isInactive ? "Delete Permanently" : "Deactivate (Delete)",
+                                icon: <Trash2 size={15} />,
+                                danger: true,
+                                onClick: () => setSchoolToDelete(school)
+                            }
+                        ];
+                    }}
                     pagination={{ pageSize: 15 }}
                 />
             </CanAccess>
@@ -398,6 +431,17 @@ export function SchoolAdminsTable() {
                     isOpen={openModal}
                     school={selectedSchool}
                     onClose={closeAddAdminModal}
+                />
+            )}
+            {schoolToDelete && (
+                <DeleteInstituteDrawer
+                    isOpen={Boolean(schoolToDelete)}
+                    schoolName={schoolToDelete.schoolName}
+                    schoolStatus={schoolToDelete.schoolStatus}
+                    onClose={() => setSchoolToDelete(null)}
+                    onConfirmSoftDelete={() => softDeleteSchoolMutation.mutate(schoolToDelete.schoolSlug)}
+                    onConfirmHardDelete={() => hardDeleteSchoolMutation.mutate(schoolToDelete.schoolSlug)}
+                    isPending={softDeleteSchoolMutation.isPending || hardDeleteSchoolMutation.isPending}
                 />
             )}
         </>
