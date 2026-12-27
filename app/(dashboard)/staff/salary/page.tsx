@@ -1,9 +1,5 @@
-import React from 'react'
+import { PayrollPage } from "@/modules/payroll";
 
-const page = () => {
-    return (
-        <div>page</div>
-    )
+export default function StaffSalaryRoute() {
+    return <PayrollPage />;
 }
-
-export default page
