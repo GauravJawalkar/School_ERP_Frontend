@@ -206,6 +206,7 @@ export default function StaffTable({
             data={staff}
             columns={columns}
             tableId="staff-table"
+            getRowId={(row) => (row.id && row.id > 0 ? `staff-${row.id}` : `user-${row.userId}`)}
             searchPlaceholder="Search staff by name, code, dept..."
             searchKeys={["firstName", "lastName", "employeeCode", "email", "phone", "designation", "department", "roleName"]}
             filterTabs={filterTabs}

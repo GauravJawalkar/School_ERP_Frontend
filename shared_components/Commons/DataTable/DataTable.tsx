@@ -10,14 +10,14 @@ import { DataTablePagination } from "./DataTablePagination";
 import { DataTableEmptyState } from "./DataTableEmptyState";
 import { DataTableToolbar } from "./DataTableToolbar";
 import { DataTableStatusBadge } from "./DataTableStatusBadge";
-import { useDataTable } from "./useDataTable";
+import { useDataTable, defaultGetRowId } from "./useDataTable";
 import { DataTableProps, DataTableColumn, SortDirection } from "./DataTableTypes";
 
 export function DataTable<T>({
     data = [],
     columns = [],
     tableId,
-    getRowId = (row: any, i) => row?.id ?? row?.userId ?? row?._id ?? i,
+    getRowId = defaultGetRowId,
     isLoading = false,
     error = null,
     onRetry,

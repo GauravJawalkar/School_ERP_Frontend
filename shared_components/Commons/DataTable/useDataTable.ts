@@ -36,11 +36,24 @@ export interface UseDataTableOptions<T> {
     selectable?: boolean;
 }
 
+export const defaultGetRowId = (row: any, index: number): string | number => {
+    if (row?.id !== null && row?.id !== undefined && row?.id !== "" && row?.id !== 0) {
+        return row.id;
+    }
+    if (row?.userId !== null && row?.userId !== undefined && row?.userId !== "") {
+        return row.userId;
+    }
+    if (row?._id !== null && row?._id !== undefined && row?._id !== "") {
+        return row._id;
+    }
+    return `row-${index}`;
+};
+
 export function useDataTable<T>({
     data = [],
     columns,
     tableId,
-    getRowId = (row: any, i) => row?.id ?? row?.userId ?? row?._id ?? i,
+    getRowId = defaultGetRowId,
     searchKeys,
     searchFn,
     filterTabs,
