@@ -14,8 +14,6 @@ export { SchoolAnalyticsDashboard } from "./pages/SchoolAnalyticsDashboard";
 // Components & Tables
 export { PlansTable } from "./components/PlansTable";
 export { CreatePlanModal } from "./components/CreatePlanModal";
-export { SubscriptionsTable } from "./components/SubscriptionsTable";
-export { TransactionsTable } from "./components/TransactionsTable";
 export { default as SaaSInstitutesTable } from "./components/tables/SaaSInstitutesTable";
 export { SchoolAdminsTable } from "./components/tables/SchoolAdminsTable";
 export { InstituteTable } from "./components/tables/InstituteTable";
@@ -36,7 +34,6 @@ export { TierMarketShareChart } from "./components/analytics/TierMarketShareChar
 export { TopEnrollmentList } from "./components/analytics/TopEnrollmentList";
 
 // Drawers & Modals
-export { default as SaaSChangeTierDrawer } from "./components/drawers/SaaSChangeTierDrawer";
 export { default as SaaSQuotaOverrideDrawer } from "./components/drawers/SaaSQuotaOverrideDrawer";
 export { default as AddAdminModal } from "./components/drawers/AddAdminModal";
 

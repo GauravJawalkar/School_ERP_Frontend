@@ -27,7 +27,7 @@ interface StaffMember {
 interface StaffTableProps {
     staff: StaffMember[];
     onEdit: (staff: StaffMember) => void;
-    onDelete: (staffId: number) => void;
+    onDelete: (staffId: number | string) => void;
     onToggleStatus: (userId: string, isActive: boolean) => void;
 }
 
@@ -194,7 +194,8 @@ export default function StaffTable({
             actions.push({
                 label: "Permanently Delete",
                 icon: <Trash2 size={14} />,
-                onClick: () => onDelete(Number(member.id)),
+                onClick: () =>
+                    onDelete(member.id && member.id > 0 ? member.id : member.userId),
                 danger: true
             });
         }
