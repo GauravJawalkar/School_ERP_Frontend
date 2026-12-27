@@ -1,11 +1,10 @@
-import React from 'react'
+import { Suspense } from "react";
+import { CollectFeesPage } from "@/modules/finance";
 
-const FeesPage = () => {
+export default function FeesCollectRoute() {
     return (
-        <>
-            <div> FeesPage</div >
-        </>
-    )
+        <Suspense fallback={<div className="p-8 text-xs text-black/50">Loading fee collection...</div>}>
+            <CollectFeesPage />
+        </Suspense>
+    );
 }
-
-export default FeesPage

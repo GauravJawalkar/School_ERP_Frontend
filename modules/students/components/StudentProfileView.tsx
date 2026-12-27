@@ -132,16 +132,26 @@ export default function StudentProfileView({
                     </p>
                     <p className="text-[11px] text-black/50 mt-0.5">Academic sessions recorded</p>
                 </div>
-                <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs">
-                    <p className="text-[10px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1.5">
-                        <IndianRupee size={13} /> Assigned Fees
-                    </p>
-                    <p className="text-xl font-bold text-black mt-1 tabular-nums">
-                        ₹{student.feeSummary.totalAssigned.toLocaleString("en-IN")}
-                    </p>
-                    <p className="text-[11px] text-black/50 mt-0.5 tabular-nums">
-                        {student.feeSummary.assignmentCount} fee item(s)
-                    </p>
+                <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <p className="text-[10px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1.5">
+                            <IndianRupee size={13} /> Assigned Fees
+                        </p>
+                        <p className="text-xl font-bold text-black mt-1 tabular-nums">
+                            ₹{student.feeSummary.totalAssigned.toLocaleString("en-IN")}
+                        </p>
+                        <p className="text-[11px] text-black/50 mt-0.5 tabular-nums">
+                            {student.feeSummary.assignmentCount} fee item(s)
+                        </p>
+                    </div>
+                    <CanAccess permission="fees.collect">
+                        <Link
+                            href={`/fees/collect?studentId=${student.id}`}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-black hover:underline mt-2"
+                        >
+                            Open Fee Collection →
+                        </Link>
+                    </CanAccess>
                 </div>
                 <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs">
                     <p className="text-[10px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1.5">
