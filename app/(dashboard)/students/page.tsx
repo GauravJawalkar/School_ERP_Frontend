@@ -1,10 +1,10 @@
+import { StudentsDashboard } from "@/modules/students";
 
-const page = () => {
-    return (
-        <>
-            <div>Students Page</div>
-        </>
-    )
+export const metadata = {
+    title: "Students Directory",
+    description: "Manage enrolled students, profiles, transfers, promotions, and bulk imports."
+};
+
+export default function StudentsPage() {
+    return <StudentsDashboard />;
 }
-
-export default page
