@@ -141,7 +141,7 @@ export default function SaaSCreatePlanDrawer({ isOpen, onClose, onSave, isPendin
                                 value={slug}
                                 onChange={(e) => setSlug(e.target.value)}
                                 disabled={isPending}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono font-semibold focus:ring-2 focus:ring-black/10 transition text-black placeholder:text-black/30 bg-neutral-50 disabled:opacity-60"
+                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-semibold focus:ring-2 focus:ring-black/10 transition text-black placeholder:text-black/30 bg-neutral-50 disabled:opacity-60"
                                 required
                             />
                         </div>

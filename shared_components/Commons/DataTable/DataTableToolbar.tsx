@@ -167,7 +167,7 @@ export function DataTableToolbar<T>({
                                         <span>{tab.label}</span>
                                         {tab.count !== undefined && (
                                             <span
-                                                className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                                                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold tabular-nums ${
                                                     isActive ? "bg-white/20 text-white" : "bg-neutral-100 text-black/60"
                                                 }`}
                                             >

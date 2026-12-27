@@ -137,7 +137,7 @@ export default function SaaSInvoiceDrawer({
                                 value={schoolSlug}
                                 onChange={(e) => setSchoolSlug(e.target.value)}
                                 placeholder="e.g. angel-high-school"
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition lowercase"
+                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition lowercase"
                             />
                         </div>
 

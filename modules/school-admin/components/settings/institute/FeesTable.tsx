@@ -250,7 +250,7 @@ export default function FeesTable({
                                             <td className="p-4 font-semibold text-black/70">
                                                 Class {matchedClass?.className || "General / Unknown"}
                                             </td>
-                                            <td className="p-4 font-mono font-bold text-black/85">
+                                            <td className="p-4 font-bold text-black/85">
                                                 ₹{Number(fee.amount).toLocaleString("en-IN")}
                                             </td>
                                             <td className="p-4 font-semibold text-black/60 capitalize">

@@ -1,222 +1,406 @@
 "use client";
 
-import { useState } from "react";
-import { Search, Globe, ShieldAlert, Sliders, Ban, CheckCircle2, ChevronDown } from "lucide-react";
-import { School } from "@/interfaces/interface";
-import SaaSChangeTierDrawer from "../drawers/SaaSChangeTierDrawer";
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+    Globe,
+    Sliders,
+    Ban,
+    CheckCircle2,
+    Building2,
+    ExternalLink,
+    RefreshCw,
+    CreditCard
+} from "lucide-react";
+import { School, Action } from "@/interfaces/interface";
+import SaaSContractDrawer from "../saas-subscriptions/SaaSContractDrawer";
 import SaaSQuotaOverrideDrawer from "../drawers/SaaSQuotaOverrideDrawer";
+import { DataTable, DataTableColumn, FilterTabOption } from "@/shared_components/Commons/DataTable";
+import {
+    formatBillingCycle,
+    formatCurrencyAmount,
+    formatSubscriptionDate,
+    getDaysRemainingMeta,
+    getPlanBadgeStyle,
+    getSchoolStatusMeta,
+    getSubscriptionStatusMeta,
+    NormalizedSaaSPlan
+} from "../../lib/subscription.utils";
 
 interface SaaSInstitutesTableProps {
-  schools: School[];
-  onUpdateTier: (schoolSlug: string, newTier: string) => void;
-  onUpdateStatus: (schoolSlug: string, newStatus: string) => void;
-  onOverrideQuotas: (schoolSlug: string, newCap: number) => void;
+    schools: School[];
+    plans: NormalizedSaaSPlan[];
+    onAssignSubscription: (payload: {
+        instituteId: number;
+        planId: number;
+        priceId: number;
+        billingPeriod: string;
+        amount: number;
+        paymentGateway: string;
+        gatewayTransactionId: string;
+    }) => Promise<any>;
+    onUpdatePlanLimits: (payload: {
+        dbPlanId: number;
+        maxStudents: number;
+        maxStaff: number;
+    }) => Promise<any>;
+    isUpdatingPlanLimits?: boolean;
+    onUpdateStatus: (schoolSlug: string, newStatus: string) => void;
+}
+
+const STATUS_TABS: FilterTabOption<School>[] = [
+    { label: "All", value: "ALL" },
+    {
+        label: "Active",
+        value: "ACTIVE",
+        countFilter: (s) => (s.schoolStatus || s.status || "").toUpperCase() === "ACTIVE"
+    },
+    {
+        label: "Suspended",
+        value: "SUSPENDED",
+        countFilter: (s) => (s.schoolStatus || s.status || "").toUpperCase() === "SUSPENDED"
+    },
+    {
+        label: "Sub Expiring / Due",
+        value: "SUB_ATTENTION",
+        countFilter: (s) => {
+            const sub = (s.subscriptionStatus || "").toUpperCase();
+            if (["PAST_DUE", "UNPAID", "EXPIRED", "CANCELED", ""].includes(sub)) return true;
+            const days = getDaysRemainingMeta(s.renewalDate, s.subscriptionStatus);
+            return Boolean(days?.isUrgent);
+        }
+    }
+];
+
+function schoolToContract(school: School) {
+    return {
+        contractId: String(school.schoolId),
+        instituteId: school.schoolId,
+        schoolName: school.schoolName,
+        schoolSlug: school.schoolSlug || "",
+        tierName: school.planName || "",
+        billingCycle: school.billingCycle || "MONTHLY",
+        price: Number(school.planPrice || 0),
+        billingStatus: school.subscriptionStatus || "EXPIRED",
+        startDate: school.subscriptionStartDate
+            ? String(school.subscriptionStartDate)
+            : new Date().toISOString(),
+        renewalDate: school.renewalDate
+            ? String(school.renewalDate)
+            : new Date().toISOString()
+    };
 }
 
 export default function SaaSInstitutesTable({
-  schools = [],
-  onUpdateTier,
-  onUpdateStatus,
-  onOverrideQuotas
+    schools = [],
+    plans = [],
+    onAssignSubscription,
+    onUpdatePlanLimits,
+    isUpdatingPlanLimits = false,
+    onUpdateStatus
 }: SaaSInstitutesTableProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeDropdownRow, setActiveDropdownRow] = useState<number | null>(null);
+    const router = useRouter();
+    const [contractTarget, setContractTarget] = useState<School | null>(null);
+    const [contractMode, setContractMode] = useState<"assign" | "renew">("assign");
+    const [limitTargetSchool, setLimitTargetSchool] = useState<School | null>(null);
+    const [limitTargetPlan, setLimitTargetPlan] = useState<NormalizedSaaSPlan | null>(null);
 
-  const [selectedSchoolForTier, setSelectedSchoolForTier] = useState<School | null>(null);
-  const [selectedSchoolForQuota, setSelectedSchoolForQuota] = useState<School | null>(null);
-  const [isTierDrawerOpen, setIsTierDrawerOpen] = useState(false);
-  const [isQuotaDrawerOpen, setIsQuotaDrawerOpen] = useState(false);
+    const findMatchingPlan = (school: School): NormalizedSaaSPlan | null => {
+        if (!school.planSlug && !school.planName) return null;
+        return (
+            plans.find(
+                (p) =>
+                    (school.planSlug && p.planId === school.planSlug) ||
+                    (school.planName &&
+                        p.name.toLowerCase() === school.planName.toLowerCase())
+            ) || null
+        );
+    };
 
-  const getPlanDetails = (studentCount: number) => {
-    if (studentCount > 2500) {
-      return { name: "Enterprise Suite", cap: 10000, price: "₹95,000", bg: "bg-neutral-100 text-black border-neutral-200" };
-    } else if (studentCount > 500) {
-      return { name: "Premium Growth", cap: 2500, price: "₹45,000", bg: "bg-black text-white border-black/90" };
-    } else {
-      return { name: "Basic Tier", cap: 500, price: "₹15,000", bg: "bg-gray-50 text-black/60 border-light-border" };
-    }
-  };
-
-  const filtered = schools.filter(s =>
-    s.schoolName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (s.schoolSlug ?? "").toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  return (
-    <div className="bg-white border border-light-border rounded-xl p-5 shadow-xs space-y-4 relative">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-semibold text-black/80 uppercase tracking-wider mb-0.5">SaaS Platform Institutes</h3>
-          <p className="text-xs text-black/40">Audit subdomains, quota meters, and adjust parameters on the fly</p>
-        </div>
-
-        <div className="relative min-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-black/40" />
-          <input
-            type="text"
-            placeholder="Search subdomains or names..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-3 py-1.5 w-full text-xs border border-input-border rounded-lg outline-none font-medium focus:ring-2 focus:ring-black/10 placeholder:text-black/30"
-          />
-        </div>
-      </div>
-
-      <div className="overflow-x-auto border border-light-border rounded-lg">
-        <table className="w-full text-xs min-w-max">
-          <thead>
-            <tr className="bg-neutral-50 border-b border-light-border text-left text-black/60 font-semibold uppercase tracking-wider text-[10px]">
-              <th className="px-4 py-3">Institute Name & Domain</th>
-              <th className="px-4 py-3">Subscribed Tier</th>
-              <th className="px-4 py-3">Resource License Cap (Seats)</th>
-              <th className="px-4 py-3">System Health</th>
-              <th className="px-4 py-3 text-right">Licensing Control</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-light-border bg-white text-black/70">
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-black/30 font-medium">
-                  No institutes match your query.
-                </td>
-              </tr>
-            ) : (
-              filtered.map((school, idx) => {
-                const students = Number(school.totalStudents || school.students || 0);
-                const details = getPlanDetails(students);
-                const status = school.schoolStatus || school.status || "INACTIVE";
-
-                const quotaPercent = Math.min(Math.round((students / details.cap) * 100), 100);
-
-                return (
-                  <tr key={school.schoolId} className="hover:bg-gray-50/40 transition">
-                    <td className="px-4 py-3.5">
-                      <div>
-                        <span className="font-medium text-black text-sm block tracking-tight">
-                          {school.schoolName}
+    const columns: DataTableColumn<School>[] = useMemo(
+        () => [
+            {
+                id: "institute",
+                header: "Institute & Domain",
+                isAlwaysVisible: true,
+                sortable: true,
+                accessorKey: "schoolName",
+                cell: ({ row: school }) => (
+                    <div>
+                        <Link
+                            href={`/schools/${school.schoolSlug ?? ""}`}
+                            className="font-semibold text-black text-xs block tracking-tight hover:underline whitespace-nowrap"
+                        >
+                            {school.schoolName}
+                        </Link>
+                        <span className="text-[11px] text-black/45 font-medium flex items-center gap-1 mt-0.5 lowercase whitespace-nowrap">
+                            <Globe size={11} className="text-black/30 shrink-0" />
+                            {school.schoolSlug ?? "school"}.layernlooms.com
                         </span>
-                        <span className="text-xs text-black/40 font-medium flex items-center gap-1 mt-0.5 lowercase font-mono">
-                          <Globe size={11} className="text-black/30 shrink-0" />
-                          {school.schoolSlug ?? ""}.layernlooms.com
-                        </span>
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-3.5">
-                      <div className="flex flex-col gap-0.5">
-                        <span className={`inline-flex self-start px-2 py-0.5 rounded-full text-[10px] font-bold border ${details.bg}`}>
-                          {details.name}
-                        </span>
-                        <span className="text-[10px] text-black/40 font-medium mt-0.5">Annually cycle</span>
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-3.5">
-                      <div className="space-y-1.5 max-w-45">
-                        <div className="flex justify-between text-[10px] font-semibold text-black/60">
-                          <span>{students} Seats active</span>
-                          <span>{quotaPercent}% cap</span>
+                    </div>
+                )
+            },
+            {
+                id: "plan",
+                header: "Plan & Cycle",
+                align: "center",
+                sortable: true,
+                accessorFn: (school) => school.planName || "No Plan",
+                cell: ({ row: school }) => {
+                    const cycle = formatBillingCycle(school.billingCycle);
+                    const price = formatCurrencyAmount(
+                        school.planPrice,
+                        school.planCurrency || "INR"
+                    );
+                    const hasPlan = Boolean(school.planName);
+                    return (
+                        <div className="inline-flex flex-col items-center gap-1">
+                            <span
+                                className={`inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${getPlanBadgeStyle(
+                                    school.planName
+                                )}`}
+                            >
+                                {school.planName || "No Plan Assigned"}
+                            </span>
+                            {hasPlan && (
+                                <span className="text-[10px] text-black/50 font-medium tabular-nums whitespace-nowrap">
+                                    {price} {cycle.short}
+                                    {cycle.label !== "—" ? ` • ${cycle.label}` : ""}
+                                </span>
+                            )}
                         </div>
-                        <div className="w-full bg-neutral-100 rounded-full h-1 overflow-hidden">
-                          <div
-                            className="bg-black h-1 rounded-full transition-all duration-300"
-                            style={{ width: `${quotaPercent}%` }}
-                          />
+                    );
+                }
+            },
+            {
+                id: "subscription",
+                header: "Subscription",
+                align: "center",
+                sortable: true,
+                accessorFn: (school) => school.subscriptionStatus || "NONE",
+                cell: ({ row: school }) => {
+                    const subMeta = getSubscriptionStatusMeta(school.subscriptionStatus);
+                    const daysMeta = getDaysRemainingMeta(
+                        school.renewalDate,
+                        school.subscriptionStatus
+                    );
+                    return (
+                        <div className="inline-flex flex-col items-center gap-1 whitespace-nowrap">
+                            <DataTable.StatusBadge
+                                status={subMeta.label}
+                                variant={subMeta.variant}
+                            />
+                            {school.renewalDate ? (
+                                <div className="text-[10px] text-black/50 font-medium tabular-nums leading-tight text-center">
+                                    <span>
+                                        {school.cancelAtPeriodEnd ? "Ends " : "Renews "}
+                                        {formatSubscriptionDate(school.renewalDate)}
+                                    </span>
+                                    {daysMeta && (
+                                        <span
+                                            className={`block font-semibold ${
+                                                daysMeta.isOverdue
+                                                    ? "text-rose-600"
+                                                    : daysMeta.isUrgent
+                                                    ? "text-amber-700"
+                                                    : "text-black/45"
+                                            }`}
+                                        >
+                                            {daysMeta.text}
+                                        </span>
+                                    )}
+                                </div>
+                            ) : (
+                                <span className="text-[10px] text-black/35">—</span>
+                            )}
                         </div>
-                        <div className="text-[9px] text-black/40 font-medium">Licensed Cap: {details.cap.toLocaleString()}</div>
-                      </div>
-                    </td>
+                    );
+                }
+            },
+            {
+                id: "quota",
+                header: "Seats & Limits",
+                sortable: true,
+                accessorFn: (school) => Number(school.totalStudents || school.students || 0),
+                cell: ({ row: school }) => {
+                    const students = Number(school.totalStudents || school.students || 0);
+                    const staff = Number(school.totalStaff || school.staff || 0);
+                    const maxStudents =
+                        typeof school.maxStudents === "number" ? school.maxStudents : null;
+                    const maxStaff =
+                        typeof school.maxStaff === "number" ? school.maxStaff : null;
+                    const isUnlimited = maxStudents === -1 || maxStudents === null;
+                    const quotaPercent =
+                        !isUnlimited && maxStudents > 0
+                            ? Math.min(Math.round((students / maxStudents) * 100), 100)
+                            : 0;
 
-                    <td className="px-4 py-3.5">
-                      {status === "ACTIVE" ? (
-                        <span className="inline-flex items-center gap-1 bg-green-50 text-green-700 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-green-200">
-                          <CheckCircle2 size={10} /> Active standing
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-red-200">
-                          <ShieldAlert size={10} /> Suspended block
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="px-4 py-3.5 text-right relative">
-                      <div className="flex justify-end gap-2">
-                        <div className="relative">
-                          <button
-                            onClick={() => setActiveDropdownRow(activeDropdownRow === school.schoolId ? null : school.schoolId)}
-                            className="h-8 px-2.5 rounded-lg border border-light-border bg-white text-xs font-semibold text-black/70 hover:text-black hover:bg-neutral-50 shadow-xs cursor-pointer transition flex items-center gap-1"
-                          >
-                            Actions <ChevronDown size={12} />
-                          </button>
-
-                          {activeDropdownRow === school.schoolId && (
-                            <div className={`absolute right-0 w-40 bg-white border border-light-border rounded-lg shadow-lg z-30 py-1 text-left text-xs divide-y divide-gray-50 ${(idx >= 3 || idx === filtered.length - 1) ? "bottom-full mb-1.5 animate-in fade-in slide-in-from-bottom-2 duration-150" : "top-full mt-1.5 animate-in fade-in slide-in-from-top-2 duration-150"
-                              }`}>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedSchoolForTier(school);
-                                  setIsTierDrawerOpen(true);
-                                  setActiveDropdownRow(null);
-                                }}
-                                className="w-full px-3 py-2 text-black/70 hover:text-black hover:bg-neutral-50 font-medium transition cursor-pointer flex items-center gap-2"
-                              >
-                                <Sliders size={12} /> Change Tier
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedSchoolForQuota(school);
-                                  setIsQuotaDrawerOpen(true);
-                                  setActiveDropdownRow(null);
-                                }}
-                                className="w-full px-3 py-2 text-black/70 hover:text-black hover:bg-neutral-50 font-medium transition cursor-pointer flex items-center gap-2"
-                              >
-                                <Sliders size={12} /> Override Quota
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onUpdateStatus(school.schoolSlug ?? "", status === "ACTIVE" ? "SUSPENDED" : "ACTIVE");
-                                  setActiveDropdownRow(null);
-                                }}
-                                className={`w-full px-3 py-2 hover:bg-neutral-50 font-semibold transition cursor-pointer flex items-center gap-2 ${status === "ACTIVE" ? "text-red-600 hover:text-red-700" : "text-green-600 hover:text-green-700"
-                                  }`}
-                              >
-                                <Ban size={12} /> {status === "ACTIVE" ? "Suspend Access" : "Activate Access"}
-                              </button>
+                    return (
+                        <div className="space-y-1.5 min-w-36 max-w-44">
+                            <div className="flex justify-between text-[10px] font-semibold text-black/65 tabular-nums">
+                                <span>{students.toLocaleString()} students</span>
+                                <span>
+                                    {isUnlimited ? "Unlimited" : `${quotaPercent}%`}
+                                </span>
                             </div>
-                          )}
+                            {!isUnlimited && (
+                                <div className="w-full bg-neutral-100 rounded-full h-1.5 overflow-hidden">
+                                    <div
+                                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                                            quotaPercent >= 90 ? "bg-rose-500" : "bg-black"
+                                        }`}
+                                        style={{ width: `${quotaPercent}%` }}
+                                    />
+                                </div>
+                            )}
+                            <div className="text-[10px] text-black/45 font-medium tabular-nums">
+                                Cap: {isUnlimited ? "Unlimited" : maxStudents.toLocaleString()}
+                                {maxStaff !== null
+                                    ? ` • ${staff}/${maxStaff === -1 ? "∞" : maxStaff} staff`
+                                    : ` • ${staff} staff`}
+                            </div>
                         </div>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                    );
+                }
+            },
+            {
+                id: "health",
+                header: "System Health",
+                align: "center",
+                sortable: true,
+                accessorFn: (school) => school.schoolStatus || school.status || "INACTIVE",
+                cell: ({ row: school }) => {
+                    const meta = getSchoolStatusMeta(school.schoolStatus || school.status);
+                    return (
+                        <DataTable.StatusBadge
+                            status={meta.label}
+                            variant={meta.variant}
+                        />
+                    );
+                }
+            }
+        ],
+        []
+    );
 
-      <SaaSChangeTierDrawer
-        school={selectedSchoolForTier}
-        isOpen={isTierDrawerOpen}
-        onClose={() => {
-          setIsTierDrawerOpen(false);
-          setSelectedSchoolForTier(null);
-        }}
-        onSave={onUpdateTier}
-      />
+    const getRowActions = (school: School): Action[] => {
+        const status = (school.schoolStatus || school.status || "INACTIVE").toUpperCase();
+        const subStatus = (school.subscriptionStatus || "").toUpperCase();
+        const matchedPlan = findMatchingPlan(school);
+        const needsRenewal =
+            !school.planName ||
+            ["EXPIRED", "PAST_DUE", "UNPAID", "CANCELED"].includes(subStatus) ||
+            Boolean(getDaysRemainingMeta(school.renewalDate, school.subscriptionStatus)?.isUrgent);
 
-      <SaaSQuotaOverrideDrawer
-        school={selectedSchoolForQuota}
-        isOpen={isQuotaDrawerOpen}
-        onClose={() => {
-          setIsQuotaDrawerOpen(false);
-          setSelectedSchoolForQuota(null);
-        }}
-        onSave={onOverrideQuotas}
-      />
-    </div>
-  );
+        const actions: Action[] = [
+            {
+                label: "View School Details",
+                icon: <ExternalLink size={14} />,
+                onClick: () => router.push(`/schools/${school.schoolSlug ?? ""}`)
+            },
+            {
+                label: needsRenewal ? "Renew / Activate Plan" : "Renew Subscription",
+                icon: <RefreshCw size={14} />,
+                onClick: () => {
+                    setContractMode("renew");
+                    setContractTarget(school);
+                }
+            },
+            {
+                label: "Assign / Change Plan",
+                icon: <CreditCard size={14} />,
+                onClick: () => {
+                    setContractMode("assign");
+                    setContractTarget(school);
+                }
+            }
+        ];
+
+        if (matchedPlan) {
+            actions.push({
+                label: `Edit ${matchedPlan.name} Limits`,
+                icon: <Sliders size={14} />,
+                onClick: () => {
+                    setLimitTargetSchool(school);
+                    setLimitTargetPlan(matchedPlan);
+                }
+            });
+        }
+
+        actions.push({
+            label: status === "ACTIVE" ? "Suspend Access" : "Activate Access",
+            icon: status === "ACTIVE" ? <Ban size={14} /> : <CheckCircle2 size={14} />,
+            danger: status === "ACTIVE",
+            onClick: () =>
+                onUpdateStatus(
+                    school.schoolSlug ?? "",
+                    status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"
+                )
+        });
+
+        return actions;
+    };
+
+    return (
+        <>
+            <DataTable<School>
+                title="SaaS Platform Institutes"
+                subtitle="Manage school plans, renew expired billing, adjust plan seat limits, and audit access health"
+                data={schools}
+                columns={columns}
+                tableId="saas-institutes-table"
+                getRowId={(row) => row.schoolId}
+                searchPlaceholder="Search schools, subdomains or plans..."
+                searchKeys={["schoolName", "schoolSlug", "planName"]}
+                filterTabs={STATUS_TABS}
+                filterFn={(row, activeFilter) => {
+                    const status = (row.schoolStatus || row.status || "").toUpperCase();
+                    if (activeFilter === "ACTIVE") return status === "ACTIVE";
+                    if (activeFilter === "SUSPENDED") return status === "SUSPENDED";
+                    if (activeFilter === "SUB_ATTENTION") {
+                        const sub = (row.subscriptionStatus || "").toUpperCase();
+                        if (["PAST_DUE", "UNPAID", "EXPIRED", "CANCELED", ""].includes(sub)) {
+                            return true;
+                        }
+                        return Boolean(
+                            getDaysRemainingMeta(row.renewalDate, row.subscriptionStatus)
+                                ?.isUrgent
+                        );
+                    }
+                    return true;
+                }}
+                actions={getRowActions}
+                actionColumnHeader="Controls"
+                footerText="SaaS Platform Registry"
+                emptyState={{
+                    icon: <Building2 size={24} className="text-black/20" />,
+                    title: "No institutes match your query.",
+                    description: "Try clearing your search or status filter."
+                }}
+                pagination={{ pageSize: 15 }}
+            />
+
+            <SaaSContractDrawer
+                contract={contractTarget ? schoolToContract(contractTarget) : null}
+                plans={plans}
+                isOpen={Boolean(contractTarget)}
+                mode={contractMode}
+                onClose={() => setContractTarget(null)}
+                onSave={onAssignSubscription}
+            />
+
+            <SaaSQuotaOverrideDrawer
+                plan={limitTargetPlan}
+                schoolName={limitTargetSchool?.schoolName}
+                isOpen={Boolean(limitTargetPlan)}
+                isSaving={isUpdatingPlanLimits}
+                onClose={() => {
+                    setLimitTargetPlan(null);
+                    setLimitTargetSchool(null);
+                }}
+                onSave={onUpdatePlanLimits}
+            />
+        </>
+    );
 }

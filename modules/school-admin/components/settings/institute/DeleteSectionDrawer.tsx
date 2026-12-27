@@ -93,7 +93,7 @@ export default function DeleteSectionDrawer({
                                 <div>
                                     <h3 className="text-xs font-bold text-red-800 uppercase tracking-wide leading-none">Critical Warning</h3>
                                     <p className="text-xs mt-1.5 leading-relaxed text-black/70 font-medium">
-                                        You are about to permanently delete <strong className="font-mono bg-red-100 px-1 py-0.5 rounded text-red-700 text-xs font-bold">Section {sectionName}</strong> from <strong className="text-black">Class {className}</strong>.
+                                        You are about to permanently delete <strong className="bg-red-100 px-1 py-0.5 rounded text-red-700 text-xs font-bold">Section {sectionName}</strong> from <strong className="text-black">Class {className}</strong>.
                                     </p>
                                 </div>
                             </div>
@@ -119,7 +119,7 @@ export default function DeleteSectionDrawer({
                                 placeholder={`e.g. ${sectionName}`}
                                 value={confirmName}
                                 onChange={(e) => setConfirmName(e.target.value)}
-                                className="w-full border border-red-200 focus:border-red-600 outline-none p-2.5 rounded-lg text-xs font-mono font-bold text-red-600 placeholder-black/25 transition bg-white uppercase"
+                                className="w-full border border-red-200 focus:border-red-600 outline-none p-2.5 rounded-lg text-xs font-bold text-red-600 placeholder-black/25 transition bg-white uppercase"
                             />
                         </div>
                     </form>

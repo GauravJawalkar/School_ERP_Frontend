@@ -227,7 +227,7 @@ export default function RolesDashboard() {
             {isDirty && (
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-xl bg-black text-white px-5 py-3 rounded-xl shadow-2xl flex items-center justify-between border border-neutral-800 z-50 animate-in slide-in-from-bottom-5 duration-300 backdrop-blur-md">
                     <div className="flex items-center gap-3">
-                        <div className="w-6 h-6 rounded-full bg-neutral-800 flex items-center justify-center text-xs font-mono font-bold text-neutral-300">
+                        <div className="w-6 h-6 rounded-full bg-neutral-800 flex items-center justify-center text-xs font-bold text-neutral-300">
                             {Math.abs(stagedPermissions.length - selectedRole.permissions.length) || "!"}
                         </div>
                         <div>

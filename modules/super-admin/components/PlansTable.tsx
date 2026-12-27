@@ -42,7 +42,7 @@ export function PlansTable({ plans, isLoading, onDelete }: PlansTableProps) {
           {safePlans.map((plan) => (
             <tr key={plan.id} className="hover:bg-gray-50/80 transition-colors">
               <td className="px-6 py-4 font-medium text-gray-900">{plan.name}</td>
-              <td className="px-6 py-4 font-mono text-xs text-gray-600">{plan.code}</td>
+              <td className="px-6 py-4 text-xs text-gray-600">{plan.code}</td>
               <td className="px-6 py-4">{plan.maxStudents?.toLocaleString() ?? 0}</td>
               <td className="px-6 py-4">{plan.maxTeachers?.toLocaleString() ?? 0}</td>
               <td className="px-6 py-4">{plan.maxStorageGb ?? 0} GB</td>

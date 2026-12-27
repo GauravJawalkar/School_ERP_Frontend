@@ -144,6 +144,37 @@ export interface TableSkeletonProps {
     hasActions?: boolean
 }
 
+export interface SchoolSubscriptionDetails {
+    id: number;
+    planId: number;
+    planName?: string | null;
+    planSlug?: string | null;
+    maxStudents?: number | null;
+    maxStaff?: number | null;
+    amount?: string | number | null;
+    currency?: string | null;
+    billingCycle?: string | null;
+    status?: string | null;
+    startDate?: string | Date | null;
+    endDate?: string | Date | null;
+    trialEndDate?: string | Date | null;
+    cancelAtPeriodEnd?: boolean;
+}
+
+export interface SchoolSubscriptionPayment {
+    id: number;
+    amount: string | number;
+    currency: string;
+    paymentGateway: string;
+    gatewayTransactionId: string;
+    invoiceNumber?: string | null;
+    status: string;
+    invoiceUrl?: string | null;
+    paidAt?: string | Date | null;
+    dueDate?: string | Date | null;
+    createdAt: string | Date;
+}
+
 export interface schoolDataApi {
     schoolId: number;
     schoolName: string;
@@ -171,7 +202,19 @@ export interface schoolDataApi {
     };
     totalStudents: number;
     totalStaff: number;
-    createdAt: string | Date
+    createdAt: string | Date;
+    planName?: string | null;
+    planSlug?: string | null;
+    planPrice?: string | number | null;
+    planCurrency?: string | null;
+    maxStudents?: number | null;
+    maxStaff?: number | null;
+    billingCycle?: string | null;
+    subscriptionStatus?: string | null;
+    subscriptionStartDate?: string | Date | null;
+    renewalDate?: string | Date | null;
+    trialEndDate?: string | Date | null;
+    cancelAtPeriodEnd?: boolean | null;
 }
 
 export interface ErrorFallbackProps {
@@ -210,7 +253,8 @@ export interface schoolHeroProps {
     affiliationNo: string,
     classes: string[],
     slug: string,
-    email: string
+    email: string,
+    subscription?: SchoolSubscriptionDetails | null
 }
 
 export interface SchoolStatsProps {
@@ -301,11 +345,18 @@ export interface School {
             city?: string;
         }
     };
-    planName?: string;
+    planName?: string | null;
+    planSlug?: string | null;
     planPrice?: string | number | null;
-    billingCycle?: string;
-    subscriptionStatus?: string;
+    planCurrency?: string | null;
+    maxStudents?: number | null;
+    maxStaff?: number | null;
+    billingCycle?: string | null;
+    subscriptionStatus?: string | null;
+    subscriptionStartDate?: string | Date | null;
     renewalDate?: string | Date | null;
+    trialEndDate?: string | Date | null;
+    cancelAtPeriodEnd?: boolean | null;
 }
 
 export interface ActiveSubscriptionsTableProps {

@@ -217,7 +217,7 @@ export function DataTable<T>({
                                     return (
                                         <th
                                             key={column.id}
-                                            className={`p-4 font-bold select-none ${alignClass} ${column.width || ""} ${
+                                            className={`group p-4 font-bold select-none whitespace-nowrap ${alignClass} ${column.width || ""} ${
                                                 column.headerClassName || ""
                                             } ${column.sortable ? "cursor-pointer hover:bg-neutral-100/60 transition" : ""}`}
                                             onClick={() => {
@@ -282,6 +282,8 @@ export function DataTable<T>({
                                         typeof rowClassName === "function"
                                             ? rowClassName(row, index)
                                             : rowClassName || "";
+
+                                    const subRowContent = renderSubRow ? renderSubRow(row) : null;
 
                                     return (
                                         <React.Fragment key={rowId}>
@@ -361,10 +363,10 @@ export function DataTable<T>({
                                             </tr>
 
                                             {/* Sub-row expansion slot */}
-                                            {renderSubRow && (
+                                            {subRowContent && (
                                                 <tr className="bg-neutral-50/40">
                                                     <td colSpan={effectiveColSpan} className="p-0">
-                                                        {renderSubRow(row)}
+                                                        {subRowContent}
                                                     </td>
                                                 </tr>
                                             )}

@@ -62,7 +62,7 @@ export function Sidebar({ isOpen }: { isOpen: boolean }) {
                     className={`cursor-pointer hover:bg-gray-100 hover:ring-gray-200 hover:ring p-1.5 flex items-center justify-between rounded-md transition duration-150 ${isDropdownOpen ? "bg-gray-150 ring ring-gray-200" : ""}`}
                 >
                     <div className="flex items-center justify-start gap-2">
-                        <div className="py-1.5 px-3 rounded-md text-gray-200 bg-black font-mono font-bold select-none">
+                        <div className="py-1.5 px-3 rounded-md text-gray-200 bg-black font-bold select-none">
                             {String((user?.firstName?.[0] || "") + (user?.lastName?.[0] || ""))}
                         </div>
                         <div className="max-w-[140px]">

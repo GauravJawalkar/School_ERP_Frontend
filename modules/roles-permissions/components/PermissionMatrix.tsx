@@ -51,14 +51,14 @@ export default function PermissionMatrix({
                                             >
                                                 <div className="sticky top-2">
                                                     <span className="text-sm block">{group.displayName}</span>
-                                                    <span className="text-xs font-medium text-black/35 font-mono uppercase tracking-wider block mt-1">
+                                                    <span className="text-xs font-medium text-black/35 uppercase tracking-wider block mt-1">
                                                         {group.module}
                                                     </span>
                                                 </div>
                                             </td>
                                         ) : null}
 
-                                        <td className="py-3.5 px-4 font-mono font-medium text-[11px] text-neutral-800">
+                                        <td className="py-3.5 px-4 font-medium text-[11px] text-neutral-800">
                                             {perm.slug}
                                         </td>
 

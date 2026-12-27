@@ -3,7 +3,9 @@
 import ErrorFallback from "@/shared_components/Commons/Errors/ErrorFallback";
 import { BASE_URL } from "@/constants/constants";
 import { ApiClient } from "@/interceptors/ApiClient";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { normalizeSaaSPlans, NormalizedSaaSPlan } from "../lib/subscription.utils";
 import SchoolHero from "../components/school-details/SchoolHero";
 import SchoolStats from "../components/school-details/SchoolStats";
 import SchoolAdminsSection from "../components/school-details/SchoolAdminsSection";
@@ -14,6 +16,8 @@ import SchoolStatsSkeleton from "@/shared_components/Commons/Skeletons/SchoolSta
 import React from "react";
 
 export function SchoolDetails({ schoolSlug }: { schoolSlug: string }) {
+  const queryClient = useQueryClient();
+
   const getSchoolDetails = async () => {
     const response = await ApiClient.get(`${BASE_URL}/institute/${schoolSlug}`);
     return response.data.data;
@@ -23,6 +27,40 @@ export function SchoolDetails({ schoolSlug }: { schoolSlug: string }) {
     queryFn: getSchoolDetails,
     queryKey: ['schoolDetails', schoolSlug],
     refetchOnWindowFocus: false,
+  });
+
+  const { data: plans = [] } = useQuery<NormalizedSaaSPlan[]>({
+    queryKey: ["getSaaSPlans"],
+    queryFn: async () => {
+      const response = await ApiClient.get(`${BASE_URL}/saas/plans`);
+      return normalizeSaaSPlans(response.data?.data ?? response.data);
+    },
+    refetchOnWindowFocus: false,
+  });
+
+  const assignSubscriptionMutation = useMutation({
+    mutationFn: async (payload: {
+      instituteId: number;
+      planId: number;
+      priceId: number;
+      billingPeriod: string;
+      amount: number;
+      paymentGateway: string;
+      gatewayTransactionId: string;
+    }) => {
+      const res = await ApiClient.post(`${BASE_URL}/saas/subscriptions/assign`, payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Subscription updated & activated!");
+      queryClient.invalidateQueries({ queryKey: ["schoolDetails", schoolSlug] });
+      queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
+      queryClient.invalidateQueries({ queryKey: ["getAllContracts"] });
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || "Failed to update subscription.");
+      throw err;
+    }
   });
 
   if (isError) {
@@ -50,6 +88,7 @@ export function SchoolDetails({ schoolSlug }: { schoolSlug: string }) {
     affiliationNo: schoolDetailsData?.affiliationNumber,
     classes: schoolDetailsData?.classes,
     slug: schoolDetailsData?.slug,
+    subscription: schoolDetailsData?.subscription || null,
   }
 
   const schoolStatsData = {
@@ -78,8 +117,18 @@ export function SchoolDetails({ schoolSlug }: { schoolSlug: string }) {
             schoolSlug={schoolSlug}
           />
           <SchoolSubscriptionSection
-            totalStudents={schoolDetailsData?.totalStudents || 0}
+            schoolId={schoolDetailsData?.id}
+            schoolName={schoolDetailsData?.schoolName}
+            schoolSlug={schoolSlug}
+            totalStudents={Number(schoolDetailsData?.totalStudents || 0)}
             totalStaff={schoolDetailsData?.staff?.length || 0}
+            schoolStatus={schoolDetailsData?.status}
+            subscription={schoolDetailsData?.subscription || null}
+            payments={schoolDetailsData?.subscriptionPayments || []}
+            plans={plans}
+            onAssignSubscription={(payload) =>
+              assignSubscriptionMutation.mutateAsync(payload)
+            }
           />
         </div>
 

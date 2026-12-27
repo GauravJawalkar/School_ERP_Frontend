@@ -80,7 +80,7 @@ export function CreatePlanModal({ onSubmit, isLoading }: CreatePlanModalProps) {
                   placeholder="e.g. ENTERPRISE_2026"
                   value={form.code}
                   onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10 font-mono"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black/10"
                 />
               </div>
 

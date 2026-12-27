@@ -70,7 +70,7 @@ export default function DeleteRoleDrawer({
                             <div>
                                 <h3 className="text-xs font-bold uppercase tracking-wide leading-none">Critical Security Warning</h3>
                                 <p className="text-xs mt-1.5 leading-relaxed text-gray-700">
-                                    You are about to permanently delete the custom role <strong className="font-mono bg-red-100/50 px-1 py-0.5 rounded text-red-700 text-xs">{role.name}</strong>.
+                                    You are about to permanently delete the custom role <strong className="bg-red-100/50 px-1 py-0.5 rounded text-red-700 text-xs">{role.name}</strong>.
                                 </p>
                             </div>
                         </div>
@@ -83,11 +83,11 @@ export default function DeleteRoleDrawer({
                     </div>
 
                     <div className="space-y-2 pt-2">
-                        <label className="text-xs font-bold text-black/70 uppercase tracking-widest block font-mono">
+                        <label className="text-xs font-bold text-black/70 uppercase tracking-widest block">
                             Type Role Name to Confirm
                         </label>
                         <p className="text-xs text-black/45 leading-normal">
-                            To ensure you want to perform this operation, type the role name <strong className="font-mono text-black font-semibold">{role.name}</strong> in the field below:
+                            To ensure you want to perform this operation, type the role name <strong className="text-black font-semibold">{role.name}</strong> in the field below:
                         </p>
                         <input
                             type="text"
@@ -95,7 +95,7 @@ export default function DeleteRoleDrawer({
                             placeholder={role.name}
                             value={confirmName}
                             onChange={(e) => setConfirmName(e.target.value)}
-                            className="w-full h-10 px-3 border border-light-border rounded-lg text-xs font-mono font-bold text-red-600 placeholder-black/25 focus:border-red-600 focus:outline-hidden transition bg-gray-50/50 uppercase"
+                            className="w-full h-10 px-3 border border-light-border rounded-lg text-xs font-bold text-red-600 placeholder-black/25 focus:border-red-600 focus:outline-hidden transition bg-gray-50/50 uppercase"
                         />
                     </div>
                 </form>

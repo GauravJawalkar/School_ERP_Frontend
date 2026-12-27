@@ -1,23 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import toast from "react-hot-toast";
-import {
-    Plus,
-    Pencil,
-    Trash2,
-    Coins,
-    PlusCircle
-} from "lucide-react";
+import { Plus, Pencil, Trash2, Coins, PlusCircle } from "lucide-react";
 
 import MapClassFeeDrawer from "./MapClassFeeDrawer";
 import AddFeeCategoryDrawer from "./AddFeeCategoryDrawer";
 import EditClassFeeDrawer from "./EditClassFeeDrawer";
 import DeleteFeeStructureDrawer from "./DeleteFeeStructureDrawer";
-import TableActionMenu from "@/shared_components/Commons/TableActionMenu";
+import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { Action } from "@/interfaces/interface";
 import { FeeStructure } from "../../types/settings.types";
 
 interface FeesTableProps {
@@ -29,8 +24,8 @@ interface FeesTableProps {
 }
 
 export default function FeesTable({
-    feeStructures,
-    classes,
+    feeStructures = [],
+    classes = [],
     schoolId,
     canEdit,
     refetchSchoolDetails
@@ -179,6 +174,102 @@ export default function FeesTable({
         setIsEditDrawerOpen(true);
     };
 
+    const columns: DataTableColumn<FeeStructure>[] = useMemo(
+        () => [
+            {
+                id: "category",
+                header: "Fee Category",
+                isAlwaysVisible: true,
+                sortable: true,
+                accessorKey: "feeHeadName",
+                cell: ({ row }) => (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-black">
+                            {row.feeHeadName || "Unspecified Category"}
+                        </span>
+                        {row.feeType && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-neutral-100 text-[9px] font-semibold text-neutral-600 uppercase tracking-wide">
+                                {row.feeType}
+                            </span>
+                        )}
+                    </div>
+                )
+            },
+            {
+                id: "targetClass",
+                header: "Target Classroom",
+                sortable: true,
+                accessorFn: (row) => {
+                    const matchedClass = classes.find((c: any) => c.id === row.classId);
+                    return matchedClass?.className || "General / Unknown";
+                },
+                cell: ({ value }) => (
+                    <span className="font-semibold text-black/70">Class {value}</span>
+                )
+            },
+            {
+                id: "amount",
+                header: "Total Amount",
+                sortable: true,
+                accessorFn: (row) => Number(row.amount),
+                cell: ({ row }) => (
+                    <span className="font-bold text-black/85 tabular-nums">
+                        ₹{Number(row.amount).toLocaleString("en-IN")}
+                    </span>
+                )
+            },
+            {
+                id: "frequency",
+                header: "Due Frequency",
+                sortable: true,
+                accessorKey: "frequency",
+                cell: ({ row }) => (
+                    <span className="font-semibold text-black/60 capitalize">
+                        {row.frequency.toLowerCase()}
+                    </span>
+                )
+            },
+            {
+                id: "compulsory",
+                header: "Compulsory?",
+                sortable: true,
+                accessorKey: "isCompulsory",
+                cell: ({ row }) => (
+                    <DataTable.StatusBadge
+                        status={row.isCompulsory ? "Compulsory" : "Optional"}
+                        variant={row.isCompulsory ? "active" : "neutral"}
+                    />
+                )
+            },
+            {
+                id: "dueDay",
+                header: "Monthly Due Date",
+                sortable: true,
+                accessorKey: "dueDay",
+                cell: ({ row }) => (
+                    <span className="font-semibold text-black/60 tabular-nums">
+                        Day {row.dueDay ?? "N/A"}
+                    </span>
+                )
+            }
+        ],
+        [classes]
+    );
+
+    const getRowActions = (fee: FeeStructure): Action[] => [
+        {
+            label: "Edit Fee Mapping",
+            icon: <Pencil size={14} />,
+            onClick: () => openEditDrawer(fee)
+        },
+        {
+            label: "Remove Mapping",
+            icon: <Trash2 size={14} />,
+            danger: true,
+            onClick: () => triggerDeleteFeeStructure(fee)
+        }
+    ];
+
     return (
         <div className="space-y-4">
             {/* Header / Actions */}
@@ -188,13 +279,14 @@ export default function FeesTable({
                         <Coins size={14} />
                         Campus Fee Profiles
                     </h2>
-                    <p className="text-[10px] text-black/45 font-medium mt-0.5">
+                    <p className="text-[11px] text-black/45 font-medium mt-0.5">
                         Configure billing heads, associate compulsory / optional class-level dues, and set due schedules.
                     </p>
                 </div>
                 {canEdit && (
                     <div className="flex items-center gap-2 self-start sm:self-auto">
                         <button
+                            type="button"
                             onClick={() => setIsFeeHeadDrawerOpen(true)}
                             className="h-8 px-3 rounded-lg border border-light-border bg-white hover:bg-neutral-50 font-bold text-xs text-black transition cursor-pointer flex items-center gap-1"
                         >
@@ -202,6 +294,7 @@ export default function FeesTable({
                             Add Fee Category
                         </button>
                         <button
+                            type="button"
                             onClick={() => setIsStructureDrawerOpen(true)}
                             className="h-8 px-3 rounded-lg bg-black text-white hover:bg-black/90 font-bold text-xs transition cursor-pointer flex items-center gap-1"
                         >
@@ -212,92 +305,31 @@ export default function FeesTable({
                 )}
             </div>
 
-            {/* Fees Table */}
-            <div className="bg-white border border-light-border rounded-xl overflow-hidden shadow-xs">
-                <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-left">
-                        <thead>
-                            <tr className="border-b border-light-border bg-neutral-50/50 text-[10px] font-bold text-black/45 uppercase tracking-wider">
-                                <th className="p-4 font-bold">Fee Category</th>
-                                <th className="p-4 font-bold">Target Classroom</th>
-                                <th className="p-4 font-bold">Total Amount</th>
-                                <th className="p-4 font-bold">Due Frequency</th>
-                                <th className="p-4 font-bold">Compulsory?</th>
-                                <th className="p-4 font-bold">Monthly Due Date</th>
-                                {canEdit && <th className="p-4 font-bold text-right">Actions</th>}
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-light-border text-xs">
-                            {!feeStructures || feeStructures.length === 0 ? (
-                                <tr key="empty">
-                                    <td colSpan={canEdit ? 7 : 6} className="p-8 text-center text-black/40 font-semibold">
-                                        No active fee structure configurations mapped to this school profile.
-                                    </td>
-                                </tr>
-                            ) : (
-                                feeStructures.map((fee, index) => {
-                                    const matchedClass = classes.find((c: any) => c.id === fee.classId);
-                                    return (
-                                        <tr key={fee.id ? `fee-${fee.id}` : `fee-idx-${index}`} className="hover:bg-neutral-50/50 transition">
-                                            <td className="p-4 font-bold text-black">
-                                                {fee.feeHeadName || "Unspecified Category"}
-                                                {fee.feeType && (
-                                                    <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-sm bg-neutral-100 text-[9px] font-semibold text-neutral-600 uppercase tracking-wide">
-                                                        {fee.feeType}
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td className="p-4 font-semibold text-black/70">
-                                                Class {matchedClass?.className || "General / Unknown"}
-                                            </td>
-                                            <td className="p-4 font-mono font-bold text-black/85">
-                                                ₹{Number(fee.amount).toLocaleString("en-IN")}
-                                            </td>
-                                            <td className="p-4 font-semibold text-black/60 capitalize">
-                                                {fee.frequency.toLowerCase()}
-                                            </td>
-                                            <td className="p-4">
-                                                <span
-                                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${fee.isCompulsory
-                                                            ? "bg-green-50 text-green-700 border border-green-200"
-                                                            : "bg-gray-50 text-gray-500 border border-light-border"
-                                                        }`}
-                                                >
-                                                    {fee.isCompulsory ? "Compulsory" : "Optional"}
-                                                </span>
-                                            </td>
-                                            <td className="p-4 font-semibold text-black/60">
-                                                Day {fee.dueDay ?? "N/A"}
-                                            </td>
-                                            {canEdit && (
-                                                <td className="p-4 text-right">
-                                                    <div className="inline-flex items-center justify-end">
-                                                        <TableActionMenu
-                                                            actions={[
-                                                                {
-                                                                    label: "Edit Fee Mapping",
-                                                                    icon: <Pencil size={14} />,
-                                                                    onClick: () => openEditDrawer(fee)
-                                                                },
-                                                                {
-                                                                    label: "Remove Mapping",
-                                                                    icon: <Trash2 size={14} />,
-                                                                    danger: true,
-                                                                    onClick: () => triggerDeleteFeeStructure(fee)
-                                                                }
-                                                            ]}
-                                                        />
-                                                    </div>
-                                                </td>
-                                            )}
-                                        </tr>
-                                    );
-                                })
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            {/* Fees DataTable */}
+            <DataTable<FeeStructure>
+                data={feeStructures}
+                columns={columns}
+                tableId="settings-fees-table"
+                getRowId={(row, index) => (row.id ? `fee-${row.id}` : `fee-idx-${index}`)}
+                searchPlaceholder="Search fee categories or classes..."
+                searchFn={(row, query) => {
+                    const matchedClass = classes.find((c: any) => c.id === row.classId);
+                    return (
+                        (row.feeHeadName || "").toLowerCase().includes(query) ||
+                        (row.feeType || "").toLowerCase().includes(query) ||
+                        (matchedClass?.className || "").toLowerCase().includes(query) ||
+                        row.frequency.toLowerCase().includes(query)
+                    );
+                }}
+                actions={canEdit ? getRowActions : undefined}
+                footerText="Campus Fee Structure"
+                emptyState={{
+                    icon: <Coins size={24} className="text-black/20" />,
+                    title: "No active fee structure configurations mapped to this school profile.",
+                    description: "Add a fee category or map a class fee to get started."
+                }}
+                pagination={{ pageSize: 15 }}
+            />
 
             {/* Modular Slide-over Drawers */}
             <MapClassFeeDrawer
@@ -310,7 +342,6 @@ export default function FeesTable({
                 feeHeads={feeHeads}
                 onCreateFeeHeadClick={() => {
                     setIsStructureDrawerOpen(false);
-                    // Open the fee head drawer after a tiny delay to allow clean close transition
                     setTimeout(() => {
                         setIsFeeHeadDrawerOpen(true);
                     }, 350);
@@ -338,7 +369,10 @@ export default function FeesTable({
                 <DeleteFeeStructureDrawer
                     isOpen={isDeleteDrawerOpen}
                     feeHeadName={feeToDelete.feeHeadName || "Unspecified Category"}
-                    className={classes.find(c => c.id === feeToDelete.classId)?.className || "General / Unknown"}
+                    className={
+                        classes.find((c) => c.id === feeToDelete.classId)?.className ||
+                        "General / Unknown"
+                    }
                     amount={Number(feeToDelete.amount)}
                     frequency={feeToDelete.frequency}
                     onClose={() => {

@@ -103,7 +103,7 @@ export function DataTableStatusBadge({
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider select-none ${styles.container} ${className}`}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider select-none ${styles.container} ${className}`}
         >
             {showIcon ? styles.icon : showDot ? <span className={`w-1.5 h-1.5 rounded-full ${styles.dot}`} /> : null}
             <span className="capitalize">{status.replace(/_/g, " ").toLowerCase()}</span>

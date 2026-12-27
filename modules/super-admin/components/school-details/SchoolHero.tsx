@@ -9,6 +9,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { schoolHeroProps } from "@/interfaces/interface";
 import toast from "react-hot-toast";
 import AddAdminModal from "../drawers/AddAdminModal";
+import { DataTableStatusBadge } from "@/shared_components/Commons/DataTable/DataTableStatusBadge";
+import {
+  formatSubscriptionDate,
+  getSchoolStatusMeta,
+  getSubscriptionStatusMeta
+} from "../../lib/subscription.utils";
 
 const STATUS_CONFIG = {
   ACTIVE: { label: 'Suspend', icon: ShieldBan, next: 'SUSPENDED', className: 'text-red-500 border-red-200 hover:bg-red-50' },
@@ -66,19 +72,38 @@ export function SchoolHero({ data }: { data: schoolHeroProps }) {
 
   const statusConfig = STATUS_CONFIG[data.status as keyof typeof STATUS_CONFIG]
   const StatusIcon = statusConfig?.icon
+  const schoolStatusMeta = getSchoolStatusMeta(data?.status)
+  const subscriptionMeta = getSubscriptionStatusMeta(data?.subscription?.status)
 
   return (
     <div>
       <div className="bg-gray-100/70 rounded-lg h-42 w-full relative">
-        <div className="flex items-start justify-between py-2 px-3">
-          <div className="text-xs border px-2 py-1 rounded-full border-light-border bg-white">
-            <h1>Estd. 1990</h1>
+        <div className="flex flex-wrap items-start justify-between gap-2 py-2.5 px-3">
+          <div className="text-xs font-medium border px-2.5 py-1 rounded-full border-light-border bg-white text-black/75 tabular-nums">
+            <span>Estd. {data?.establishedIn || "—"}</span>
           </div>
-          <div>
-            <h1 className="flex items-center gap-2 text-xs border px-2 py-1 rounded-full border-light-border bg-white">
-              <span className={`h-2 w-2 rounded-full ${STATUS_DOT[data?.status] ?? 'bg-gray-400'}`} />
-              <span className="capitalize">{data?.status.toLocaleLowerCase()}</span>
-            </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium bg-white border border-light-border rounded-full pl-2.5 pr-1 py-0.5">
+              <span className="text-black/45">School:</span>
+              <DataTableStatusBadge
+                status={schoolStatusMeta.label}
+                variant={schoolStatusMeta.variant}
+              />
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium bg-white border border-light-border rounded-full pl-2.5 pr-1 py-0.5">
+              <span className="text-black/45">
+                {data?.subscription?.planName ? `${data.subscription.planName}:` : "Sub:"}
+              </span>
+              <DataTableStatusBadge
+                status={subscriptionMeta.label}
+                variant={subscriptionMeta.variant}
+              />
+              {data?.subscription?.endDate && (
+                <span className="text-[10px] text-black/50 pr-1.5 tabular-nums">
+                  till {formatSubscriptionDate(data.subscription.endDate)}
+                </span>
+              )}
+            </div>
           </div>
         </div>
         <div className="absolute -bottom-1/5 left-5">

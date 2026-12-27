@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 
 export interface TableColumnOption<T extends string = string> {
     id: T;
@@ -18,26 +18,67 @@ export interface UseTableColumnsOptions<T extends string = string> {
     columns: TableColumnOption<T>[];
 }
 
+function buildDefaultColumns<T extends string>(columns: TableColumnOption<T>[]): Set<T> {
+    const defaultSet = new Set<T>();
+    columns.forEach((col) => {
+        if (col.defaultVisible !== false || col.isAlwaysVisible) {
+            defaultSet.add(col.id);
+        }
+    });
+    return defaultSet;
+}
+
 export function useTableColumns<T extends string = string>({
     tableId,
     columns
 }: UseTableColumnsOptions<T>) {
-    // Initial column set calculation
-    const getInitialColumns = useCallback((): Set<T> => {
-        if (typeof window !== "undefined" && tableId) {
+    // Keep latest columns in a ref so effects don't re-fire on inline array identity changes
+    const columnsRef = useRef(columns);
+    columnsRef.current = columns;
+
+    // Stable signature representing the set of available column IDs
+    const columnsSignature = useMemo(() => columns.map((c) => c.id).join("|"), [columns]);
+
+    // Initialize deterministically from defaults so SSR and initial client render always match
+    const [visibleColumns, setVisibleColumns] = useState<Set<T>>(() =>
+        buildDefaultColumns(columns)
+    );
+    const hydratedKeyRef = useRef<string | null>(null);
+
+    // Hydrate saved preferences from localStorage once per tableId + column set
+    useEffect(() => {
+        const currentCols = columnsRef.current;
+        const storageKey = tableId ? `erp_table_cols_${tableId}` : null;
+        const hydrationToken = `${storageKey ?? "no-persist"}::${columnsSignature}`;
+
+        if (hydratedKeyRef.current === hydrationToken) return;
+        hydratedKeyRef.current = hydrationToken;
+
+        const validIds = new Set<T>(currentCols.map((c) => c.id));
+        const defaults = buildDefaultColumns(currentCols);
+
+        if (typeof window !== "undefined" && storageKey) {
             try {
-                const saved = localStorage.getItem(`erp_table_cols_${tableId}`);
+                const saved = localStorage.getItem(storageKey);
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed)) {
-                        const set = new Set<T>(parsed as T[]);
-                        // Ensure always-visible mandatory columns are strictly preserved
-                        columns.forEach((col) => {
-                            if (col.isAlwaysVisible) {
-                                set.add(col.id);
+                        const next = new Set<T>();
+                        parsed.forEach((id) => {
+                            if (validIds.has(id as T)) {
+                                next.add(id as T);
                             }
                         });
-                        return set;
+                        // Ensure always-visible mandatory columns are strictly preserved
+                        currentCols.forEach((col) => {
+                            if (col.isAlwaysVisible) {
+                                next.add(col.id);
+                            }
+                        });
+                        if (next.size > 0) {
+                            setVisibleColumns(next);
+                            return;
+                        }
                     }
                 }
             } catch (e) {
@@ -45,36 +86,25 @@ export function useTableColumns<T extends string = string>({
             }
         }
 
-        // Default set
-        const defaultSet = new Set<T>();
-        columns.forEach((col) => {
-            if (col.defaultVisible !== false || col.isAlwaysVisible) {
-                defaultSet.add(col.id);
-            }
-        });
-        return defaultSet;
-    }, [tableId, columns]);
+        setVisibleColumns(defaults);
+    }, [tableId, columnsSignature]);
 
-    const [visibleColumns, setVisibleColumns] = useState<Set<T>>(getInitialColumns);
-
-    // Hydration sync
+    // Persist user changes to localStorage only after hydration for this tableId
     useEffect(() => {
-        setVisibleColumns(getInitialColumns());
-    }, [getInitialColumns]);
+        if (!tableId || typeof window === "undefined") return;
+        const storageKey = `erp_table_cols_${tableId}`;
+        const expectedToken = `${storageKey}::${columnsSignature}`;
+        if (hydratedKeyRef.current !== expectedToken) return;
 
-    // Persist on change
-    useEffect(() => {
-        if (tableId && typeof window !== "undefined") {
-            try {
-                localStorage.setItem(
-                    `erp_table_cols_${tableId}`,
-                    JSON.stringify(Array.from(visibleColumns))
-                );
-            } catch (e) {
-                console.error("Failed to save columns to localStorage:", e);
-            }
+        try {
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify(Array.from(visibleColumns))
+            );
+        } catch (e) {
+            console.error("Failed to save columns to localStorage:", e);
         }
-    }, [tableId, visibleColumns]);
+    }, [tableId, columnsSignature, visibleColumns]);
 
     const isVisible = useCallback(
         (columnId: T): boolean => {

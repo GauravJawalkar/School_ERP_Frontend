@@ -370,7 +370,7 @@ export function SaaSSubscriptionsPage() {
                                                 <div className="flex justify-between items-start border-b border-light-border/40 pb-3">
                                                     <div>
                                                         <h4 className="text-sm font-bold text-black">{plan.name}</h4>
-                                                        <p className="text-[10px] font-mono text-black/40 mt-0.5 lowercase">{plan.planId}</p>
+                                                        <p className="text-[10px] text-black/40 mt-0.5 lowercase">{plan.planId}</p>
                                                     </div>
                                                     <span className={`px-2 py-0.5 border rounded-full text-[9px] font-bold uppercase tracking-wider ${plan.isActive
                                                             ? "bg-neutral-50 border-light-border text-black/60"

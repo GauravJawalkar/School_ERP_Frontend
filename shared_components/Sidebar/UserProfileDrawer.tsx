@@ -219,7 +219,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                                     maxLength={10}
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value)}
-                                    className="w-full border border-input-border text-xs px-3 py-2 outline-none rounded-lg focus:ring-2 focus:ring-black/10 bg-white font-semibold font-mono"
+                                    className="w-full border border-input-border text-xs px-3 py-2 outline-none rounded-lg focus:ring-2 focus:ring-black/10 bg-white font-semibold"
                                     required
                                 />
                             </div>

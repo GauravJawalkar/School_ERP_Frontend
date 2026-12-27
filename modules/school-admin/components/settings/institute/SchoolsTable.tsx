@@ -119,7 +119,7 @@ export default function SchoolsTable({
                                         <td className="p-4 font-medium text-black/75">
                                             {school.address || (school.city ? `${school.city}, ${school.state || ""}` : "N/A")}
                                         </td>
-                                        <td className="p-4 font-mono text-[11px] text-black/60 font-semibold">
+                                        <td className="p-4 text-[11px] text-black/60 font-semibold">
                                             {school.affiliationNumber || "N/A"}
                                         </td>
                                         <td className="p-4 text-center">

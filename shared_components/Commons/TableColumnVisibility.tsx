@@ -120,12 +120,12 @@ export function TableColumnVisibility<T extends string = string>({
                 type="button"
                 onClick={toggleDropdown}
                 disabled={disabled}
-                className="flex items-center justify-center gap-2 text-xs font-semibold px-3 py-1.5 border border-light-border rounded-lg bg-black text-white hover:bg-black/90 active:scale-98 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                className="flex items-center justify-center gap-2 text-xs font-semibold px-3 py-1.5 border border-light-border rounded-lg bg-white text-black/80 hover:bg-neutral-50 hover:text-black active:scale-98 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-xs"
             >
-                <SlidersHorizontal size={13} className="text-white/80" />
+                <SlidersHorizontal size={13} className="text-black/60" />
                 <span>{buttonLabel}</span>
                 {showCountBadge && (
-                    <span className="text-[10px] bg-white/20 px-1.5 py-0.2 rounded font-mono font-medium text-white">
+                    <span className="text-[10px] bg-neutral-100 px-1.5 py-0.5 rounded tabular-nums font-semibold text-black/70">
                         {visibleCount}/{totalCount}
                     </span>
                 )}
@@ -141,7 +141,7 @@ export function TableColumnVisibility<T extends string = string>({
                         {/* Header */}
                         <div className="px-3 py-2.5 bg-gray-50/70 flex items-center justify-between">
                             <span className="font-semibold text-black text-xs">Toggle Columns</span>
-                            <span className="text-[10px] text-black/50 font-medium font-mono">
+                            <span className="text-[10px] text-black/50 font-medium tabular-nums">
                                 {visibleCount} of {totalCount} shown
                             </span>
                         </div>

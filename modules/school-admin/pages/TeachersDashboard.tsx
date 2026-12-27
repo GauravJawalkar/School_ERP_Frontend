@@ -197,7 +197,7 @@ export default function TeachersDashboard() {
                 {isSuperAdmin && (
                     <div className="p-4 bg-white border border-light-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                         <div className="space-y-0.5">
-                            <span className="text-[10px] font-bold text-black/45 uppercase tracking-widest block font-mono">Administrative Scope Selector</span>
+                            <span className="text-[10px] font-bold text-black/45 uppercase tracking-widest block">Administrative Scope Selector</span>
                             <span className="text-xs font-semibold text-black/70">Select campus location to manage educators and subject allocations</span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">

@@ -34,9 +34,9 @@ export function DataTablePagination({
             {/* Left: Summary and Custom Footer Text */}
             <div className="flex items-center gap-2">
                 <span>
-                    Showing <strong className="text-black font-semibold">{startItem}</strong> to{" "}
-                    <strong className="text-black font-semibold">{endItem}</strong> of{" "}
-                    <strong className="text-black font-semibold">{totalItems}</strong> entries
+                    Showing <strong className="text-black font-semibold tabular-nums">{startItem}</strong> to{" "}
+                    <strong className="text-black font-semibold tabular-nums">{endItem}</strong> of{" "}
+                    <strong className="text-black font-semibold tabular-nums">{totalItems}</strong> entries
                 </span>
                 {footerText && (
                     <>
@@ -85,7 +85,7 @@ export function DataTablePagination({
                         <ChevronLeft size={14} />
                     </button>
 
-                    <span className="px-2 text-xs font-semibold text-black/80">
+                    <span className="px-2 text-xs font-semibold text-black/80 tabular-nums">
                         {currentPage} / {totalPages || 1}
                     </span>
 

@@ -246,7 +246,7 @@ export function SaaSSettingsDashboard() {
                       required
                       value={baseDomain}
                       onChange={(e) => setBaseDomain(e.target.value)}
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -302,7 +302,7 @@ export function SaaSSettingsDashboard() {
                       type="text"
                       value={stripePublicKey}
                       onChange={(e) => setStripePublicKey(e.target.value)}
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -311,7 +311,7 @@ export function SaaSSettingsDashboard() {
                       type="password"
                       value={stripeSecretKey}
                       onChange={(e) => setStripeSecretKey(e.target.value)}
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                 </div>
@@ -325,7 +325,7 @@ export function SaaSSettingsDashboard() {
                       type="text"
                       value={razorpayKeyId}
                       onChange={(e) => setRazorpayKeyId(e.target.value)}
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -334,7 +334,7 @@ export function SaaSSettingsDashboard() {
                       type="password"
                       value={razorpayKeySecret}
                       onChange={(e) => setRazorpayKeySecret(e.target.value)}
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                 </div>
@@ -393,7 +393,7 @@ export function SaaSSettingsDashboard() {
                       value={smtpHost}
                       onChange={(e) => setSmtpHost(e.target.value)}
                       placeholder="smtp.mailgun.org"
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -404,7 +404,7 @@ export function SaaSSettingsDashboard() {
                       value={smtpPort}
                       onChange={(e) => setSmtpPort(Number(e.target.value))}
                       placeholder="587"
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono font-bold focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-bold focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export function SaaSSettingsDashboard() {
                       required
                       value={smtpUsername}
                       onChange={(e) => setSmtpUsername(e.target.value)}
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -439,7 +439,7 @@ export function SaaSSettingsDashboard() {
                       required
                       value={smtpPassword}
                       onChange={(e) => setSmtpPassword(e.target.value)}
-                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-mono focus:ring-2 focus:ring-black/10 transition"
+                      className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                     />
                   </div>
                 </div>

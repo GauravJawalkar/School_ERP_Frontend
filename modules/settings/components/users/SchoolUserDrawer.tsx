@@ -209,7 +209,7 @@ export default function SchoolUserDrawer({
                                         required
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
-                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition font-mono"
+                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition"
                                     />
                                 </div>
                             </div>
@@ -240,7 +240,7 @@ export default function SchoolUserDrawer({
                                         required
                                         value={employeeCode}
                                         onChange={(e) => setEmployeeCode(e.target.value)}
-                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition font-mono font-bold"
+                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition font-bold"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
@@ -308,7 +308,7 @@ export default function SchoolUserDrawer({
                                         required
                                         value={bankAccNo}
                                         onChange={(e) => setBankAccNo(e.target.value)}
-                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition font-mono font-bold"
+                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition font-bold"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
@@ -318,7 +318,7 @@ export default function SchoolUserDrawer({
                                         required
                                         value={bankIFSC}
                                         onChange={(e) => setBankIFSC(e.target.value.toUpperCase())}
-                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition font-mono font-bold"
+                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition font-bold"
                                     />
                                 </div>
                             </div>

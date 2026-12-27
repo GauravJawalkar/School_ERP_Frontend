@@ -49,7 +49,7 @@ export function TransactionsTable({
 
             return (
               <tr key={tx.id} className="hover:bg-gray-50/80 transition-colors">
-                <td className="px-6 py-4 font-mono text-xs font-semibold text-gray-900">
+                <td className="px-6 py-4 text-xs font-semibold text-gray-900">
                   {tx.invoiceId}
                 </td>
                 <td className="px-6 py-4 text-gray-800">
