@@ -50,7 +50,7 @@ export default function CreateRoleDrawer({ isOpen, roles, onClose, onSave }: Cre
                     <div className="flex items-center gap-2">
                         <ShieldAlert size={12} className="text-black h-10 w-10" />
                         <div>
-                            <h2 className="text-sm font-semibold text-black flex items-center gap-1.5 uppercase tracking-wide">
+                            <h2 className="text-base font-semibold tracking-tight text-black flex items-center gap-1.5">
                                 Provision Custom Role
                             </h2>
                             <p className="text-xs text-black/50">Create a custom security template with inherited module permissions.</p>
@@ -68,7 +68,7 @@ export default function CreateRoleDrawer({ isOpen, roles, onClose, onSave }: Cre
 
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-6">
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Security Identifier / Role Name
                         </label>
                         <input
@@ -85,7 +85,7 @@ export default function CreateRoleDrawer({ isOpen, roles, onClose, onSave }: Cre
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Inherit Privileges Template
                         </label>
                         <div className="relative">
@@ -98,7 +98,7 @@ export default function CreateRoleDrawer({ isOpen, roles, onClose, onSave }: Cre
                                     ...roles.map((role) => ({ value: role.id, label: `${role.name.replace(/_/g, " ")}(${role.permissionsCount}base permissions)` }))
                                 ]}
                             />
-                            <div className="absolute right-3 top-2.5 pointer-events-none text-black/45 text-[10px] font-bold">
+                            <div className="absolute right-3 top-2.5 pointer-events-none text-black/45 text-[11px] font-bold">
                                 ▼
                             </div>
                         </div>
@@ -109,7 +109,7 @@ export default function CreateRoleDrawer({ isOpen, roles, onClose, onSave }: Cre
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Operational Description
                         </label>
                         <textarea

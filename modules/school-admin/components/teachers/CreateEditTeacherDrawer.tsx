@@ -229,7 +229,7 @@ export default function CreateEditTeacherDrawer({
                             <GraduationCap size={16} className="text-black" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-black uppercase tracking-wide">
+                            <h2 className="text-base font-semibold tracking-tight text-black">
                                 {isEditMode ? "Modify Teacher Profile" : "Register New Teacher"}
                             </h2>
                             <p className="text-xs text-black/50">
@@ -253,7 +253,7 @@ export default function CreateEditTeacherDrawer({
                     {/* Basic Name Section */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 First Name
                             </label>
                             <input
@@ -266,7 +266,7 @@ export default function CreateEditTeacherDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Last Name
                             </label>
                             <input
@@ -281,7 +281,7 @@ export default function CreateEditTeacherDrawer({
 
                     {/* Gender Selection */}
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Gender
                         </label>
                         <Select
@@ -299,7 +299,7 @@ export default function CreateEditTeacherDrawer({
 
                     {/* Email and Password */}
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Email Address
                         </label>
                         <input
@@ -313,7 +313,7 @@ export default function CreateEditTeacherDrawer({
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Password {isEditMode && "(Leave empty to keep current)"}
                         </label>
                         <input
@@ -327,7 +327,7 @@ export default function CreateEditTeacherDrawer({
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Phone Number
                         </label>
                         <input
@@ -346,7 +346,7 @@ export default function CreateEditTeacherDrawer({
                     {/* Employee Code & Joining Date */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Employee Code
                             </label>
                             <input
@@ -359,7 +359,7 @@ export default function CreateEditTeacherDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Joining Date
                             </label>
                             <input
@@ -375,7 +375,7 @@ export default function CreateEditTeacherDrawer({
                     {/* Designation & Department */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Designation
                             </label>
                             <input
@@ -387,7 +387,7 @@ export default function CreateEditTeacherDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Department
                             </label>
                             <input
@@ -401,7 +401,7 @@ export default function CreateEditTeacherDrawer({
 
                     {/* Salary Basic */}
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Basic Salary (INR)
                         </label>
                         <input
@@ -418,7 +418,7 @@ export default function CreateEditTeacherDrawer({
 
                     {/* Qualifications */}
                     <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Qualifications / Degrees
                         </label>
                         <div className="flex gap-2">
@@ -440,20 +440,20 @@ export default function CreateEditTeacherDrawer({
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                             {qualification.map((qual, idx) => (
-                                <span key={idx} className="inline-flex items-center gap-1.5 bg-neutral-50 border border-light-border px-2.5 py-1 rounded-md text-[10px] font-medium text-black">
+                                <span key={idx} className="inline-flex items-center gap-1.5 bg-neutral-50 border border-light-border px-2.5 py-1 rounded-md text-[11px] font-medium text-black">
                                     {qual}
                                     <button type="button" onClick={() => removeQualification(idx)} className="text-black/40 hover:text-black font-bold text-xs select-none">×</button>
                                 </span>
                             ))}
                             {qualification.length === 0 && (
-                                <span className="text-[10px] text-black/30 italic">No qualifications added yet</span>
+                                <span className="text-[11px] text-black/30 italic">No qualifications added yet</span>
                             )}
                         </div>
                     </div>
 
                     {/* Major Subjects */}
                     <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Subjects Taught
                         </label>
                         <div className="flex gap-2">
@@ -475,13 +475,13 @@ export default function CreateEditTeacherDrawer({
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                             {majorSubjects.map((sub, idx) => (
-                                <span key={idx} className="inline-flex items-center gap-1.5 bg-neutral-50 border border-light-border px-2.5 py-1 rounded-md text-[10px] font-medium text-black">
+                                <span key={idx} className="inline-flex items-center gap-1.5 bg-neutral-50 border border-light-border px-2.5 py-1 rounded-md text-[11px] font-medium text-black">
                                     {sub}
                                     <button type="button" onClick={() => removeSubject(idx)} className="text-black/40 hover:text-black font-bold text-xs select-none">×</button>
                                 </span>
                             ))}
                             {majorSubjects.length === 0 && (
-                                <span className="text-[10px] text-black/30 italic">No subjects added yet</span>
+                                <span className="text-[11px] text-black/30 italic">No subjects added yet</span>
                             )}
                         </div>
                     </div>
@@ -492,7 +492,7 @@ export default function CreateEditTeacherDrawer({
                     <div className="space-y-3 pt-3 border-t border-light-border">
                         <div>
                             <span className="text-xs font-semibold text-black block">Class Teacher Assignment</span>
-                            <span className="text-[10px] text-black/50 block">Allocate this teacher to be class teacher for specific sections.</span>
+                            <span className="text-[11px] text-black/50 block">Allocate this teacher to be class teacher for specific sections.</span>
                         </div>
 
                         <div className="flex gap-2">
@@ -560,7 +560,7 @@ export default function CreateEditTeacherDrawer({
                         {/* List of class teacher assignments */}
                         <div className="flex flex-wrap gap-1.5">
                             {classTeacherSections.map((item: any, idx: number) => (
-                                <span key={idx} className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md text-[10px] font-semibold text-emerald-800">
+                                <span key={idx} className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md text-[11px] font-semibold text-emerald-800">
                                     {item.className}-{item.sectionName}
                                     <button
                                         type="button"
@@ -574,7 +574,7 @@ export default function CreateEditTeacherDrawer({
                                 </span>
                             ))}
                             {classTeacherSections.length === 0 && (
-                                <span className="text-[10px] text-black/30 italic">No class teacher assignments</span>
+                                <span className="text-[11px] text-black/30 italic">No class teacher assignments</span>
                             )}
                         </div>
                     </div>
@@ -583,7 +583,7 @@ export default function CreateEditTeacherDrawer({
                     <div className="space-y-3 pt-3 border-t border-light-border">
                         <div>
                             <span className="text-xs font-semibold text-black block">Subject Allocations</span>
-                            <span className="text-[10px] text-black/50 block">Allocate specific subjects to teach for classes and sections.</span>
+                            <span className="text-[11px] text-black/50 block">Allocate specific subjects to teach for classes and sections.</span>
                         </div>
 
                         <div className="space-y-2">
@@ -670,7 +670,7 @@ export default function CreateEditTeacherDrawer({
                         {/* List of subject allocations */}
                         <div className="flex flex-wrap gap-1.5">
                             {subjectTeacherAllocations.map((item: any, idx: number) => (
-                                <span key={idx} className="inline-flex items-center gap-1.5 bg-neutral-50 border border-light-border px-2 py-0.5 rounded-md text-[10px] font-semibold text-neutral-800">
+                                <span key={idx} className="inline-flex items-center gap-1.5 bg-neutral-50 border border-light-border px-2 py-0.5 rounded-md text-[11px] font-semibold text-neutral-800">
                                     {item.className}-{item.sectionName} ({item.subjectName})
                                     <button
                                         type="button"
@@ -684,7 +684,7 @@ export default function CreateEditTeacherDrawer({
                                 </span>
                             ))}
                             {subjectTeacherAllocations.length === 0 && (
-                                <span className="text-[10px] text-black/30 italic">No subject allocations</span>
+                                <span className="text-[11px] text-black/30 italic">No subject allocations</span>
                             )}
                         </div>
                     </div>
@@ -694,7 +694,7 @@ export default function CreateEditTeacherDrawer({
                         <div className="flex items-center justify-between py-1 border-t border-light-border pt-4">
                             <div>
                                 <span className="text-xs font-semibold text-black block">Active Status</span>
-                                <span className="text-[10px] text-black/50 block">Deactivating revokes all credentials and permissions.</span>
+                                <span className="text-[11px] text-black/50 block">Deactivating revokes all credentials and permissions.</span>
                             </div>
                             <button
                                 type="button"

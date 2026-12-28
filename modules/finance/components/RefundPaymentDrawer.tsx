@@ -58,7 +58,7 @@ export default function RefundPaymentDrawer({
             <div className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col border-l border-light-border">
                 <div className="px-6 py-4 border-b border-light-border flex items-center justify-between">
                     <div>
-                        <h2 className="text-base font-bold text-black">Refund Payment</h2>
+                        <h2 className="text-base font-semibold tracking-tight text-black">Refund Payment</h2>
                         <p className="text-xs text-black/50 tabular-nums mt-0.5">
                             {transaction.receiptNo || transaction.transactionId}
                         </p>

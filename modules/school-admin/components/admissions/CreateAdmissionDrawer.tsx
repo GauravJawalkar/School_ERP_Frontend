@@ -153,7 +153,7 @@ export default function CreateAdmissionDrawer({
                             <UserPlus size={16} className="text-black" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-black uppercase tracking-wide">
+                            <h2 className="text-base font-semibold tracking-tight text-black">
                                 Add Admission Application
                             </h2>
                             <p className="text-xs text-black/50">Register a new applicant request for evaluation.</p>
@@ -173,7 +173,7 @@ export default function CreateAdmissionDrawer({
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-5">
                     {/* Applicant Name */}
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Applicant Full Name
                         </label>
                         <input
@@ -189,7 +189,7 @@ export default function CreateAdmissionDrawer({
                     {/* Academic Session & Class Group */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Academic Year
                             </label>
                             <Select
@@ -208,7 +208,7 @@ export default function CreateAdmissionDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Target Class
                             </label>
                             <Select
@@ -228,7 +228,7 @@ export default function CreateAdmissionDrawer({
                     {/* Education Board & parent Phone */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Education Board
                             </label>
                             <Select
@@ -247,7 +247,7 @@ export default function CreateAdmissionDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Parent Phone Number
                             </label>
                             <input
@@ -265,7 +265,7 @@ export default function CreateAdmissionDrawer({
                     {/* Application Status & Date */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Initial Status
                             </label>
                             <Select
@@ -282,7 +282,7 @@ export default function CreateAdmissionDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Admission Date
                             </label>
                             <input

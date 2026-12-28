@@ -143,7 +143,7 @@ export default function GradingScaleDrawer({
                     <div className="border border-light-border rounded-xl overflow-x-auto">
                         <table className="w-full text-xs">
                             <thead>
-                                <tr className="bg-neutral-50 border-b border-light-border text-left text-[10px] font-bold uppercase tracking-wider text-black/50">
+                                <tr className="bg-neutral-50 border-b border-light-border text-left text-[11px] font-bold uppercase tracking-wider text-black/50">
                                     <th className="px-3 py-2.5 whitespace-nowrap">Grade</th>
                                     <th className="px-3 py-2.5 whitespace-nowrap">Min %</th>
                                     <th className="px-3 py-2.5 whitespace-nowrap">Max %</th>

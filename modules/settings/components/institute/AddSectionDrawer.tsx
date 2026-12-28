@@ -116,7 +116,7 @@ export default function AddSectionDrawer({
                                 <Layers size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-black tracking-tight">Add Class Section</h3>
+                                <h3 className="text-base font-semibold tracking-tight text-black">Add Class Section</h3>
                                 <p className="text-xs text-black/40 font-normal">Create section partition for Class {className}</p>
                             </div>
                         </div>
@@ -160,7 +160,7 @@ export default function AddSectionDrawer({
                                 className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold"
                             />
                             {classCapacity && (
-                                <p className="text-[10px] text-black/45 font-medium">
+                                <p className="text-[11px] text-black/45 font-medium">
                                     Class Capacity: {classCapacity} seats • Sections Assigned: {currentSections.reduce((acc, curr) => acc + (curr.capacity || 0), 0)} seats
                                 </p>
                             )}

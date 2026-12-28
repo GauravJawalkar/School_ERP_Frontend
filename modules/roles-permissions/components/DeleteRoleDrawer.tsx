@@ -49,7 +49,7 @@ export default function DeleteRoleDrawer({
                     <div className="flex items-center gap-4">
                         <ShieldAlert size={12} className="text-red-600 w-10 h-10" />
                         <div>
-                            <h2 className="text-base font-medium text-black tracking-tight">Delete Security Role</h2>
+                            <h2 className="text-base font-semibold text-black tracking-tight">Delete Security Role</h2>
                             <p className="text-xs text-black/60 font-normal">Delete custom administrative role templates.</p>
                         </div>
                     </div>
@@ -68,7 +68,7 @@ export default function DeleteRoleDrawer({
                         <div className="flex items-start gap-2.5">
                             <AlertTriangle className="text-red-600 shrink-0 mt-0.5" size={16} />
                             <div>
-                                <h3 className="text-xs font-bold uppercase tracking-wide leading-none">Critical Security Warning</h3>
+                                <h3 className="text-xs font-semibold text-red-800 leading-none">Critical Security Warning</h3>
                                 <p className="text-xs mt-1.5 leading-relaxed text-gray-700">
                                     You are about to permanently delete the custom role <strong className="bg-red-100/50 px-1 py-0.5 rounded text-red-700 text-xs">{role.name}</strong>.
                                 </p>

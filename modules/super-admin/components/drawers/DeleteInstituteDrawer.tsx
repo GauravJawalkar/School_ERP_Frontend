@@ -67,12 +67,12 @@ export default function DeleteInstituteDrawer({
                                 {isAlreadyInactive ? <Trash2 size={15} /> : <Archive size={15} />}
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black">
+                                <h3 className="text-base font-semibold tracking-tight text-black">
                                     {isAlreadyInactive
                                         ? "Permanently Delete Institute"
                                         : "Deactivate Institute (Soft Delete)"}
                                 </h3>
-                                <p className="text-[11px] text-black/45">
+                                <p className="text-xs text-black/55">
                                     {isAlreadyInactive
                                         ? "This action cannot be undone"
                                         : "Preserves billing & historical records"}

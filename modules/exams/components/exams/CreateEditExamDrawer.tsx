@@ -231,7 +231,7 @@ export default function CreateEditExamDrawer({
                             );
                         })}
                     </div>
-                    <p className="text-[10px] text-black/45">
+                    <p className="text-[11px] text-black/45">
                         Controls whether report cards show letter grades, direct percentages, or both.
                     </p>
                 </div>

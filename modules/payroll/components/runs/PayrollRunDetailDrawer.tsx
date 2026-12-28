@@ -150,7 +150,7 @@ export default function PayrollRunDetailDrawer({
                     <div className="border border-light-border rounded-xl overflow-x-auto">
                         <table className="w-full text-xs">
                             <thead>
-                                <tr className="bg-neutral-50 border-b border-light-border text-left text-[10px] font-bold uppercase tracking-wider text-black/50">
+                                <tr className="bg-neutral-50 border-b border-light-border text-left text-[11px] font-bold uppercase tracking-wider text-black/50">
                                     <th className="px-3.5 py-2.5 whitespace-nowrap">Staff</th>
                                     <th className="px-3 py-2.5 text-right whitespace-nowrap">Gross</th>
                                     <th className="px-3 py-2.5 text-right whitespace-nowrap">Ded.</th>
@@ -166,7 +166,7 @@ export default function PayrollRunDetailDrawer({
                                             <span className="font-bold text-black block">
                                                 {slip.staffName}
                                             </span>
-                                            <span className="text-[10px] text-black/45 tabular-nums block">
+                                            <span className="text-[11px] text-black/45 tabular-nums block">
                                                 {slip.payslipNo} • {slip.designation}
                                             </span>
                                         </td>

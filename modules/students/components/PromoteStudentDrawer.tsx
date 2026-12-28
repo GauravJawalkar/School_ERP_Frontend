@@ -123,8 +123,8 @@ export default function PromoteStudentDrawer({
                                 <TrendingUp size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black">Promote / Detain Student</h3>
-                                <p className="text-[11px] text-black/45">
+                                <h3 className="text-base font-semibold tracking-tight text-black">Promote / Detain Student</h3>
+                                <p className="text-xs text-black/55">
                                     {student.firstName} {student.lastName}
                                 </p>
                             </div>
@@ -144,7 +144,7 @@ export default function PromoteStudentDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Action</label>
+                            <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Action</label>
                             <div className="grid grid-cols-3 gap-2">
                                 {PROMOTION_TYPE_OPTIONS.map((opt) => (
                                     <button
@@ -164,7 +164,7 @@ export default function PromoteStudentDrawer({
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Academic Year</label>
+                            <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Target Academic Year</label>
                             <Select
                                 size="sm"
                                 value={targetAcademicYearId}
@@ -182,7 +182,7 @@ export default function PromoteStudentDrawer({
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">
+                            <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">
                                 Target Class (Leave empty to auto-resolve)
                             </label>
                             <Select
@@ -202,7 +202,7 @@ export default function PromoteStudentDrawer({
 
                         {availableSections.length > 0 && (
                             <div className="space-y-1">
-                                <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Section (Optional)</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Target Section (Optional)</label>
                                 <Select
                                     size="sm"
                                     value={targetSectionId}

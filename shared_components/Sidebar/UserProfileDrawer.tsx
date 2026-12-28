@@ -134,10 +134,10 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                             </div>
                         )}
                         <div>
-                            <h2 className="text-sm font-bold text-black uppercase tracking-wider">
+                            <h2 className="text-base font-semibold tracking-tight text-black">
                                 {isEditing ? "Edit Credentials" : "Account Profile"}
                             </h2>
-                            <p className="text-[10px] text-black/45 font-medium mt-0.5">
+                            <p className="text-xs text-black/55 font-medium mt-0.5">
                                 {isEditing ? "Modify your login details and contact info" : "Personal dashboard credentials and roles"}
                             </p>
                         </div>
@@ -165,7 +165,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                             <p className="text-xs text-black/45 font-medium mt-0.5">{user?.email}</p>
 
                             {/* Role Badge */}
-                            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black text-white text-[10px] font-bold uppercase tracking-wider">
+                            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black text-white text-[11px] font-bold uppercase tracking-wider">
                                 <Shield size={10} />
                                 {user?.roles?.[0] ? formatRole(user.roles[0]) : "User"}
                             </div>
@@ -175,13 +175,13 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                     {/* Edit Form Fields */}
                     {isEditing ? (
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-bold text-black/45 uppercase tracking-widest border-b border-light-border pb-1.5">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black/50 text-[11px] border-b border-light-border pb-1.5">
                                 Personal Details
                             </h4>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black/50 uppercase">First Name</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px]">First Name</label>
                                     <input
                                         type="text"
                                         value={firstName}
@@ -191,7 +191,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black/50 uppercase">Last Name</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px]">Last Name</label>
                                     <input
                                         type="text"
                                         value={lastName}
@@ -203,7 +203,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black/50 uppercase">Email Address</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px]">Email Address</label>
                                 <input
                                     type="email"
                                     value={email}
@@ -214,7 +214,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black/50 uppercase">Phone Number</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px]">Phone Number</label>
                                 <input
                                     type="text"
                                     maxLength={10}
@@ -226,7 +226,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black/50 uppercase">Gender</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px]">Gender</label>
                                 <Select
                                     size="sm"
                                     value={gender}
@@ -245,7 +245,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                         /* Read Only Details */
                         <div className="space-y-4">
                             <div className="flex items-center justify-between border-b border-light-border pb-1.5">
-                                <h4 className="text-[10px] font-bold text-black/45 uppercase tracking-widest">
+                                <h4 className="text-xs font-semibold uppercase tracking-wider text-black/50 text-[11px]">
                                     Contact Information
                                 </h4>
                                 {canEdit && (
@@ -290,8 +290,8 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                                 <div className="p-3.5 bg-neutral-50/80 border border-light-border rounded-xl flex items-start gap-2.5">
                                     <ShieldAlert size={14} className="text-black/60 mt-0.5 shrink-0" />
                                     <div>
-                                        <p className="text-[10px] font-bold text-black uppercase tracking-wider">Read-Only Account</p>
-                                        <p className="text-[10px] text-black/45 mt-0.5 leading-relaxed">Self-service updates are restricted. Please contact your school administrator to modify email or contact credentials.</p>
+                                        <p className="text-[11px] font-bold text-black uppercase tracking-wider">Read-Only Account</p>
+                                        <p className="text-[11px] text-black/45 mt-0.5 leading-relaxed">Self-service updates are restricted. Please contact your school administrator to modify email or contact credentials.</p>
                                     </div>
                                 </div>
                             )}
@@ -301,7 +301,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                     {/* Organization Scope (Only in Read mode) */}
                     {!isEditing && user?.instituteDetails && (
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-bold text-black/45 uppercase tracking-widest border-b border-light-border pb-1.5">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black/50 text-[11px] border-b border-light-border pb-1.5">
                                 Institutional Scope
                             </h4>
 
@@ -310,7 +310,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                                     <Landmark size={14} className="text-black/60 shrink-0" />
                                     <div>
                                         <p className="font-bold text-black">{user?.instituteDetails?.schoolName}</p>
-                                        <p className="text-[10px] text-black/40 mt-0.5">Affiliation: {user?.instituteDetails?.affiliationNumber || "State/Local Registry"}</p>
+                                        <p className="text-[11px] text-black/40 mt-0.5">Affiliation: {user?.instituteDetails?.affiliationNumber || "State/Local Registry"}</p>
                                     </div>
                                 </div>
                             </div>
@@ -320,7 +320,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                     {/* System Permissions (Only in Read mode) */}
                     {!isEditing && user?.permissions && user.permissions.length > 0 && (
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-bold text-black/45 uppercase tracking-widest border-b border-light-border pb-1.5 flex items-center gap-1">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-black/50 text-[11px] border-b border-light-border pb-1.5 flex items-center gap-1">
                                 <Key size={12} className="text-black/40" />
                                 Granted Access Scope ({user.permissions.length})
                             </h4>
@@ -328,7 +328,7 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
                                 {user.permissions.map((perm: string) => (
                                     <span
                                         key={perm}
-                                        className="text-[9px] font-bold text-black/75 bg-neutral-100 border border-light-border px-2 py-0.5 rounded-sm uppercase tracking-wide"
+                                        className="text-[11px] font-bold text-black/75 bg-neutral-100 border border-light-border px-2 py-0.5 rounded-sm uppercase tracking-wide"
                                     >
                                         {perm.replace(/\./g, " / ")}
                                     </span>

@@ -94,8 +94,8 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
               <ShieldCheck size={20} strokeWidth={2} />
             </div>
             <div>
-              <h2 className="text-base font-medium text-black tracking-tight">Create Administrator</h2>
-              <p className="text-xs text-black/60 font-normal">For {school.schoolName}</p>
+              <h2 className="text-base font-semibold text-black tracking-tight">Create Administrator</h2>
+              <p className="text-xs text-black/55 font-normal">For {school.schoolName}</p>
             </div>
           </div>
           <button
@@ -129,6 +129,7 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                         field={field}
                         placeholder="e.g. John"
                         type="text"
+                        size="sm"
                         required
                       />
                     </div>
@@ -149,6 +150,7 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                         field={field}
                         placeholder="e.g. Doe"
                         type="text"
+                        size="sm"
                         required
                       />
                     </div>
@@ -170,6 +172,7 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                       field={field}
                       placeholder="admin@school.com"
                       type="email"
+                      size="sm"
                       required
                     />
                   </div>
@@ -190,6 +193,7 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                       field={field}
                       placeholder="+1 (555) 000-0000"
                       type="tel"
+                      size="sm"
                       required
                     />
                   </div>
@@ -205,29 +209,24 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                   }}
                   children={(field) => (
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[13px] font-medium text-black flex items-center gap-1">
+                      <label className="text-xs font-medium text-black/80 flex items-center gap-1">
                         Gender <RequiredBadge />
                       </label>
-                      <div className="relative">
-                        <Select
-                            size="sm"
-                            value={field.state.value}
-                            onChange={(val) => field.handleChange(val)}
-                            onBlur={field.handleBlur}
-                            className="w-full"
-                            options={[
-                                { value: "", label: "Select gender", disabled: true },
-                                { value: "MALE", label: "Male" },
-                                { value: "FEMALE", label: "Female" },
-                                { value: "OTHER", label: "Other" }
-                            ]}
-                        />
-                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-black/50">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </div>
-                      </div>
+                      <Select
+                          size="sm"
+                          value={field.state.value}
+                          onChange={(val) => field.handleChange(val)}
+                          onBlur={field.handleBlur}
+                          className="w-full"
+                          options={[
+                              { value: "", label: "Select gender", disabled: true },
+                              { value: "MALE", label: "Male" },
+                              { value: "FEMALE", label: "Female" },
+                              { value: "OTHER", label: "Other" }
+                          ]}
+                      />
                       {field.state.meta.errors?.length > 0 && (
-                        <p className="text-xs text-red-500 mt-1 font-medium">
+                        <p className="text-[11px] text-red-500 mt-1 font-medium">
                           {field.state.meta.errors[0]?.message}
                         </p>
                       )}
@@ -241,10 +240,10 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                     const isActive = field.state.value;
                     return (
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-[13px] font-medium text-black flex items-center gap-1">
+                        <label className="text-xs font-medium text-black/80 flex items-center gap-1">
                           Account Status <RequiredBadge />
                         </label>
-                        <div className="flex items-center gap-3 h-10.5">
+                        <div className="flex items-center gap-3 h-9">
                           <button
                             type="button"
                             onClick={() => field.handleChange(!isActive)}
@@ -257,7 +256,7 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                               className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-300 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'}`}
                             />
                           </button>
-                          <span className={`text-[13px] font-medium transition-colors ${isActive ? 'text-black' : 'text-black/50'}`}>
+                          <span className={`text-xs font-medium transition-colors ${isActive ? 'text-black' : 'text-black/50'}`}>
                             {isActive ? 'Active' : 'Inactive'}
                           </span>
                         </div>
@@ -275,7 +274,7 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                 }}
                 children={(field) => (
                   <div className="flex flex-col gap-1.5 pt-1">
-                    <label className="text-sm font-medium text-black flex items-center gap-1">
+                    <label className="text-xs font-medium text-black/80 flex items-center gap-1">
                       Temporary Password <RequiredBadge />
                     </label>
                     <div className="relative group">
@@ -286,18 +285,18 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                         onChange={(e) => field.handleChange(e.target.value)}
                         onBlur={field.handleBlur}
                         placeholder="e.g. Secure@Pass123"
-                        className="w-full bg-white border border-neutral-200 text-black text-sm py-2 pl-3 pr-10 rounded-md focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all placeholder:text-black/40 group-hover:border-black/30"
+                        className="w-full h-9 bg-white border border-input-border text-black text-xs pl-3 pr-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-400/30 focus:border-black/60 transition-all placeholder:text-black/40 group-hover:border-neutral-400"
                       />
                       <button
                         type="button"
                         onClick={handlePasswordVisibility}
                         className="absolute inset-y-0 right-0 flex items-center pr-3 text-black/40 hover:text-black transition-colors focus:outline-none"
                       >
-                        {showPassword ? <Eye size={17} /> : <EyeOff size={17} />}
+                        {showPassword ? <Eye size={16} /> : <EyeOff size={16} />}
                       </button>
                     </div>
                     {field.state.meta.errors?.length > 0 && (
-                      <p className="text-xs text-red-500 mt-1 font-medium">
+                      <p className="text-[11px] text-red-500 mt-1 font-medium">
                         {field.state.meta.errors[0]?.message}
                       </p>
                     )}
@@ -319,21 +318,21 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
           </form>
         </div>
 
-        <div className="flex-none px-6 py-4 flex items-center justify-end gap-3 z-10">
+        <div className="flex-none px-6 py-4 border-t border-light-border bg-neutral-50/70 flex items-center justify-end gap-2.5 z-10">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 text-xs font-normal cursor-pointer text-black/70 bg-white border border-neutral-200 rounded-md hover:bg-neutral-50 hover:text-black transition-all focus:ring-2 focus:ring-black/10">
+            className="h-9 px-4 text-xs font-semibold cursor-pointer text-black/75 bg-white border border-light-border rounded-lg hover:bg-neutral-50 hover:text-black transition-all focus:ring-2 focus:ring-black/10">
             Cancel
           </button>
           <button
             type="submit"
             form="add-admin-form"
             disabled={addSchoolAdminMutation.isPending}
-            className="px-5 py-2 text-xs font-normal cursor-pointer text-white bg-black rounded-md hover:bg-black/90 transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2 focus:ring-2 focus:ring-black/20 focus:ring-offset-1">
+            className="h-9 px-4 text-xs font-semibold cursor-pointer text-white bg-black rounded-lg hover:bg-neutral-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 focus:ring-2 focus:ring-black/20 focus:ring-offset-1">
             {(addSchoolAdminMutation.isPending && !addSchoolAdminMutation.isError) ?
-              <Loader2 size={16} className="animate-spin" /> :
-              <Plus size={16} strokeWidth={2.5} />}
+              <Loader2 size={14} className="animate-spin" /> :
+              <Plus size={14} strokeWidth={2.5} />}
             {(addSchoolAdminMutation.isPending && !addSchoolAdminMutation.isError) ?
               'Creating...' :
               'Create Admin'}

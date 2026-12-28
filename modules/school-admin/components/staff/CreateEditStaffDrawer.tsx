@@ -261,7 +261,7 @@ export default function CreateEditStaffDrawer({
                             {activeStep === "BANKING" && <Landmark size={18} />}
                         </div>
                         <div>
-                            <h2 className="text-sm font-bold text-black uppercase tracking-wider">
+                            <h2 className="text-base font-semibold tracking-tight text-black">
                                 {isEditMode ? "Modify Staff Profile" : "Register Staff Member"}
                             </h2>
                             <p className="text-xs text-black/55 mt-0.5">
@@ -282,7 +282,7 @@ export default function CreateEditStaffDrawer({
                 </div>
 
                 {/* Progress Indicators */}
-                <div className="px-5 py-2.5 bg-gray-50/50 border-b border-light-border flex items-center gap-2 text-[10px] font-bold text-black/45 tracking-wider uppercase">
+                <div className="px-5 py-2.5 bg-gray-50/50 border-b border-light-border flex items-center gap-2 text-[11px] font-bold text-black/45 tracking-wider uppercase">
                     <span className={activeStep === "PROFILE" ? "text-black" : "text-black/30"}>1. Profile</span>
                     <ChevronRight size={10} className="text-black/25" />
                     <span className={activeStep === "PLACEMENT" ? "text-black" : "text-black/30"}>2. Job Info</span>
@@ -298,7 +298,7 @@ export default function CreateEditStaffDrawer({
                         <div className="space-y-4 animate-fade-in">
                             <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black uppercase tracking-wider block">First Name*</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px] text-black block">First Name*</label>
                                     <input
                                         type="text"
                                         value={formData.firstName}
@@ -308,7 +308,7 @@ export default function CreateEditStaffDrawer({
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Last Name*</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Last Name*</label>
                                     <input
                                         type="text"
                                         value={formData.lastName}
@@ -320,7 +320,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Email Address*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Email Address*</label>
                                 <input
                                     type="email"
                                     value={formData.email}
@@ -331,7 +331,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Phone Number*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Phone Number*</label>
                                 <input
                                     type="text"
                                     value={formData.phone}
@@ -342,7 +342,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Gender*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Gender*</label>
                                 <Select
                                     size="sm"
                                     value={formData.gender}
@@ -357,7 +357,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">
                                     {isEditMode ? "New Password (Leave blank to keep current)" : "ERP Security Password*"}
                                 </label>
                                 <input
@@ -372,7 +372,7 @@ export default function CreateEditStaffDrawer({
                             <div className="flex items-center justify-between p-3 border border-light-border bg-gray-50/30 rounded-xl mt-4">
                                 <div>
                                     <span className="text-[11px] font-bold text-black block">Active Access Status</span>
-                                    <span className="text-[10px] text-black/50 mt-0.5 block">Enable or disable login access to the ERP.</span>
+                                    <span className="text-[11px] text-black/50 mt-0.5 block">Enable or disable login access to the ERP.</span>
                                 </div>
                                 <input
                                     type="checkbox"
@@ -388,7 +388,7 @@ export default function CreateEditStaffDrawer({
                     {activeStep === "PLACEMENT" && (
                         <div className="space-y-4 animate-fade-in">
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Employee Registry Code*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Employee Registry Code*</label>
                                 <input
                                     type="text"
                                     value={formData.employeeCode}
@@ -399,7 +399,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Access Role Assignment*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Access Role Assignment*</label>
                                 <Select
                                     size="sm"
                                     value={formData.roleName}
@@ -415,7 +415,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Designation / Title*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Designation / Title*</label>
                                 <input
                                     type="text"
                                     value={formData.designation}
@@ -426,7 +426,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Department Placement</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Department Placement</label>
                                 <input
                                     type="text"
                                     value={formData.department}
@@ -437,7 +437,7 @@ export default function CreateEditStaffDrawer({
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Official Joining Date*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Official Joining Date*</label>
                                 <input
                                     type="date"
                                     value={formData.joiningDate}
@@ -452,7 +452,7 @@ export default function CreateEditStaffDrawer({
                     {activeStep === "BANKING" && (
                         <div className="space-y-4 animate-fade-in">
                             <div className="space-y-1">
-                                <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Monthly Basic Salary (INR)*</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] text-black block">Monthly Basic Salary (INR)*</label>
                                 <input
                                     type="number"
                                     value={formData.salaryBasic || ""}
@@ -466,7 +466,7 @@ export default function CreateEditStaffDrawer({
                                 <span className="text-[11px] font-bold text-black uppercase tracking-wider block">Bank Transfer Credentials</span>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black/60 uppercase tracking-wider block">Bank Name</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px] block">Bank Name</label>
                                     <input
                                         type="text"
                                         value={formData.bankName}
@@ -477,7 +477,7 @@ export default function CreateEditStaffDrawer({
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black/60 uppercase tracking-wider block">Account Holder Name</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px] block">Account Holder Name</label>
                                     <input
                                         type="text"
                                         value={formData.bankAccHolderName}
@@ -488,7 +488,7 @@ export default function CreateEditStaffDrawer({
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black/60 uppercase tracking-wider block">Account Number</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px] block">Account Number</label>
                                     <input
                                         type="text"
                                         value={formData.bankAccNo}
@@ -500,7 +500,7 @@ export default function CreateEditStaffDrawer({
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-black/60 uppercase tracking-wider block">IFSC Code</label>
+                                        <label className="text-xs font-medium text-black/80 text-[11px] block">IFSC Code</label>
                                         <input
                                             type="text"
                                             value={formData.bankIFSC}
@@ -510,7 +510,7 @@ export default function CreateEditStaffDrawer({
                                         />
                                     </div>
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-black/60 uppercase tracking-wider block">Account Type</label>
+                                        <label className="text-xs font-medium text-black/80 text-[11px] block">Account Type</label>
                                         <Select
                                             size="sm"
                                             value={formData.bankAccType}
@@ -525,7 +525,7 @@ export default function CreateEditStaffDrawer({
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-black/60 uppercase tracking-wider block">UPI Address / ID</label>
+                                    <label className="text-xs font-medium text-black/80 text-[11px] block">UPI Address / ID</label>
                                     <input
                                         type="text"
                                         value={formData.upiId}

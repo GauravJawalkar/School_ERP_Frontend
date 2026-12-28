@@ -99,7 +99,7 @@ export default function AddClassDrawer({
                                 <BookOpen size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-black tracking-tight">Create Academic Class</h3>
+                                <h3 className="text-base font-semibold tracking-tight text-black">Create Academic Class</h3>
                                 <p className="text-xs text-black/40 font-normal">Configure classroom boundaries, board, and capacity limit</p>
                             </div>
                         </div>

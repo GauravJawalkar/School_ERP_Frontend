@@ -136,7 +136,7 @@ export default function CollectPaymentDrawer({
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-light-border flex items-center justify-between">
                     <div>
-                        <h2 className="text-base font-bold text-black">Collect Fee Payment</h2>
+                        <h2 className="text-base font-semibold tracking-tight text-black">Collect Fee Payment</h2>
                         <p className="text-xs text-black/50 tabular-nums mt-0.5">
                             {invoice.invoiceNo} • {invoice.installmentName}
                         </p>
@@ -191,7 +191,7 @@ export default function CollectPaymentDrawer({
                                         : "Not overdue — default rate " + formatINR(invoice.ratePerDay) + "/day"}
                                 </p>
                             </div>
-                            <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/75 cursor-pointer shrink-0">
+                            <label className="text-xs font-medium text-black/80 inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer shrink-0">
                                 <input
                                     type="checkbox"
                                     checked={waiveFine}
@@ -239,7 +239,7 @@ export default function CollectPaymentDrawer({
                                 className="w-full h-9 pl-8 pr-3 rounded-lg border border-light-border text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-black/10 disabled:bg-neutral-50 disabled:text-black/40"
                             />
                         </div>
-                        <p className="text-[10px] text-black/45">
+                        <p className="text-[11px] text-black/45">
                             Accountants can waive or override the calculated late fine before collecting.
                         </p>
                     </div>

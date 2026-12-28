@@ -78,9 +78,11 @@ export function SlideOverDrawer({
                         </div>
                     )}
                     <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-black truncate">{title}</h3>
+                        <h3 className="text-base font-semibold tracking-tight text-black truncate">
+                            {title}
+                        </h3>
                         {subtitle && (
-                            <p className="text-[11px] text-black/50 truncate tabular-nums mt-0.5">
+                            <p className="text-xs text-black/55 font-normal truncate tabular-nums mt-0.5">
                                 {subtitle}
                             </p>
                         )}
@@ -101,7 +103,7 @@ export function SlideOverDrawer({
 
             {/* Scrollable Body */}
             <div
-                className={`flex-1 overflow-y-auto p-6 ${
+                className={`flex-1 overflow-y-auto p-6 text-xs ${
                     isPrintFriendly ? "print:overflow-visible print:p-6" : ""
                 }`}
             >

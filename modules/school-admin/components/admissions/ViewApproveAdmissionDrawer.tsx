@@ -186,7 +186,7 @@ export default function ViewApproveAdmissionDrawer({
                             <FileText size={16} className="text-black" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-black uppercase tracking-wide">
+                            <h2 className="text-base font-semibold tracking-tight text-black">
                                 Admission Details
                             </h2>
                             <p className="text-xs text-black/50">Application ID: #{application.id} • Registered {formatDate(application.createdAt)}</p>
@@ -220,13 +220,13 @@ export default function ViewApproveAdmissionDrawer({
 
                         {application.applicationStatus !== "APPROVED" && (
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[10px] text-black/45 font-bold uppercase mr-1">Switch status:</span>
+                                <span className="text-[11px] text-black/45 font-bold uppercase mr-1">Switch status:</span>
                                 {["PENDING", "INQUIRY", "REJECTED"].map((status) => (
                                     <button
                                         key={status}
                                         onClick={() => onStatusChange(application.id, status)}
                                         disabled={isUpdatingStatus}
-                                        className={`px-2 py-1 rounded text-[10px] font-bold border transition cursor-pointer ${application.applicationStatus === status
+                                        className={`px-2 py-1 rounded text-[11px] font-bold border transition cursor-pointer ${application.applicationStatus === status
                                                 ? "bg-black text-white border-black"
                                                 : "bg-white text-black/60 border-light-border hover:bg-neutral-50"
                                             }`}
@@ -253,27 +253,27 @@ export default function ViewApproveAdmissionDrawer({
 
                             {/* Section: Academic profile */}
                             <div className="space-y-3">
-                                <h3 className="text-[10px] font-bold text-black/40 uppercase tracking-widest">Academic Assignment</h3>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Academic Assignment</h3>
                                 <div className="grid grid-cols-2 gap-4 border border-light-border rounded-xl p-4 bg-gray-50/10">
                                     <div>
-                                        <span className="text-[10px] text-black/45 font-semibold block">Student Name</span>
+                                        <span className="text-[11px] text-black/45 font-semibold block">Student Name</span>
                                         <span className="text-xs font-bold text-black">{application.name}</span>
                                     </div>
                                     <div>
-                                        <span className="text-[10px] text-black/45 font-semibold block">Education Board</span>
+                                        <span className="text-[11px] text-black/45 font-semibold block">Education Board</span>
                                         <span className="text-xs font-bold text-black">{application.board}</span>
                                     </div>
                                     <div className="mt-2.5">
-                                        <span className="text-[10px] text-black/45 font-semibold block">Assigned class</span>
+                                        <span className="text-[11px] text-black/45 font-semibold block">Assigned class</span>
                                         <span className="text-xs font-bold text-black">Class {application.className}</span>
                                     </div>
                                     <div className="mt-2.5">
-                                        <span className="text-[10px] text-black/45 font-semibold block">Academic Year</span>
+                                        <span className="text-[11px] text-black/45 font-semibold block">Academic Year</span>
                                         <span className="text-xs font-bold text-black">{application.academicYearName}</span>
                                     </div>
                                     {application.schoolName && (
                                         <div className="col-span-2 mt-2.5 border-t border-neutral-100 pt-2.5">
-                                            <span className="text-[10px] text-black/45 font-semibold block">Registered School</span>
+                                            <span className="text-[11px] text-black/45 font-semibold block">Registered School</span>
                                             <span className="text-xs font-bold text-black">{application.schoolName}</span>
                                         </div>
                                     )}
@@ -282,7 +282,7 @@ export default function ViewApproveAdmissionDrawer({
 
                             {/* Section: Contact */}
                             <div className="space-y-3">
-                                <h3 className="text-[10px] font-bold text-black/40 uppercase tracking-widest">Contact Info</h3>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/50">Contact Info</h3>
                                 <div className="border border-light-border rounded-xl p-4 bg-gray-50/10 space-y-2">
                                     <div className="flex items-center gap-2 text-xs">
                                         <Phone size={13} className="text-black/40" />
@@ -325,7 +325,7 @@ export default function ViewApproveAdmissionDrawer({
                                 {formTab === "basic" && (
                                     <div className="space-y-5">
                                         <div className="p-4 bg-gray-55/10 border border-light-border rounded-xl space-y-3">
-                                            <span className="text-[10px] font-bold text-black/40 uppercase tracking-widest block">Application Summary</span>
+                                            <span className="text-[11px] font-bold text-black/40 uppercase tracking-widest block">Application Summary</span>
 
                                             <div className="grid grid-cols-2 gap-4 text-xs leading-normal">
                                                 <div>
@@ -369,7 +369,7 @@ export default function ViewApproveAdmissionDrawer({
                                             <button
                                                 type="button"
                                                 onClick={() => setFormTab("student")}
-                                                className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg border border-white/20 transition cursor-pointer select-none"
+                                                className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg border border-white/20 transition cursor-pointer select-none"
                                             >
                                                 Start Enrolling <ChevronRight size={10} />
                                             </button>
@@ -381,7 +381,7 @@ export default function ViewApproveAdmissionDrawer({
                                     <div className="space-y-4">
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                                <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                     First Name
                                                 </label>
                                                 <input
@@ -394,7 +394,7 @@ export default function ViewApproveAdmissionDrawer({
                                             </div>
 
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                                <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                     Last Name
                                                 </label>
                                                 <input
@@ -408,7 +408,7 @@ export default function ViewApproveAdmissionDrawer({
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                 Student Login Email (Username)
                                             </label>
                                             <input
@@ -419,14 +419,14 @@ export default function ViewApproveAdmissionDrawer({
                                                 onChange={(e) => setEmail(e.target.value)}
                                                 className="w-full h-9 px-3 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white"
                                             />
-                                            <span className="text-[10px] text-black/40 block leading-tight">
+                                            <span className="text-[11px] text-black/40 block leading-tight">
                                                 Used for credentials and primary student account login authentication.
                                             </span>
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                                <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                     Gender
                                                 </label>
                                                 <Select
@@ -443,7 +443,7 @@ export default function ViewApproveAdmissionDrawer({
                                             </div>
 
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                                <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                     Date of Birth
                                                 </label>
                                                 <input
@@ -457,7 +457,7 @@ export default function ViewApproveAdmissionDrawer({
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                 Student Contact Phone
                                             </label>
                                             <input
@@ -484,7 +484,7 @@ export default function ViewApproveAdmissionDrawer({
                                     <div className="space-y-4">
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                                <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                     Father's Full Name
                                                 </label>
                                                 <input
@@ -497,7 +497,7 @@ export default function ViewApproveAdmissionDrawer({
                                             </div>
 
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                                <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                     Mother's Full Name
                                                 </label>
                                                 <input
@@ -511,7 +511,7 @@ export default function ViewApproveAdmissionDrawer({
                                         </div>
 
                                         <div className="space-y-1.5">
-                                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                                 Residential Address
                                             </label>
                                             <textarea

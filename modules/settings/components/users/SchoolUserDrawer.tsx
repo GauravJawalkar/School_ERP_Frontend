@@ -131,7 +131,7 @@ export default function SchoolUserDrawer({
                                 <UserPlus size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-black tracking-tight">Create User Account</h3>
+                                <h3 className="text-base font-semibold tracking-tight text-black">Create User Account</h3>
                                 <p className="text-xs text-black/40 font-normal">Issue credentials & department records</p>
                             </div>
                         </div>

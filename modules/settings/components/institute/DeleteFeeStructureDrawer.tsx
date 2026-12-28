@@ -74,7 +74,7 @@ export default function DeleteFeeStructureDrawer({
                         <div className="flex items-center gap-3">
                             <ShieldAlert size={20} className="text-red-600 shrink-0" />
                             <div>
-                                <h2 className="text-sm font-semibold text-black tracking-tight">Delete Fee Mapping</h2>
+                                <h2 className="text-base font-semibold tracking-tight text-black">Delete Fee Mapping</h2>
                                 <p className="text-xs text-black/40 font-normal">Remove fee structure from academic class.</p>
                             </div>
                         </div>
@@ -94,7 +94,7 @@ export default function DeleteFeeStructureDrawer({
                             <div className="flex items-start gap-2.5">
                                 <AlertTriangle className="text-red-600 shrink-0 mt-0.5" size={16} />
                                 <div>
-                                    <h3 className="text-xs font-bold text-red-800 uppercase tracking-wide leading-none">Critical Warning</h3>
+                                    <h3 className="text-xs font-semibold text-red-800 leading-none">Critical Warning</h3>
                                     <p className="text-xs mt-1.5 leading-relaxed text-black/70 font-medium">
                                         You are about to delete the mapping of <strong className="bg-red-100 px-1 py-0.5 rounded text-red-700 text-xs font-bold">{feeHeadName}</strong> for <strong className="text-black">Class {className}</strong>.
                                     </p>

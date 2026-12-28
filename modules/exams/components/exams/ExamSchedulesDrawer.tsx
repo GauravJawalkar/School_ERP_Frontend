@@ -274,7 +274,7 @@ export default function ExamSchedulesDrawer({
                         <div className="border border-light-border rounded-xl overflow-x-auto">
                             <table className="w-full text-xs">
                                 <thead>
-                                    <tr className="bg-neutral-50 border-b border-light-border text-left text-[10px] font-bold uppercase tracking-wider text-black/50">
+                                    <tr className="bg-neutral-50 border-b border-light-border text-left text-[11px] font-bold uppercase tracking-wider text-black/50">
                                         <th className="px-3.5 py-2.5 whitespace-nowrap">Class</th>
                                         <th className="px-3.5 py-2.5 whitespace-nowrap">Subject</th>
                                         <th className="px-3.5 py-2.5 whitespace-nowrap">Date</th>
@@ -300,7 +300,7 @@ export default function ExamSchedulesDrawer({
                                                     {sch.displayName || sch.subjectName}
                                                 </span>
                                                 {sch.isPublished && (
-                                                    <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[9px] font-bold text-emerald-700">
+                                                    <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700">
                                                         <Lock size={9} /> Locked
                                                     </span>
                                                 )}

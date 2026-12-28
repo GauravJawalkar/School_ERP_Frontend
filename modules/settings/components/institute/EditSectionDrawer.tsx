@@ -125,7 +125,7 @@ export default function EditSectionDrawer({
                                 <Pencil size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-black tracking-tight">Modify Class Section</h3>
+                                <h3 className="text-base font-semibold tracking-tight text-black">Modify Class Section</h3>
                                 <p className="text-xs text-black/40 font-normal">
                                     Updating Section {selectedSection.name} for Class {className}
                                 </p>
@@ -177,7 +177,7 @@ export default function EditSectionDrawer({
                                 className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold"
                             />
                             {classCapacity && (
-                                <p className="text-[10px] text-black/45 font-medium">
+                                <p className="text-[11px] text-black/45 font-medium">
                                     Class Capacity: {classCapacity} seats • Other Sections: {currentSections.reduce((acc, curr) => acc + (curr.id === selectedSection.id ? 0 : (curr.capacity || 0)), 0)} seats
                                 </p>
                             )}

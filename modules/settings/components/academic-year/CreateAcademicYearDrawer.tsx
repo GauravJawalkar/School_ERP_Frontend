@@ -79,7 +79,7 @@ export default function CreateAcademicYearDrawer({
                             <CalendarPlus size={16} className="text-black" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-black uppercase tracking-wide">
+                            <h2 className="text-base font-semibold tracking-tight text-black">
                                 Create Academic Year
                             </h2>
                             <p className="text-xs text-black/50">Register a new calendar cycle and operational session range.</p>
@@ -99,7 +99,7 @@ export default function CreateAcademicYearDrawer({
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-5">
                     {/* Academic Year Name */}
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                        <label className="text-xs font-medium text-black/80 text-[11px] block">
                             Academic Year Identifier
                         </label>
                         <input
@@ -118,7 +118,7 @@ export default function CreateAcademicYearDrawer({
                     {/* Dates Range */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 Start Date
                             </label>
                             <input
@@ -131,7 +131,7 @@ export default function CreateAcademicYearDrawer({
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
+                            <label className="text-xs font-medium text-black/80 text-[11px] block">
                                 End Date
                             </label>
                             <input

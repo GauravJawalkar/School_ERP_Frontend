@@ -100,8 +100,8 @@ export default function TransferStudentDrawer({
                                 <ArrowLeftRight size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black">Transfer Student</h3>
-                                <p className="text-[11px] text-black/45">
+                                <h3 className="text-base font-semibold tracking-tight text-black">Transfer Student</h3>
+                                <p className="text-xs text-black/55">
                                     Move {student.firstName} {student.lastName} to another section
                                 </p>
                             </div>
@@ -121,7 +121,7 @@ export default function TransferStudentDrawer({
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Class</label>
+                            <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Target Class</label>
                             <Select
                                 size="sm"
                                 value={targetClassId}
@@ -138,7 +138,7 @@ export default function TransferStudentDrawer({
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Section</label>
+                            <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Target Section</label>
                             <Select
                                 size="sm"
                                 value={newSectionId}
@@ -152,7 +152,7 @@ export default function TransferStudentDrawer({
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Reason (Optional)</label>
+                            <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Reason (Optional)</label>
                             <textarea
                                 rows={3}
                                 value={reason}

@@ -73,7 +73,7 @@ export default function DeleteAdmissionDrawer({
                             <ShieldAlert size={18} className="text-red-600" />
                         </div>
                         <div>
-                            <h2 className="text-sm font-semibold text-black uppercase tracking-wide">
+                            <h2 className="text-base font-semibold tracking-tight text-black">
                                 Delete Application
                             </h2>
                             <p className="text-xs text-black/50">Determine deletion level and confirm.</p>
@@ -94,14 +94,14 @@ export default function DeleteAdmissionDrawer({
                     {/* Warnings */}
                     {deleteType === "soft" ? (
                         <div className="p-4 bg-amber-50/50 border border-amber-200/50 rounded-xl space-y-2">
-                            <span className="text-[10px] font-bold text-amber-800 uppercase tracking-widest block">Soft Delete (Archive)</span>
+                            <span className="text-[11px] font-bold text-amber-800 uppercase tracking-widest block">Soft Delete (Archive)</span>
                             <p className="text-xs text-black/75 leading-relaxed font-medium">
                                 The admission record for <strong className="text-black font-extrabold">{application.name}</strong> will be archived and hidden. It can be restored later if needed.
                             </p>
                         </div>
                     ) : (
                         <div className="p-4 bg-red-50/40 border border-red-200/50 rounded-xl space-y-2">
-                            <span className="text-[10px] font-bold text-red-800 uppercase tracking-widest block">Permanent Delete (Destructive)</span>
+                            <span className="text-[11px] font-bold text-red-800 uppercase tracking-widest block">Permanent Delete (Destructive)</span>
                             <p className="text-xs text-black/75 leading-relaxed font-medium">
                                 WARNING: The admission record for <strong className="text-black font-extrabold">{application.name}</strong> will be permanently deleted from the database. <strong>This action cannot be undone.</strong>
                             </p>
@@ -110,7 +110,7 @@ export default function DeleteAdmissionDrawer({
 
                     {/* Selector Options */}
                     <div className="space-y-3">
-                        <span className="text-[10px] font-bold text-black/45 uppercase tracking-widest block">Select Deletion Type</span>
+                        <span className="text-[11px] font-bold text-black/45 uppercase tracking-widest block">Select Deletion Type</span>
                         <div className="grid grid-cols-1 gap-3">
                             {/* Option 1: Soft Delete */}
                             <label
@@ -173,7 +173,7 @@ export default function DeleteAdmissionDrawer({
                                             Permanently Delete (Hard Delete)
                                         </div>
                                         {!canHardDelete && (
-                                            <span className="flex items-center gap-1 text-[9px] font-bold text-black/40 uppercase bg-neutral-100 px-1.5 py-0.5 rounded-sm">
+                                            <span className="flex items-center gap-1 text-[11px] font-bold text-black/40 uppercase bg-neutral-100 px-1.5 py-0.5 rounded-sm">
                                                 <Lock size={9} /> Admin Only
                                             </span>
                                         )}
@@ -188,7 +188,7 @@ export default function DeleteAdmissionDrawer({
 
                     {/* Record details */}
                     <div className="space-y-3">
-                        <span className="text-[10px] font-bold text-black/40 uppercase tracking-widest block">Application Summary</span>
+                        <span className="text-[11px] font-bold text-black/40 uppercase tracking-widest block">Application Summary</span>
                         <div className="border border-light-border rounded-xl p-4 bg-neutral-50/35 space-y-3 text-xs leading-normal">
                             <div className="grid grid-cols-2 gap-4">
                                 <div>

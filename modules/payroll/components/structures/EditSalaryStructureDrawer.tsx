@@ -105,7 +105,7 @@ export default function EditSalaryStructureDrawer({
         >
             <div className="space-y-5 text-xs">
                 <div className="space-y-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-black/45">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-black/45">
                         Earnings (₹)
                     </p>
                     <div className="grid grid-cols-2 gap-3">
@@ -131,7 +131,7 @@ export default function EditSalaryStructureDrawer({
                 </div>
 
                 <div className="space-y-3">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-black/45">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-black/45">
                         Deductions (₹)
                     </p>
                     <div className="grid grid-cols-2 gap-3">

@@ -153,8 +153,8 @@ export default function SaaSPlanDrawer({
                                 <Sliders size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black tracking-tight">Configure Tier Plan</h3>
-                                <p className="text-[10px] text-black/40 font-medium">Update pricing structure & resources</p>
+                                <h3 className="text-base font-semibold tracking-tight text-black">Configure Tier Plan</h3>
+                                <p className="text-xs text-black/55 font-medium">Update pricing structure & resources</p>
                             </div>
                         </div>
                         <button
@@ -177,7 +177,7 @@ export default function SaaSPlanDrawer({
                         <div className="flex items-center justify-between p-3.5 bg-neutral-50 border border-light-border rounded-xl">
                             <div>
                                 <span className="text-xs font-bold text-black block">Active Catalog Status</span>
-                                <span className="text-[10px] text-black/45 font-medium block mt-0.5">Toggle tier availability for client registration</span>
+                                <span className="text-[11px] text-black/45 font-medium block mt-0.5">Toggle tier availability for client registration</span>
                             </div>
                             <input
                                 type="checkbox"
@@ -256,7 +256,7 @@ export default function SaaSPlanDrawer({
                         {/* Features Catalog (Custom Checklist) */}
                         <div className="space-y-2 border-t border-light-border/40 pt-4 pb-2">
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Features Catalog</label>
-                            <p className="text-[10px] text-black/45 font-medium -mt-1 mb-3 leading-relaxed">Select system modules to bundle inside this plan tier</p>
+                            <p className="text-[11px] text-black/45 font-medium -mt-1 mb-3 leading-relaxed">Select system modules to bundle inside this plan tier</p>
 
                             <div className="grid grid-cols-2 gap-2 mt-2 max-h-72 overflow-y-auto slim-scrollbar pr-1">
                                 {AVAILABLE_MODULES.map(moduleName => {

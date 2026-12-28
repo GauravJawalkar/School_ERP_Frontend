@@ -165,7 +165,7 @@ export default function ReturnBookDrawer({
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="block text-[11px] text-black/60 mb-1">
+                                <label className="text-xs font-medium text-black/80 block text-[11px] mb-1">
                                     Amount (₹)
                                 </label>
                                 <input
@@ -179,7 +179,7 @@ export default function ReturnBookDrawer({
                                 />
                             </div>
                             <div>
-                                <label className="block text-[11px] text-black/60 mb-1">
+                                <label className="text-xs font-medium text-black/80 block text-[11px] mb-1">
                                     Fine Status
                                 </label>
                                 <Select

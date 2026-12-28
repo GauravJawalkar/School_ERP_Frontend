@@ -88,7 +88,7 @@ export default function AddFeeCategoryDrawer({
                                 <Settings size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-semibold text-black tracking-tight">Add Fee Category Component</h3>
+                                <h3 className="text-base font-semibold tracking-tight text-black">Add Fee Category Component</h3>
                                 <p className="text-xs text-black/40 font-normal">Register new global billing components</p>
                             </div>
                         </div>

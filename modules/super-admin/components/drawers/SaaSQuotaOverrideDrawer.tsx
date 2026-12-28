@@ -99,10 +99,10 @@ export default function SaaSQuotaOverrideDrawer({
                                 <Users size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black tracking-tight">
+                                <h3 className="text-base font-semibold tracking-tight text-black">
                                     Edit Plan Seat Limits
                                 </h3>
-                                <p className="text-[11px] text-black/45 font-medium">
+                                <p className="text-xs text-black/55 font-medium">
                                     Configure capacity for {plan.name}
                                 </p>
                             </div>
@@ -142,7 +142,7 @@ export default function SaaSQuotaOverrideDrawer({
                                     <GraduationCap size={14} />
                                     Student Seats Limit
                                 </label>
-                                <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/70 cursor-pointer select-none">
+                                <label className="text-xs font-medium text-black/80 inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer select-none">
                                     <input
                                         type="checkbox"
                                         checked={unlimitedStudents}
@@ -171,7 +171,7 @@ export default function SaaSQuotaOverrideDrawer({
                                     <Users size={14} />
                                     Staff Accounts Limit
                                 </label>
-                                <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black/70 cursor-pointer select-none">
+                                <label className="text-xs font-medium text-black/80 inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer select-none">
                                     <input
                                         type="checkbox"
                                         checked={unlimitedStaff}

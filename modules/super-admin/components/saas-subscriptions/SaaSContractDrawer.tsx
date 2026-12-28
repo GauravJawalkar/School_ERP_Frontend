@@ -209,12 +209,12 @@ export default function SaaSContractDrawer({
                                 {isRenew ? <RefreshCw size={15} /> : <Calendar size={15} />}
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black tracking-tight">
+                                <h3 className="text-base font-semibold tracking-tight text-black">
                                     {isRenew
                                         ? "Renew Subscription"
                                         : "Assign / Change Plan"}
                                 </h3>
-                                <p className="text-[11px] text-black/45 font-medium">
+                                <p className="text-xs text-black/55 font-medium">
                                     {isRenew
                                         ? "Start a fresh billing term & log payment"
                                         : "Switch tier limits & log transaction"}
@@ -290,7 +290,7 @@ export default function SaaSContractDrawer({
                                 {selectedPlan && (
                                     <div className="grid grid-cols-2 gap-2.5">
                                         <div className="border border-light-border rounded-lg p-3 bg-gray-50/60">
-                                            <span className="text-[10px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1">
+                                            <span className="text-[11px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1">
                                                 <GraduationCap size={12} /> Student Limit
                                             </span>
                                             <p className="text-sm font-bold text-black mt-1 tabular-nums">
@@ -300,7 +300,7 @@ export default function SaaSContractDrawer({
                                             </p>
                                         </div>
                                         <div className="border border-light-border rounded-lg p-3 bg-gray-50/60">
-                                            <span className="text-[10px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1">
+                                            <span className="text-[11px] font-bold text-black/45 uppercase tracking-wider flex items-center gap-1">
                                                 <Users size={12} /> Staff Limit
                                             </span>
                                             <p className="text-sm font-bold text-black mt-1 tabular-nums">
@@ -357,7 +357,7 @@ export default function SaaSContractDrawer({
                                         </div>
 
                                         <div className="border-t border-light-border pt-4 space-y-4">
-                                            <span className="text-[10px] font-bold text-black/45 uppercase tracking-widest block">
+                                            <span className="text-[11px] font-bold text-black/45 uppercase tracking-widest block">
                                                 Payment Record Details
                                             </span>
 

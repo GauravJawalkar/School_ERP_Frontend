@@ -95,8 +95,8 @@ export default function SaaSInvoiceDrawer({
                                 <FileText size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black tracking-tight">Generate SaaS Invoice</h3>
-                                <p className="text-[10px] text-black/40 font-medium">Issue manual one-off client statements</p>
+                                <h3 className="text-base font-semibold tracking-tight text-black">Generate SaaS Invoice</h3>
+                                <p className="text-xs text-black/55 font-medium">Issue manual one-off client statements</p>
                             </div>
                         </div>
                         <button 

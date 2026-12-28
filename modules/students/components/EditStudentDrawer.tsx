@@ -142,8 +142,8 @@ export default function EditStudentDrawer({
                                 <UserPen size={15} />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-black">Edit Student Details</h3>
-                                <p className="text-[11px] text-black/45">
+                                <h3 className="text-base font-semibold tracking-tight text-black">Edit Student Details</h3>
+                                <p className="text-xs text-black/55">
                                     {student.firstName} {student.lastName}
                                 </p>
                             </div>
@@ -161,29 +161,29 @@ export default function EditStudentDrawer({
                     <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4 slim-scrollbar">
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">First Name</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">First Name</label>
                                 <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-black/10" required />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Last Name</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Last Name</label>
                                 <input value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-black/10" required />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Date of Birth</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Date of Birth</label>
                                 <input type="date" value={DOB} onChange={(e) => setDOB(e.target.value)} className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-black/10 tabular-nums" required />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Roll Number</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Roll Number</label>
                                 <input type="number" min={0} max={9999} value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} placeholder="Clear to unassign" className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-black/10 tabular-nums" />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Gender</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Gender</label>
                                 <Select
                                     size="sm"
                                     value={gender}
@@ -197,7 +197,7 @@ export default function EditStudentDrawer({
                                 />
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Category</label>
+                                <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Category</label>
                                 <Select
                                     size="sm"
                                     value={category}
@@ -214,12 +214,12 @@ export default function EditStudentDrawer({
                         </div>
 
                         <div className="space-y-1">
-                            <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Student Phone</label>
+                            <label className="text-xs font-medium text-black/80 text-[11px] font-semibold">Student Phone</label>
                             <input value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none focus:ring-2 focus:ring-black/10 tabular-nums" required />
                         </div>
 
                         <div className="border-t border-light-border pt-4 space-y-3">
-                            <span className="text-[10px] font-bold text-black/45 uppercase tracking-widest block">
+                            <span className="text-[11px] font-bold text-black/45 uppercase tracking-widest block">
                                 Parent / Contact Updates (Optional)
                             </span>
                             <div className="grid grid-cols-2 gap-3">
