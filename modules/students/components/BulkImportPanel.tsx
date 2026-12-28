@@ -14,6 +14,7 @@ import type {
     ClassOption,
     CreateStudentPayload
 } from "../types/students.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface ParsedPreviewRow {
     rowIndex: number;
@@ -184,18 +185,16 @@ export default function BulkImportPanel({
                         <label className="text-[11px] font-bold text-black/60 uppercase tracking-wider">
                             Target Academic Year
                         </label>
-                        <select
+                        <Select
+                            size="sm"
                             value={academicYearId}
-                            onChange={(e) => setAcademicYearId(e.target.value ? Number(e.target.value) : "")}
-                            className="w-full border border-input-border text-xs p-2.5 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            <option value="">Select Academic Year</option>
-                            {academicYears.map((y) => (
-                                <option key={y.id} value={y.id}>
-                                    {y.name}{y.isActive ? " (Active)" : ""}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setAcademicYearId(val ? Number(val) : "")}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select Academic Year" },
+                                ...academicYears.map((y) => ({ value: y.id, label: `${y.name}${y.isActive ? " (Active)" : ""}` }))
+                            ]}
+                        />
                     </div>
 
                     <button

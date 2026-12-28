@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { X, UserPlus, FileText } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface AcademicYear {
     id: number;
@@ -190,40 +192,36 @@ export default function CreateAdmissionDrawer({
                             <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
                                 Academic Year
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={academicYearId}
-                                onChange={(e) => {
-                                    setAcademicYearId(e.target.value ? Number(e.target.value) : "");
+                                onChange={(val) => {
+                                    setAcademicYearId(val ? Number(val) : "");
                                     setClassId(""); // Reset class selection
                                 }}
-                                className="w-full h-9 px-2 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white cursor-pointer"
-                            >
-                                <option value="">Select Session</option>
-                                {academicYears.map((ay) => (
-                                    <option key={ay.id} value={ay.id}>
-                                        {ay.name} {ay.isActive ? "(Active)" : ""}
-                                    </option>
-                                ))}
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Session" },
+                                    ...academicYears.map((ay) => ({ value: ay.id, label: `${ay.name}${ay.isActive ? "(Active)" : ""}` }))
+                                ]}
+                            />
                         </div>
 
                         <div className="space-y-1.5">
                             <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
                                 Target Class
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={classId}
-                                onChange={(e) => setClassId(e.target.value ? Number(e.target.value) : "")}
-                                className="w-full h-9 px-2 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white cursor-pointer"
+                                onChange={(val) => setClassId(val ? Number(val) : "")}
                                 disabled={!academicYearId}
-                            >
-                                <option value="">Select Class</option>
-                                {filteredClasses.map((cls) => (
-                                    <option key={cls.id} value={cls.id}>
-                                        Class {cls.className}
-                                    </option>
-                                ))}
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Class" },
+                                    ...filteredClasses.map((cls) => ({ value: cls.id, label: formatClassLabel(cls.className) }))
+                                ]}
+                            />
                         </div>
                     </div>
 
@@ -233,17 +231,19 @@ export default function CreateAdmissionDrawer({
                             <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
                                 Education Board
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={board}
-                                onChange={(e) => setBoard(e.target.value)}
-                                className="w-full h-9 px-2 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white cursor-pointer"
-                            >
-                                <option value="CBSE">CBSE Board</option>
-                                <option value="ICSE">ICSE Board</option>
-                                <option value="STATE">State Board</option>
-                                <option value="IB">IB Board</option>
-                                <option value="IGCSE">IGCSE Board</option>
-                            </select>
+                                onChange={setBoard}
+                                className="w-full"
+                                options={[
+                                    { value: "CBSE", label: "CBSE Board" },
+                                    { value: "ICSE", label: "ICSE Board" },
+                                    { value: "STATE", label: "State Board" },
+                                    { value: "IB", label: "IB Board" },
+                                    { value: "IGCSE", label: "IGCSE Board" }
+                                ]}
+                            />
                         </div>
 
                         <div className="space-y-1.5">
@@ -268,15 +268,17 @@ export default function CreateAdmissionDrawer({
                             <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
                                 Initial Status
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={applicationStatus}
-                                onChange={(e) => setApplicationStatus(e.target.value)}
-                                className="w-full h-9 px-2 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white cursor-pointer"
-                            >
-                                <option value="PENDING">Pending Evaluation</option>
-                                <option value="INQUIRY">Inquiry/Lead</option>
-                                <option value="REJECTED">Rejected</option>
-                            </select>
+                                onChange={setApplicationStatus}
+                                className="w-full"
+                                options={[
+                                    { value: "PENDING", label: "Pending Evaluation" },
+                                    { value: "INQUIRY", label: "Inquiry/Lead" },
+                                    { value: "REJECTED", label: "Rejected" }
+                                ]}
+                            />
                         </div>
 
                         <div className="space-y-1.5">

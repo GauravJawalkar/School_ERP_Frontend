@@ -19,6 +19,7 @@ import CertificateTemplateDrawer from "../components/templates/CertificateTempla
 import IssueCertificateDrawer from "../components/issued/IssueCertificateDrawer";
 import CertificatePrintDrawer from "../components/issued/CertificatePrintDrawer";
 import RevokeCertificateDrawer from "../components/issued/RevokeCertificateDrawer";
+import { Select } from "@/shared_components/Commons/Select";
 
 function CertificatesContent() {
     const { can } = usePermission();
@@ -111,44 +112,40 @@ function CertificatesContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
 
                     {activeSchoolId && activeTab === "issued" && (
                         <>
-                            <select
+                            <Select
+                                size="sm"
                                 value={typeFilter}
-                                onChange={(e) => setTypeFilter(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                            >
-                                <option value="">All Types</option>
-                                {CERTIFICATE_TYPE_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <select
+                                onChange={setTypeFilter}
+                                options={[
+                                    { value: "", label: "All Types" },
+                                    ...CERTIFICATE_TYPE_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
+                                ]}
+                            />
+                            <Select
+                                size="sm"
                                 value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                            >
-                                <option value="">All Status</option>
-                                <option value="ISSUED">Issued</option>
-                                <option value="REVOKED">Revoked</option>
-                            </select>
+                                onChange={setStatusFilter}
+                                options={[
+                                    { value: "", label: "All Status" },
+                                    { value: "ISSUED", label: "Issued" },
+                                    { value: "REVOKED", label: "Revoked" }
+                                ]}
+                            />
                         </>
                     )}
                 </div>

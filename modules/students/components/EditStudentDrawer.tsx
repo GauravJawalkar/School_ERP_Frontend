@@ -5,6 +5,7 @@ import { X, UserPen } from "lucide-react";
 import { editStudentSchema } from "../lib/students.utils";
 import type { StudentCategory, StudentGender, StudentListItem, UpdateStudentPayload } from "../types/students.types";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface EditStudentDrawerProps {
     student: StudentListItem | null;
@@ -183,20 +184,32 @@ export default function EditStudentDrawer({
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
                                 <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Gender</label>
-                                <select value={gender} onChange={(e) => setGender(e.target.value as StudentGender)} className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none bg-white focus:ring-2 focus:ring-black/10">
-                                    <option value="MALE">Male</option>
-                                    <option value="FEMALE">Female</option>
-                                    <option value="OTHER">Other</option>
-                                </select>
+                                <Select
+                                    size="sm"
+                                    value={gender}
+                                    onChange={(val) => setGender(val as StudentGender)}
+                                    className="w-full"
+                                    options={[
+                                        { value: "MALE", label: "Male" },
+                                        { value: "FEMALE", label: "Female" },
+                                        { value: "OTHER", label: "Other" }
+                                    ]}
+                                />
                             </div>
                             <div className="space-y-1">
                                 <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Category</label>
-                                <select value={category} onChange={(e) => setCategory(e.target.value as StudentCategory | "")} className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none bg-white focus:ring-2 focus:ring-black/10">
-                                    <option value="">Not specified</option>
-                                    <option value="GENERAL">General</option>
-                                    <option value="OBC">OBC</option>
-                                    <option value="SC/ST">SC / ST</option>
-                                </select>
+                                <Select
+                                    size="sm"
+                                    value={category}
+                                    onChange={(val) => setCategory(val as StudentCategory | "")}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Not specified" },
+                                        { value: "GENERAL", label: "General" },
+                                        { value: "OBC", label: "OBC" },
+                                        { value: "SC/ST", label: "SC / ST" }
+                                    ]}
+                                />
                             </div>
                         </div>
 

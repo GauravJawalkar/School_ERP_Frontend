@@ -8,6 +8,7 @@ import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { VisitorPurpose } from "../types/visitors.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface CheckInVisitorDrawerProps {
     isOpen: boolean;
@@ -131,20 +132,20 @@ export default function CheckInVisitorDrawer({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label className="font-semibold block mb-1">Purpose *</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={form.purpose}
-                            onChange={(e) =>
-                                setForm({ ...form, purpose: e.target.value as VisitorPurpose })
-                            }
-                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="PARENT_MEETING">Parent Meeting</option>
-                            <option value="ADMISSION_INQUIRY">Admission Inquiry</option>
-                            <option value="DELIVERY">Delivery</option>
-                            <option value="VENDOR">Vendor</option>
-                            <option value="OFFICIAL">Official</option>
-                            <option value="OTHER">Other</option>
-                        </select>
+                            onChange={(val) => setForm({ ...form, purpose: val as VisitorPurpose })}
+                            className="w-full"
+                            options={[
+                                { value: "PARENT_MEETING", label: "Parent Meeting" },
+                                { value: "ADMISSION_INQUIRY", label: "Admission Inquiry" },
+                                { value: "DELIVERY", label: "Delivery" },
+                                { value: "VENDOR", label: "Vendor" },
+                                { value: "OFFICIAL", label: "Official" },
+                                { value: "OTHER", label: "Other" }
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1">Meeting / Host Name</label>

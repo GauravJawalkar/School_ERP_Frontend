@@ -16,6 +16,7 @@ import {
     getAttachmentKindFromMeta,
     getFileExtensionLabel
 } from "../lib/attachmentHelpers";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface HomeworkPreviewDrawerProps {
     homework: HomeworkRecord | null;
@@ -37,7 +38,7 @@ export default function HomeworkPreviewDrawer({
             title={homework?.title || "Homework Details"}
             subtitle={
                 homework
-                    ? `${homework.subjectName} · Class ${homework.className}${homework.sectionName ? ` - ${homework.sectionName}` : " (All Sec)"}`
+                    ? `${homework.subjectName} · ${formatClassLabel(homework.className)}${homework.sectionName ? ` - ${homework.sectionName}` : " (All Sec)"}`
                     : undefined
             }
             icon={<BookOpen size={15} />}

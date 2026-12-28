@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import { Building2, AlertCircle } from "lucide-react";
 import { SchoolSummary } from "../../types/settings.types";
 import { DataTable, DataTableColumn, FilterTabOption } from "@/shared_components/Commons/DataTable";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SchoolsTableProps {
     schools: SchoolSummary[];
@@ -103,16 +104,17 @@ export default function SchoolsTable({
                     const slug = row.slug || (row as any).schoolSlug || "";
                     const currentStatus = row.status || (row as any).schoolStatus || "ACTIVE";
                     return (
-                        <select
+                        <Select
+                            size="xs"
                             value={currentStatus}
-                            onChange={(e) => onStatusChange(slug, e.target.value)}
-                            className="px-2.5 py-1 border border-input-border rounded-md text-[11px] font-bold bg-white text-black/80 cursor-pointer outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
-                            <option value="SUSPENDED">Suspended</option>
-                            <option value="PENDING_APPROVAL">Pending Approval</option>
-                        </select>
+                            onChange={(val) => onStatusChange(slug, val)}
+                            options={[
+                                { value: "ACTIVE", label: "Active" },
+                                { value: "INACTIVE", label: "Inactive" },
+                                { value: "SUSPENDED", label: "Suspended" },
+                                { value: "PENDING_APPROVAL", label: "Pending Approval" }
+                            ]}
+                        />
                     );
                 }
             },

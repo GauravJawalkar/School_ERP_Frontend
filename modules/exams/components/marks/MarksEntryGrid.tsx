@@ -9,6 +9,8 @@ import { useMarksMutations, useMarksSheet } from "../../hooks/useMarks";
 import type { ExamClassOption } from "../../hooks/useExamsSchoolContext";
 import type { MarksEntryStatus } from "../../types/exams.types";
 import MarksEntryRow from "./MarksEntryRow";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface MarksEntryGridProps {
     instituteId: number;
@@ -199,58 +201,47 @@ export default function MarksEntryGrid({ instituteId, classes }: MarksEntryGridP
             {/* Selectors Bar */}
             <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
-                    <select
+                    <Select
+                        size="sm"
                         value={examId}
-                        onChange={(e) => setExamId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[180px]"
-                    >
-                        <option value="">Select Exam</option>
-                        {exams.map((ex) => (
-                            <option key={ex.id} value={ex.id}>
-                                {ex.name}
-                            </option>
-                        ))}
-                    </select>
-                    <select
+                        onChange={setExamId}
+                        className="min-w-[180px]"
+                        options={[
+                            { value: "", label: "Select Exam" },
+                            ...exams.map((ex) => ({ value: ex.id, label: String(ex.name) }))
+                        ]}
+                    />
+                    <Select
+                        size="sm"
                         value={classId}
-                        onChange={(e) => {
-                            setClassId(e.target.value);
+                        onChange={(val) => {
+                            setClassId(val);
                             setSectionId("");
                         }}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                    >
-                        <option value="">Select Class</option>
-                        {classes.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                Class {c.className}
-                            </option>
-                        ))}
-                    </select>
-                    <select
+                        options={[
+                            { value: "", label: "Select Class" },
+                            ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                        ]}
+                    />
+                    <Select
+                        size="sm"
                         value={sectionId}
-                        onChange={(e) => setSectionId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                    >
-                        <option value="">All Sections</option>
-                        {sections.map((s) => (
-                            <option key={s.id} value={s.id}>
-                                Sec {s.name}
-                            </option>
-                        ))}
-                    </select>
-                    <select
+                        onChange={setSectionId}
+                        options={[
+                            { value: "", label: "All Sections" },
+                            ...sections.map((s) => ({ value: s.id, label: `Sec ${s.name}` }))
+                        ]}
+                    />
+                    <Select
+                        size="sm"
                         value={scheduleId}
-                        onChange={(e) => setScheduleId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[180px]"
-                    >
-                        <option value="">Select Subject</option>
-                        {schedules.map((sch) => (
-                            <option key={sch.id} value={sch.id}>
-                                {sch.displayName || sch.subjectName} (Max {sch.maxMarks})
-                                {sch.isPublished ? " 🔒" : ""}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setScheduleId}
+                        className="min-w-[180px]"
+                        options={[
+                            { value: "", label: "Select Subject" },
+                            ...schedules.map((sch) => ({ value: sch.id, label: `${sch.displayName || sch.subjectName}(Max ${sch.maxMarks}) ${sch.isPublished ? " 🔒" : ""}` }))
+                        ]}
+                    />
                 </div>
 
                 {sheet && (

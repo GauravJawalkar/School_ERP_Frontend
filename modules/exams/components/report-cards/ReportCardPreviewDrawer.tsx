@@ -7,6 +7,7 @@ import { RESULT_DISPLAY_MODE_OPTIONS } from "../../constants/exams.constants";
 import { formatExamDate, formatExamTypeLabel } from "../../lib/exams.utils";
 import { useStudentReportCard } from "../../hooks/useMarks";
 import type { ResultDisplayMode } from "../../types/exams.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface ReportCardPreviewDrawerProps {
     isOpen: boolean;
@@ -51,17 +52,14 @@ export default function ReportCardPreviewDrawer({
             isPrintFriendly
             headerActions={
                 <div className="flex items-center gap-2">
-                    <select
+                    <Select
+                        size="xs"
                         value={previewMode}
-                        onChange={(e) => setPreviewMode(e.target.value as ResultDisplayMode)}
-                        className="h-8 px-2 rounded-lg border border-light-border bg-white text-[11px] font-medium"
-                    >
-                        {RESULT_DISPLAY_MODE_OPTIONS.map((m) => (
-                            <option key={m.value} value={m.value}>
-                                {m.label}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setPreviewMode(val as ResultDisplayMode)}
+                        options={[
+                            ...RESULT_DISPLAY_MODE_OPTIONS.map((m) => ({ value: m.value, label: String(m.label) }))
+                        ]}
+                    />
                     <button
                         type="button"
                         disabled={!card}

@@ -7,6 +7,7 @@ import { usePermission } from "@/hooks/usePermission";
 import type { Action } from "@/interfaces/interface";
 import type { InvoiceRecord } from "../types/finance.types";
 import { formatFinanceDate, formatINR, getInvoiceStatusMeta } from "../lib/finance.utils";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface InvoicesTableProps {
     invoices: InvoiceRecord[];
@@ -60,7 +61,7 @@ export default function InvoicesTable({
                             {row.studentName || `Student #${row.studentId}`}
                         </span>
                         <span className="text-[10px] text-black/45 tabular-nums block">
-                            {row.className ? `Class ${row.className}` : "—"}
+                            {row.className ? formatClassLabel(row.className) : "—"}
                             {row.sectionName ? ` • Sec ${row.sectionName}` : ""}
                         </span>
                     </div>

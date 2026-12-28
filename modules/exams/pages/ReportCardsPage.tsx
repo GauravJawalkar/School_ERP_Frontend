@@ -11,6 +11,8 @@ import { useClassReportCards } from "../hooks/useMarks";
 import { examsService } from "../api/exams.service";
 import ReportCardsListTable from "../components/report-cards/ReportCardsListTable";
 import ReportCardPreviewDrawer from "../components/report-cards/ReportCardPreviewDrawer";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 function ReportCardsContent() {
     const {
@@ -86,18 +88,16 @@ function ReportCardsContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs font-medium min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
 
@@ -133,45 +133,37 @@ function ReportCardsContent() {
                 <>
                     {/* Filters */}
                     <div className="flex flex-wrap items-center gap-3">
-                        <select
+                        <Select
+                            size="sm"
                             value={examId}
-                            onChange={(e) => setExamId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[180px]"
-                        >
-                            <option value="">Select Exam</option>
-                            {exams.map((ex) => (
-                                <option key={ex.id} value={ex.id}>
-                                    {ex.name}
-                                </option>
-                            ))}
-                        </select>
-                        <select
+                            onChange={setExamId}
+                            className="min-w-[180px]"
+                            options={[
+                                { value: "", label: "Select Exam" },
+                                ...exams.map((ex) => ({ value: ex.id, label: String(ex.name) }))
+                            ]}
+                        />
+                        <Select
+                            size="sm"
                             value={classId}
-                            onChange={(e) => {
-                                setClassId(e.target.value);
+                            onChange={(val) => {
+                                setClassId(val);
                                 setSectionId("");
                             }}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">Select Class</option>
-                            {classes.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    Class {c.className}
-                                </option>
-                            ))}
-                        </select>
-                        <select
+                            options={[
+                                { value: "", label: "Select Class" },
+                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                            ]}
+                        />
+                        <Select
+                            size="sm"
                             value={sectionId}
-                            onChange={(e) => setSectionId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">All Sections</option>
-                            {sections.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    Sec {s.name}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSectionId}
+                            options={[
+                                { value: "", label: "All Sections" },
+                                ...sections.map((s) => ({ value: s.id, label: `Sec ${s.name}` }))
+                            ]}
+                        />
                     </div>
 
                     {/* KPI Summary */}

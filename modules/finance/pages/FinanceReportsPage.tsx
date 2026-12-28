@@ -9,6 +9,8 @@ import { useFinanceReports } from "../hooks/useFinance";
 import { financeService } from "../api/finance.service";
 import { formatINR } from "../lib/finance.utils";
 import FinanceReportsCharts from "../components/FinanceReportsCharts";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 function FinanceReportsContent() {
     const {
@@ -69,18 +71,16 @@ function FinanceReportsContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs font-medium min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
                     {activeSchoolId && (
@@ -113,30 +113,24 @@ function FinanceReportsContent() {
                 <>
                     {/* Filters */}
                     <div className="flex flex-wrap items-center gap-3">
-                        <select
+                        <Select
+                            size="sm"
                             value={academicYearId}
-                            onChange={(e) => setAcademicYearId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">All Academic Years</option>
-                            {academicYears.map((y) => (
-                                <option key={y.id} value={y.id}>
-                                    {y.name}
-                                </option>
-                            ))}
-                        </select>
-                        <select
+                            onChange={setAcademicYearId}
+                            options={[
+                                { value: "", label: "All Academic Years" },
+                                ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                            ]}
+                        />
+                        <Select
+                            size="sm"
                             value={classId}
-                            onChange={(e) => setClassId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">All Classes</option>
-                            {classes.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    Class {c.className}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setClassId}
+                            options={[
+                                { value: "", label: "All Classes" },
+                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                            ]}
+                        />
                     </div>
 
                     {/* KPI Cards */}

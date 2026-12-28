@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { X, Coins, Plus } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface MapClassFeeDrawerProps {
     isOpen: boolean;
@@ -131,18 +133,16 @@ export default function MapClassFeeDrawer({
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                 Target Academic Year
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={academicYearId}
-                                onChange={(e) => setAcademicYearId(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold"
-                            >
-                                <option value="">Select Academic Year...</option>
-                                {academicYears.map((ay: any) => (
-                                    <option key={ay.id} value={ay.id}>
-                                        {ay.name} ({ay.status})
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setAcademicYearId}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Academic Year..." },
+                                    ...academicYears.map((ay: any) => ({ value: ay.id, label: `${ay.name}(${ay.status})` }))
+                                ]}
+                            />
                         </div>
 
                         {/* Target Class Level */}
@@ -150,18 +150,16 @@ export default function MapClassFeeDrawer({
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                 Target Class Level
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={classId}
-                                onChange={(e) => setClassId(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold"
-                            >
-                                <option value="">Select Class...</option>
-                                {classes.map((cls: any) => (
-                                    <option key={cls.id} value={cls.id}>
-                                        Class {cls.className}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setClassId}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Class..." },
+                                    ...classes.map((cls: any) => ({ value: cls.id, label: formatClassLabel(cls.className) }))
+                                ]}
+                            />
                         </div>
 
                         {/* Fee Category Component */}
@@ -180,18 +178,16 @@ export default function MapClassFeeDrawer({
                                     + Create Category
                                 </button>
                             </div>
-                            <select
+                            <Select
+                                size="sm"
                                 value={feeHeadId}
-                                onChange={(e) => setFeeHeadId(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold"
-                            >
-                                <option value="">Select Category...</option>
-                                {feeHeads.map((fh: any) => (
-                                    <option key={fh.id} value={fh.id}>
-                                        {fh.feeName} ({fh.feeType})
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setFeeHeadId}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Category..." },
+                                    ...feeHeads.map((fh: any) => ({ value: fh.id, label: `${fh.feeName}(${fh.feeType})` }))
+                                ]}
+                            />
                         </div>
 
                         {/* Amount & Due Day */}
@@ -230,17 +226,19 @@ export default function MapClassFeeDrawer({
                                 <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                     Billing Frequency
                                 </label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={frequency}
-                                    onChange={(e) => setFrequency(e.target.value)}
-                                    className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold cursor-pointer"
-                                >
-                                    <option value="ONE_TIME">One Time</option>
-                                    <option value="MONTHLY">Monthly</option>
-                                    <option value="QUARTERLY">Quarterly</option>
-                                    <option value="HALF_YEARLY">Half Yearly</option>
-                                    <option value="ANNUALLY">Annually</option>
-                                </select>
+                                    onChange={setFrequency}
+                                    className="w-full"
+                                    options={[
+                                        { value: "ONE_TIME", label: "One Time" },
+                                        { value: "MONTHLY", label: "Monthly" },
+                                        { value: "QUARTERLY", label: "Quarterly" },
+                                        { value: "HALF_YEARLY", label: "Half Yearly" },
+                                        { value: "ANNUALLY", label: "Annually" }
+                                    ]}
+                                />
                             </div>
                             <div className="space-y-1.5 flex flex-col justify-end">
                                 <label className="flex gap-3 cursor-pointer p-2.5 border border-light-border rounded-lg bg-gray-50/30 hover:bg-gray-50/60 transition h-10 items-center select-none font-semibold">

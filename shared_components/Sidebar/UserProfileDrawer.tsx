@@ -6,6 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { useAuthStore } from "@/store/authStore";
+import { Select } from "@/shared_components/Commons/Select";
 import toast from "react-hot-toast";
 
 interface UserProfileDrawerProps {
@@ -226,15 +227,18 @@ export default function UserProfileDrawer({ isOpen, onClose, user }: UserProfile
 
                             <div className="space-y-1">
                                 <label className="text-[10px] font-bold text-black/50 uppercase">Gender</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={gender}
-                                    onChange={(e) => setGender(e.target.value)}
-                                    className="w-full border border-input-border text-xs px-3 py-2 outline-none rounded-lg focus:ring-2 focus:ring-black/10 bg-white font-semibold cursor-pointer"
-                                >
-                                    <option value="MALE">Male</option>
-                                    <option value="FEMALE">Female</option>
-                                    <option value="OTHER">Other</option>
-                                </select>
+                                    onChange={setGender}
+                                    options={[
+                                        { value: "MALE", label: "Male" },
+                                        { value: "FEMALE", label: "Female" },
+                                        { value: "OTHER", label: "Other" }
+                                    ]}
+                                    searchable={false}
+                                    className="w-full"
+                                />
                             </div>
                         </div>
                     ) : (

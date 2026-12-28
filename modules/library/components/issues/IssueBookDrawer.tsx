@@ -8,6 +8,8 @@ import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { LibraryBook, LibraryBorrowerType } from "../../types/library.types";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface IssueBookDrawerProps {
     isOpen: boolean;
@@ -86,7 +88,7 @@ export default function IssueBookDrawer({
                 return (res.data?.data || []).map((s: any) => ({
                     id: Number(s.id),
                     label: `${s.firstName} ${s.lastName}`,
-                    sub: s.className ? `Class ${s.className}` : "Student"
+                    sub: s.className ? formatClassLabel(s.className) : "Student"
                 }));
             }
             const res = await ApiClient.get(`${BASE_URL}/admin/getStaff`, {
@@ -173,19 +175,17 @@ export default function IssueBookDrawer({
             <div className="space-y-4 text-xs">
                 <div>
                     <label className="font-semibold block mb-1">Book *</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={bookId}
-                        onChange={(e) => setBookId(e.target.value)}
-                        className="w-full h-9 px-3 rounded-lg border border-light-border bg-white"
-                        required
-                    >
-                        <option value="">Select available book...</option>
-                        {availableBooks.map((b) => (
-                            <option key={b.id} value={b.id}>
-                                {b.title} ({b.availableCopies} avail)
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setBookId}
+                        required={true}
+                        className="w-full"
+                        options={[
+                            { value: "", label: "Select available book..." },
+                            ...availableBooks.map((b) => ({ value: b.id, label: `${b.title}(${b.availableCopies}avail)` }))
+                        ]}
+                    />
                 </div>
 
                 <div>

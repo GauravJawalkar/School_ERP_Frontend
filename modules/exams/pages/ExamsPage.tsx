@@ -11,6 +11,7 @@ import ExamsTable from "../components/exams/ExamsTable";
 import CreateEditExamDrawer from "../components/exams/CreateEditExamDrawer";
 import ExamSchedulesDrawer from "../components/exams/ExamSchedulesDrawer";
 import GradingScaleDrawer from "../components/exams/GradingScaleDrawer";
+import { Select } from "@/shared_components/Commons/Select";
 
 function ExamsContent() {
     const {
@@ -46,18 +47,16 @@ function ExamsContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs font-medium min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
 

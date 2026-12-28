@@ -12,6 +12,8 @@ import { BASE_URL } from "@/constants/constants";
 import { useOperationsSchoolContext } from "@/hooks/useOperationsSchoolContext";
 import type { NoticeRecord } from "../types/notices.types";
 import NoticeFormDrawer from "../components/NoticeFormDrawer";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 function NoticesContent() {
     const qc = useQueryClient();
@@ -72,35 +74,34 @@ function NoticesContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
                     {activeSchoolId && (
                         <>
-                            <select
+                            <Select
+                                size="sm"
                                 value={audienceFilter}
-                                onChange={(e) => setAudienceFilter(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                            >
-                                <option value="">All Audiences</option>
-                                <option value="ALL">Everyone</option>
-                                <option value="TEACHERS">Teachers</option>
-                                <option value="STAFF">Staff</option>
-                                <option value="STUDENTS">Students</option>
-                                <option value="PARENTS">Parents</option>
-                                <option value="CLASS">Specific Class</option>
-                            </select>
+                                onChange={setAudienceFilter}
+                                options={[
+                                    { value: "", label: "All Audiences" },
+                                    { value: "ALL", label: "Everyone" },
+                                    { value: "TEACHERS", label: "Teachers" },
+                                    { value: "STAFF", label: "Staff" },
+                                    { value: "STUDENTS", label: "Students" },
+                                    { value: "PARENTS", label: "Parents" },
+                                    { value: "CLASS", label: "Specific Class" }
+                                ]}
+                            />
                             <CanAccess permission="notice.create">
                                 <button
                                     type="button"
@@ -153,7 +154,7 @@ function NoticesContent() {
                                         <h3 className="text-sm font-bold text-black">{n.title}</h3>
                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold border border-light-border bg-neutral-50 whitespace-nowrap">
                                             {n.audience === "CLASS"
-                                                ? `Class ${n.targetClassName || ""}`
+                                                ? formatClassLabel(n.targetClassName || "")
                                                 : n.audience}
                                         </span>
                                         {n.priority !== "NORMAL" && (

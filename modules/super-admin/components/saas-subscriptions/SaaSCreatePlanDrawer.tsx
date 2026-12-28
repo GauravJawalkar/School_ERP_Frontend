@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Plus, X, Check } from "lucide-react";
 import { AVAILABLE_MODULES } from "@/constants/subscriptionModules.constants";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SaaSCreatePlanDrawerProps {
     isOpen: boolean;
@@ -175,16 +176,18 @@ export default function SaaSCreatePlanDrawer({ isOpen, onClose, onSave, isPendin
                         {/* Billing Cycle */}
                         <div className="space-y-1.5">
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Billing Interval</label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={billingCycle}
-                                onChange={(e) => setBillingCycle(e.target.value)}
+                                onChange={setBillingCycle}
                                 disabled={isPending}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-medium focus:ring-2 focus:ring-black/10 transition bg-white text-black disabled:opacity-60 disabled:bg-neutral-50"
-                            >
-                                <option value="MONTHLY">Monthly</option>
-                                <option value="HALF_YEARLY">Half Yearly</option>
-                                <option value="ANNUALLY">Annually</option>
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "MONTHLY", label: "Monthly" },
+                                    { value: "HALF_YEARLY", label: "Half Yearly" },
+                                    { value: "ANNUALLY", label: "Annually" }
+                                ]}
+                            />
                         </div>
 
                         {/* Student Cap */}

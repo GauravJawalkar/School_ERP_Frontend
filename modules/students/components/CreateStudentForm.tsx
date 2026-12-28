@@ -15,6 +15,8 @@ import type {
     StudentCategory,
     StudentGender
 } from "../types/students.types";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 const STEPS = [
     { label: "Personal & Academic" },
@@ -160,15 +162,16 @@ export default function CreateStudentForm({
                                 {(field) => (
                                     <div className="flex flex-col w-full gap-1">
                                         <label className="text-sm">Gender <RequiredBadge /></label>
-                                        <select
+                                        <Select
+                                            size="sm"
                                             value={field.state.value}
-                                            onChange={(e) => field.handleChange(e.target.value as StudentGender)}
-                                            className="border border-input-border text-sm p-2 outline-none rounded-md bg-white focus:ring-2 focus:ring-neutral-400/50"
-                                        >
-                                            <option value="MALE">Male</option>
-                                            <option value="FEMALE">Female</option>
-                                            <option value="OTHER">Other</option>
-                                        </select>
+                                            onChange={(val) => field.handleChange(val as StudentGender)}
+                                            options={[
+                                                { value: "MALE", label: "Male" },
+                                                { value: "FEMALE", label: "Female" },
+                                                { value: "OTHER", label: "Other" }
+                                            ]}
+                                        />
                                     </div>
                                 )}
                             </form.Field>
@@ -176,15 +179,16 @@ export default function CreateStudentForm({
                                 {(field) => (
                                     <div className="flex flex-col w-full gap-1">
                                         <label className="text-sm">Category</label>
-                                        <select
+                                        <Select
+                                            size="sm"
                                             value={field.state.value}
-                                            onChange={(e) => field.handleChange(e.target.value as StudentCategory)}
-                                            className="border border-input-border text-sm p-2 outline-none rounded-md bg-white focus:ring-2 focus:ring-neutral-400/50"
-                                        >
-                                            <option value="GENERAL">General</option>
-                                            <option value="OBC">OBC</option>
-                                            <option value="SC/ST">SC / ST</option>
-                                        </select>
+                                            onChange={(val) => field.handleChange(val as StudentCategory)}
+                                            options={[
+                                                { value: "GENERAL", label: "General" },
+                                                { value: "OBC", label: "OBC" },
+                                                { value: "SC/ST", label: "SC / ST" }
+                                            ]}
+                                        />
                                     </div>
                                 )}
                             </form.Field>
@@ -195,22 +199,19 @@ export default function CreateStudentForm({
                                 {(field) => (
                                     <div className="flex flex-col w-full gap-1">
                                         <label className="text-sm">Academic Year <RequiredBadge /></label>
-                                        <select
+                                        <Select
+                                            size="sm"
                                             value={field.state.value}
-                                            onChange={(e) => {
-                                                field.handleChange(e.target.value);
+                                            onChange={(val) => {
+                                                field.handleChange(val);
                                                 form.setFieldValue("currentClassId", "");
                                                 form.setFieldValue("currentSectionId", "");
                                             }}
-                                            className="border border-input-border text-sm p-2 outline-none rounded-md bg-white focus:ring-2 focus:ring-neutral-400/50"
-                                        >
-                                            <option value="">Select Year</option>
-                                            {academicYears.map((y) => (
-                                                <option key={y.id} value={String(y.id)}>
-                                                    {y.name}{y.isActive ? " (Active)" : ""}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            options={[
+                                                { value: "", label: "Select Year" },
+                                                ...academicYears.map((y) => ({ value: String(y.id), label: `${y.name}${y.isActive ? " (Active)" : ""}` }))
+                                            ]}
+                                        />
                                     </div>
                                 )}
                             </form.Field>
@@ -225,21 +226,18 @@ export default function CreateStudentForm({
                                             {(field) => (
                                                 <div className="flex flex-col w-full gap-1">
                                                     <label className="text-sm">Class <RequiredBadge /></label>
-                                                    <select
+                                                    <Select
+                                                        size="sm"
                                                         value={field.state.value}
-                                                        onChange={(e) => {
-                                                            field.handleChange(e.target.value);
+                                                        onChange={(val) => {
+                                                            field.handleChange(val);
                                                             form.setFieldValue("currentSectionId", "");
                                                         }}
-                                                        className="border border-input-border text-sm p-2 outline-none rounded-md bg-white focus:ring-2 focus:ring-neutral-400/50"
-                                                    >
-                                                        <option value="">Select Class</option>
-                                                        {filtered.map((cls) => (
-                                                            <option key={cls.id} value={String(cls.id)}>
-                                                                Class {cls.className}
-                                                            </option>
-                                                        ))}
-                                                    </select>
+                                                        options={[
+                                                            { value: "", label: "Select Class" },
+                                                            ...filtered.map((cls) => ({ value: String(cls.id), label: formatClassLabel(cls.className) }))
+                                                        ]}
+                                                    />
                                                 </div>
                                             )}
                                         </form.Field>
@@ -255,18 +253,15 @@ export default function CreateStudentForm({
                                             {(field) => (
                                                 <div className="flex flex-col w-full gap-1">
                                                     <label className="text-sm">Section</label>
-                                                    <select
+                                                    <Select
+                                                        size="sm"
                                                         value={field.state.value}
-                                                        onChange={(e) => field.handleChange(e.target.value)}
-                                                        className="border border-input-border text-sm p-2 outline-none rounded-md bg-white focus:ring-2 focus:ring-neutral-400/50"
-                                                    >
-                                                        <option value="">Optional / Auto</option>
-                                                        {secs.map((sec) => (
-                                                            <option key={sec.id} value={String(sec.id)}>
-                                                                Section {sec.name}
-                                                            </option>
-                                                        ))}
-                                                    </select>
+                                                        onChange={(val) => field.handleChange(val)}
+                                                        options={[
+                                                            { value: "", label: "Optional / Auto" },
+                                                            ...secs.map((sec) => ({ value: String(sec.id), label: `Section ${sec.name}` }))
+                                                        ]}
+                                                    />
                                                 </div>
                                             )}
                                         </form.Field>

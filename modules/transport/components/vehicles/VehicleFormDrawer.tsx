@@ -8,6 +8,7 @@ import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { TransportVehicle, VehicleStatus, VehicleType } from "../../types/transport.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface VehicleFormDrawerProps {
     isOpen: boolean;
@@ -151,18 +152,18 @@ export default function VehicleFormDrawer({
                     </div>
                     <div>
                         <label className="font-semibold block mb-1">Type</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={form.vehicleType}
-                            onChange={(e) =>
-                                setForm({ ...form, vehicleType: e.target.value as VehicleType })
-                            }
-                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="BUS">Bus</option>
-                            <option value="MINI_BUS">Mini Bus</option>
-                            <option value="VAN">Van</option>
-                            <option value="OTHER">Other</option>
-                        </select>
+                            onChange={(val) => setForm({ ...form, vehicleType: val as VehicleType })}
+                            className="w-full"
+                            options={[
+                                { value: "BUS", label: "Bus" },
+                                { value: "MINI_BUS", label: "Mini Bus" },
+                                { value: "VAN", label: "Van" },
+                                { value: "OTHER", label: "Other" }
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1">Seat Capacity *</label>
@@ -211,17 +212,17 @@ export default function VehicleFormDrawer({
                     </div>
                     <div>
                         <label className="font-semibold block mb-1">Status</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={form.status}
-                            onChange={(e) =>
-                                setForm({ ...form, status: e.target.value as VehicleStatus })
-                            }
-                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="ACTIVE">Active</option>
-                            <option value="MAINTENANCE">Maintenance</option>
-                            <option value="INACTIVE">Inactive</option>
-                        </select>
+                            onChange={(val) => setForm({ ...form, status: val as VehicleStatus })}
+                            className="w-full"
+                            options={[
+                                { value: "ACTIVE", label: "Active" },
+                                { value: "MAINTENANCE", label: "Maintenance" },
+                                { value: "INACTIVE", label: "Inactive" }
+                            ]}
+                        />
                     </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

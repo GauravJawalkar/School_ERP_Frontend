@@ -4,6 +4,8 @@ import { useState, useEffect, useMemo } from "react";
 import { X, ArrowLeftRight } from "lucide-react";
 import toast from "react-hot-toast";
 import type { ClassOption, StudentListItem } from "../types/students.types";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface TransferStudentDrawerProps {
     student: StudentListItem | null;
@@ -120,38 +122,33 @@ export default function TransferStudentDrawer({
 
                         <div className="space-y-1">
                             <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Class</label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={targetClassId}
-                                onChange={(e) => {
-                                    setTargetClassId(e.target.value ? Number(e.target.value) : "");
+                                onChange={(val) => {
+                                    setTargetClassId(val ? Number(val) : "");
                                     setNewSectionId("");
                                 }}
-                                className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none bg-white focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select Class</option>
-                                {classes.map((cls) => (
-                                    <option key={cls.id} value={cls.id}>
-                                        Class {cls.className}
-                                    </option>
-                                ))}
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Class" },
+                                    ...classes.map((cls) => ({ value: cls.id, label: formatClassLabel(cls.className) }))
+                                ]}
+                            />
                         </div>
 
                         <div className="space-y-1">
                             <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Section</label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={newSectionId}
-                                onChange={(e) => setNewSectionId(e.target.value ? Number(e.target.value) : "")}
-                                className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none bg-white focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select Section</option>
-                                {availableSections.map((sec) => (
-                                    <option key={sec.id} value={sec.id}>
-                                        Section {sec.name}
-                                        {sec.capacity ? ` (Cap: ${sec.capacity})` : ""}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={(val) => setNewSectionId(val ? Number(val) : "")}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Section" },
+                                    ...availableSections.map((sec) => ({ value: sec.id, label: `Section ${sec.name}${sec.capacity ? ` (Cap: ${sec.capacity})` : ""}` }))
+                                ]}
+                            />
                         </div>
 
                         <div className="space-y-1">

@@ -10,6 +10,7 @@ import {
     CartesianGrid,
     ResponsiveContainer
 } from "recharts";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface MonthlyRevenueChartProps {
     data?: Array<{ month: string; revenue: number }>;
@@ -34,17 +35,14 @@ export function MonthlyRevenueChart({
             <div className="w-full h-87.5 bg-white rounded-2xl border border-light-border p-4 flex flex-col">
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-base font-semibold text-black">Revenue Analytics</h2>
-                    <select
+                    <Select
+                        size="xs"
                         value={year}
-                        onChange={(e) => onYearChange?.(Number(e.target.value))}
-                        className="text-xs font-medium outline-none px-2.5 py-1.5 border border-light-border rounded-md bg-white cursor-pointer tabular-nums"
-                    >
-                        {years.map((y) => (
-                            <option key={y} value={y}>
-                                {y}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => onYearChange?.(Number(val))}
+                        options={[
+                            ...years.map((y) => ({ value: y, label: String(y) }))
+                        ]}
+                    />
                 </div>
 
                 {isLoading ? (

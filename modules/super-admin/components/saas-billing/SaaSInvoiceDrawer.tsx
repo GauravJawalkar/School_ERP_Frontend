@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { X, FileText, Info } from "lucide-react";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SaaSInvoiceDrawerProps {
     isOpen: boolean;
@@ -156,16 +157,18 @@ export default function SaaSInvoiceDrawer({
                         {/* Payment Method */}
                         <div className="space-y-1.5">
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Proposed Gateway Method</label>
-                            <select 
+                            <Select
+                                size="sm"
                                 value={paymentMethod}
-                                onChange={(e) => setPaymentMethod(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-medium focus:ring-2 focus:ring-black/10 transition bg-white"
-                            >
-                                <option value="STRIPE">Stripe Link</option>
-                                <option value="RAZORPAY">Razorpay UPI</option>
-                                <option value="BANK_TRANSFER">Direct Bank Settlement</option>
-                                <option value="MANUAL">Manual Cash/Offline</option>
-                            </select>
+                                onChange={setPaymentMethod}
+                                className="w-full"
+                                options={[
+                                    { value: "STRIPE", label: "Stripe Link" },
+                                    { value: "RAZORPAY", label: "Razorpay UPI" },
+                                    { value: "BANK_TRANSFER", label: "Direct Bank Settlement" },
+                                    { value: "MANUAL", label: "Manual Cash/Offline" }
+                                ]}
+                            />
                         </div>
 
                         {/* Due Date */}

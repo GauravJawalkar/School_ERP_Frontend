@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, BookOpen, Plus } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface AddClassDrawerProps {
     isOpen: boolean;
@@ -132,17 +133,15 @@ export default function AddClassDrawer({
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                 Educational Board
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={board}
-                                onChange={(e) => setBoard(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold cursor-pointer"
-                            >
-                                {availableBoards.map((b: string) => (
-                                    <option key={b} value={b}>
-                                        {b}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setBoard}
+                                className="w-full"
+                                options={[
+                                    ...availableBoards.map((b: string) => ({ value: b, label: String(b) }))
+                                ]}
+                            />
                         </div>
 
                         {/* Academic Year Selection */}
@@ -150,18 +149,16 @@ export default function AddClassDrawer({
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                 Academic Year
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={academicYearId}
-                                onChange={(e) => setAcademicYearId(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold cursor-pointer"
-                            >
-                                <option value="">Select Academic Year...</option>
-                                {academicYears.map((ay: any) => (
-                                    <option key={ay.id} value={ay.id}>
-                                        {ay.name} ({ay.status})
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setAcademicYearId}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Academic Year..." },
+                                    ...academicYears.map((ay: any) => ({ value: ay.id, label: `${ay.name}(${ay.status})` }))
+                                ]}
+                            />
                         </div>
 
                         {/* Capacity Limit */}

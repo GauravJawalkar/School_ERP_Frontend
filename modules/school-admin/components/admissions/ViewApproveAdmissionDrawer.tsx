@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, CheckCircle, ShieldAlert, Award, FileText, UserCheck, ChevronRight, Mail, Phone, Calendar } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface AdmissionApplication {
     id: number;
@@ -428,15 +429,17 @@ export default function ViewApproveAdmissionDrawer({
                                                 <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
                                                     Gender
                                                 </label>
-                                                <select
+                                                <Select
+                                                    size="sm"
                                                     value={gender}
-                                                    onChange={(e) => setGender(e.target.value as any)}
-                                                    className="w-full h-9 px-2 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white cursor-pointer"
-                                                >
-                                                    <option value="MALE">Male</option>
-                                                    <option value="FEMALE">Female</option>
-                                                    <option value="OTHER">Other</option>
-                                                </select>
+                                                    onChange={(val) => setGender(val as any)}
+                                                    className="w-full"
+                                                    options={[
+                                                        { value: "MALE", label: "Male" },
+                                                        { value: "FEMALE", label: "Female" },
+                                                        { value: "OTHER", label: "Other" }
+                                                    ]}
+                                                />
                                             </div>
 
                                             <div className="space-y-1.5">

@@ -17,6 +17,7 @@ import type {
 } from "../../types/exams.types";
 import type { ExamAcademicYearOption } from "../../hooks/useExamsSchoolContext";
 import { useExamMutations } from "../../hooks/useExams";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface CreateEditExamDrawerProps {
     isOpen: boolean;
@@ -154,18 +155,16 @@ export default function CreateEditExamDrawer({
                 {!exam && (
                     <div>
                         <label className="font-semibold block mb-1.5">Academic Year *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.academicYearId}
-                            onChange={(e) => setForm({ ...form, academicYearId: e.target.value })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            <option value="">Select academic year</option>
-                            {academicYears.map((y) => (
-                                <option key={y.id} value={y.id}>
-                                    {y.name} {y.isActive ? "(Active)" : ""}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, academicYearId: val })}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select academic year" },
+                                ...academicYears.map((y) => ({ value: y.id, label: `${y.name}${y.isActive ? "(Active)" : ""}` }))
+                            ]}
+                        />
                     </div>
                 )}
 
@@ -183,31 +182,27 @@ export default function CreateEditExamDrawer({
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <label className="font-semibold block mb-1.5">Exam Type *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.examType}
-                            onChange={(e) => setForm({ ...form, examType: e.target.value as ExamType })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            {EXAM_TYPE_OPTIONS.map((t) => (
-                                <option key={t.value} value={t.value}>
-                                    {t.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, examType: val as ExamType })}
+                            className="w-full"
+                            options={[
+                                ...EXAM_TYPE_OPTIONS.map((t) => ({ value: t.value, label: String(t.label) }))
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1.5">Status</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.status}
-                            onChange={(e) => setForm({ ...form, status: e.target.value as ExamStatus })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            {EXAM_STATUS_OPTIONS.map((s) => (
-                                <option key={s.value} value={s.value}>
-                                    {s.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, status: val as ExamStatus })}
+                            className="w-full"
+                            options={[
+                                ...EXAM_STATUS_OPTIONS.map((s) => ({ value: s.value, label: String(s.label) }))
+                            ]}
+                        />
                     </div>
                 </div>
 

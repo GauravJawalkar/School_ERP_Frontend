@@ -13,6 +13,8 @@ import type {
     StudentListItem
 } from "../types/students.types";
 import { getStudentInitials } from "../lib/students.utils";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface BulkPromotePanelProps {
     students: StudentListItem[];
@@ -129,91 +131,81 @@ export default function BulkPromotePanel({
             <div className="bg-white border border-light-border rounded-xl p-5 shadow-xs grid grid-cols-1 md:grid-cols-5 gap-4">
                 <div className="space-y-1">
                     <label className="text-[10px] font-bold text-black/50 uppercase tracking-wider">Source Class</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={sourceClassId}
-                        onChange={(e) => {
-                            onSourceClassChange(e.target.value ? Number(e.target.value) : "");
+                        onChange={(val) => {
+                            onSourceClassChange(val ? Number(val) : "");
                             setSelectedIds(new Set());
                         }}
-                        className="w-full border border-input-border text-xs p-2.5 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10"
-                    >
-                        <option value="">All Classes</option>
-                        {classes.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                Class {c.className}
-                            </option>
-                        ))}
-                    </select>
+                        className="w-full"
+                        options={[
+                            { value: "", label: "All Classes" },
+                            ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                        ]}
+                    />
                 </div>
 
                 <div className="space-y-1">
                     <label className="text-[10px] font-bold text-black/50 uppercase tracking-wider">Action</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={promotionType}
-                        onChange={(e) => setPromotionType(e.target.value as PromotionType)}
-                        className="w-full border border-input-border text-xs p-2.5 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10"
-                    >
-                        {PROMOTION_TYPE_OPTIONS.map((o) => (
-                            <option key={o.value} value={o.value}>
-                                {o.label}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setPromotionType(val as PromotionType)}
+                        className="w-full"
+                        options={[
+                            ...PROMOTION_TYPE_OPTIONS.map((o) => ({ value: o.value, label: String(o.label) }))
+                        ]}
+                    />
                 </div>
 
                 <div className="space-y-1">
                     <label className="text-[10px] font-bold text-black/50 uppercase tracking-wider">Target Year</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={targetAcademicYearId}
-                        onChange={(e) => {
-                            setTargetAcademicYearId(e.target.value ? Number(e.target.value) : "");
+                        onChange={(val) => {
+                            setTargetAcademicYearId(val ? Number(val) : "");
                             setTargetClassId("");
                             setTargetSectionId("");
                         }}
-                        className="w-full border border-input-border text-xs p-2.5 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10"
-                    >
-                        <option value="">Select Year</option>
-                        {academicYears.map((y) => (
-                            <option key={y.id} value={y.id}>
-                                {y.name}
-                            </option>
-                        ))}
-                    </select>
+                        className="w-full"
+                        options={[
+                            { value: "", label: "Select Year" },
+                            ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                        ]}
+                    />
                 </div>
 
                 <div className="space-y-1">
                     <label className="text-[10px] font-bold text-black/50 uppercase tracking-wider">Target Class</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={targetClassId}
-                        onChange={(e) => {
-                            setTargetClassId(e.target.value ? Number(e.target.value) : "");
+                        onChange={(val) => {
+                            setTargetClassId(val ? Number(val) : "");
                             setTargetSectionId("");
                         }}
-                        className="w-full border border-input-border text-xs p-2.5 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10"
-                    >
-                        <option value="">Auto-resolve</option>
-                        {targetClasses.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                Class {c.className}
-                            </option>
-                        ))}
-                    </select>
+                        className="w-full"
+                        options={[
+                            { value: "", label: "Auto-resolve" },
+                            ...targetClasses.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                        ]}
+                    />
                 </div>
 
                 <div className="space-y-1">
                     <label className="text-[10px] font-bold text-black/50 uppercase tracking-wider">Target Section</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={targetSectionId}
-                        onChange={(e) => setTargetSectionId(e.target.value ? Number(e.target.value) : "")}
-                        className="w-full border border-input-border text-xs p-2.5 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10"
-                    >
-                        <option value="">Auto / First</option>
-                        {targetSections.map((s) => (
-                            <option key={s.id} value={s.id}>
-                                Sec {s.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setTargetSectionId(val ? Number(val) : "")}
+                        className="w-full"
+                        options={[
+                            { value: "", label: "Auto / First" },
+                            ...targetSections.map((s) => ({ value: s.id, label: `Sec ${s.name}` }))
+                        ]}
+                    />
                 </div>
             </div>
 

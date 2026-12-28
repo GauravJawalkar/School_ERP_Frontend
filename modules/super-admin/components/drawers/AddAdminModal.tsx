@@ -11,6 +11,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, Plus, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface School {
   schoolName: string;
@@ -208,16 +209,19 @@ export default function AddAdminModal({ isOpen, school, onClose }: { isOpen: boo
                         Gender <RequiredBadge />
                       </label>
                       <div className="relative">
-                        <select
-                          value={field.state.value}
-                          onChange={(e) => field.handleChange(e.target.value)}
-                          onBlur={field.handleBlur}
-                          className="w-full bg-white border border-neutral-200 text-black text-sm p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all appearance-none">
-                          <option value="" disabled className="text-black/50">Select gender</option>
-                          <option value="MALE">Male</option>
-                          <option value="FEMALE">Female</option>
-                          <option value="OTHER">Other</option>
-                        </select>
+                        <Select
+                            size="sm"
+                            value={field.state.value}
+                            onChange={(val) => field.handleChange(val)}
+                            onBlur={field.handleBlur}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select gender", disabled: true },
+                                { value: "MALE", label: "Male" },
+                                { value: "FEMALE", label: "Female" },
+                                { value: "OTHER", label: "Other" }
+                            ]}
+                        />
                         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-black/50">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
                         </div>

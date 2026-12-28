@@ -14,6 +14,7 @@ import SchoolUsersStats from "../components/users/SchoolUsersStats";
 import SchoolUsersTable from "../components/users/SchoolUsersTable";
 import SchoolUserDrawer from "../components/users/SchoolUserDrawer";
 import { SystemUser } from "../types/settings.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 export default function SchoolUsersDashboard() {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -168,17 +169,14 @@ export default function SchoolUsersDashboard() {
                         <KeyRound size={15} />
                         <span>Platform Administration: Switch Target School Scope</span>
                     </div>
-                    <select
+                    <Select
+                        size="xs"
                         value={selectedSchoolSlug}
-                        onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                        className="border border-input-border text-xs px-3 py-1.5 outline-none rounded-lg font-bold text-black bg-white cursor-pointer"
-                    >
-                        {schools.map((school: any) => (
-                            <option key={school.schoolId} value={school.schoolSlug}>
-                                {school.schoolName} ({school.schoolSlug})
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setSelectedSchoolSlug}
+                        options={[
+                            ...schools.map((school: any) => ({ value: school.schoolSlug, label: `${school.schoolName}(${school.schoolSlug})` }))
+                        ]}
+                    />
                 </div>
             )}
 

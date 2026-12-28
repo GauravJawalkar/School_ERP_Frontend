@@ -35,6 +35,7 @@ import CollectPaymentDrawer from "../components/CollectPaymentDrawer";
 import ReceiptPrintModal from "../components/ReceiptPrintModal";
 import ApplyWaiverDrawer from "../components/ApplyWaiverDrawer";
 import RefundPaymentDrawer from "../components/RefundPaymentDrawer";
+import { Select } from "@/shared_components/Commons/Select";
 
 function CollectFeesContent() {
     const searchParams = useSearchParams();
@@ -134,21 +135,19 @@ function CollectFeesContent() {
                 {isSuperAdmin && (
                     <div className="flex items-center gap-2">
                         <Building2 size={14} className="text-black/50" />
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedSchoolSlug}
-                            onChange={(e) => {
-                                setSelectedSchoolSlug(e.target.value);
+                            onChange={(val) => {
+                                setSelectedSchoolSlug(val);
                                 setSelectedStudentId(undefined);
                             }}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs font-medium min-w-[200px]"
-                        >
-                            <option value="">Select School Campus...</option>
-                            {schools.map((s) => (
-                                <option key={s.schoolId} value={s.schoolSlug}>
-                                    {s.schoolName}
-                                </option>
-                            ))}
-                        </select>
+                            className="min-w-[200px]"
+                            options={[
+                                { value: "", label: "Select School Campus..." },
+                                ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                            ]}
+                        />
                     </div>
                 )}
             </div>
@@ -247,20 +246,15 @@ function CollectFeesContent() {
                                                         <Plus size={13} /> Assign Compulsory Fees
                                                     </button>
                                                 )}
-                                            <select
+                                            <Select
+                                                size="sm"
                                                 value={selectedInstallmentId}
-                                                onChange={(e) =>
-                                                    setSelectedInstallmentId(e.target.value)
-                                                }
-                                                className="h-9 px-2.5 rounded-lg border border-light-border bg-white text-xs"
-                                            >
-                                                <option value="">Select installment...</option>
-                                                {installments.map((inst) => (
-                                                    <option key={inst.id} value={inst.id}>
-                                                        #{inst.installmentNumber} {inst.installmentName}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                                onChange={setSelectedInstallmentId}
+                                                options={[
+                                                    { value: "", label: "Select installment..." },
+                                                    ...installments.map((inst) => ({ value: inst.id, label: `#${inst.installmentNumber}${inst.installmentName}` }))
+                                                ]}
+                                            />
                                             <button
                                                 type="button"
                                                 disabled={
@@ -450,17 +444,14 @@ function CollectFeesContent() {
                                         placeholder="Filter by invoice or student..."
                                         className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs w-56"
                                     />
-                                    <select
+                                    <Select
+                                        size="sm"
                                         value={statusFilter}
-                                        onChange={(e) => setStatusFilter(e.target.value)}
-                                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                                    >
-                                        {INVOICE_STATUS_FILTER_OPTIONS.map((opt) => (
-                                            <option key={opt.value} value={opt.value}>
-                                                {opt.label}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onChange={setStatusFilter}
+                                        options={[
+                                            ...INVOICE_STATUS_FILTER_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
+                                        ]}
+                                    />
                                 </div>
                             </div>
 

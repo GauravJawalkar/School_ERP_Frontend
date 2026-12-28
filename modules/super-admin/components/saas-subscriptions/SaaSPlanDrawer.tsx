@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Sliders, X, Check, Trash2 } from "lucide-react";
 import { AVAILABLE_MODULES } from "@/constants/subscriptionModules.constants";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SaaSPlan {
     planId: string;
@@ -202,16 +203,18 @@ export default function SaaSPlanDrawer({
                         {/* Billing Cycle */}
                         <div className="space-y-1.5">
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Configure Price For Interval</label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={billingCycle}
-                                onChange={(e) => handleBillingCycleChange(e.target.value)}
+                                onChange={handleBillingCycleChange}
                                 disabled={isWorking}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-medium focus:ring-2 focus:ring-black/10 transition bg-white text-black disabled:opacity-60 disabled:bg-neutral-50"
-                            >
-                                <option value="MONTHLY">Monthly</option>
-                                <option value="HALF_YEARLY">Half Yearly</option>
-                                <option value="ANNUALLY">Annually</option>
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "MONTHLY", label: "Monthly" },
+                                    { value: "HALF_YEARLY", label: "Half Yearly" },
+                                    { value: "ANNUALLY", label: "Annually" }
+                                ]}
+                            />
                         </div>
 
                         {/* Price */}

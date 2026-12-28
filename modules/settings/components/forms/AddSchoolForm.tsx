@@ -11,6 +11,7 @@ import { ApiClient } from "@/interceptors/ApiClient"
 import { BASE_URL } from "@/constants/constants"
 import { useMutation } from "@tanstack/react-query"
 import toast from "react-hot-toast"
+import { Select } from "@/shared_components/Commons/Select";
 
 export interface AddSchoolFormProps {
     initialData?: any;
@@ -275,17 +276,15 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                     <label className="text-sm">
                                         Medium <span className="text-black/30 font-normal">(optional)</span>
                                     </label>
-                                    <select
+                                    <Select
+                                        size="sm"
                                         value={(field.state.value as string) ?? ''}
-                                        onChange={(e) => field.handleChange((e.target.value || undefined) as any)}
-                                        className="border border-input-border text-sm p-2 outline-none rounded-md font-normal focus:shadow focus:ring-2 focus:ring-neutral-400/50">
-                                        <option value="">Select medium</option>
-                                        {MEDIUM_OPTIONS.map(opt => (
-                                            <option key={opt} value={opt}>
-                                                {opt.charAt(0) + opt.slice(1).toLowerCase()}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onChange={(val) => field.handleChange((val || undefined) as any)}
+                                        options={[
+                                            { value: "", label: "Select medium" },
+                                            ...MEDIUM_OPTIONS.map((opt) => ({ value: opt, label: String(opt.charAt(0) + opt.slice(1).toLowerCase()) }))
+                                        ]}
+                                    />
                                 </div>
                             )}
                         />

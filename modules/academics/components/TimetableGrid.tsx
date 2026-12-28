@@ -31,6 +31,8 @@ import {
     useSubjects,
     useTimetable
 } from "../hooks/useAcademics";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface TimetableGridProps {
     instituteId: number;
@@ -360,51 +362,43 @@ export default function TimetableGrid({
 
                     {viewMode === "class" ? (
                         <>
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedClassId}
-                                onChange={(e) => {
-                                    const nextId = e.target.value;
+                                onChange={(val) => {
+                                    const nextId = val;
                                     setSelectedClassId(nextId);
                                     const cls = classes.find((c) => String(c.id) === nextId);
                                     setSelectedSectionId(
                                         cls?.sections?.[0]?.id ? String(cls.sections[0].id) : ""
                                     );
                                 }}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                            >
-                                <option value="">Select Class</option>
-                                {classes.map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                        Class {c.className}
-                                    </option>
-                                ))}
-                            </select>
-                            <select
+                                options={[
+                                    { value: "", label: "Select Class" },
+                                    ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                ]}
+                            />
+                            <Select
+                                size="sm"
                                 value={selectedSectionId}
-                                onChange={(e) => setSelectedSectionId(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                            >
-                                <option value="">Select Section</option>
-                                {sections.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                        Section {s.name}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSectionId}
+                                options={[
+                                    { value: "", label: "Select Section" },
+                                    ...sections.map((s) => ({ value: s.id, label: `Section ${s.name}` }))
+                                ]}
+                            />
                         </>
                     ) : (
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedTeacherId}
-                            onChange={(e) => setSelectedTeacherId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[200px]"
-                        >
-                            <option value="">Select Teacher</option>
-                            {teachers.map((t) => (
-                                <option key={t.staffId} value={t.staffId}>
-                                    {t.name}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSelectedTeacherId}
+                            className="min-w-[200px]"
+                            options={[
+                                { value: "", label: "Select Teacher" },
+                                ...teachers.map((t) => ({ value: t.staffId, label: String(t.name) }))
+                            ]}
+                        />
                     )}
                 </div>
 
@@ -579,7 +573,7 @@ export default function TimetableGrid({
                                                     </p>
                                                     <p className="text-[11px] text-black/60 truncate">
                                                         {viewMode === "teacher"
-                                                            ? `Class ${slot.className}-${slot.sectionName}`
+                                                            ? `${formatClassLabel(slot.className)}-${slot.sectionName}`
                                                             : slot.teacherName || "—"}
                                                     </p>
                                                     {slot.roomNumber && (
@@ -684,16 +678,16 @@ export default function TimetableGrid({
 
                     <div>
                         <label className="font-semibold block mb-1.5">Day of Week *</label>
-                        <select
-                            disabled={!editingSlot && form.slotType !== "CLASS" && form.applyToAllDays}
+                        <Select
+                            size="md"
                             value={form.dayOfWeek}
-                            onChange={(e) => setForm({ ...form, dayOfWeek: e.target.value as DayOfWeek })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10 disabled:bg-neutral-50 disabled:text-black/45"
-                        >
-                            {DAYS_OF_WEEK.map((d) => (
-                                <option key={d.value} value={d.value}>{d.label}</option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, dayOfWeek: val as DayOfWeek })}
+                            disabled={!editingSlot && form.slotType !== "CLASS" && form.applyToAllDays}
+                            className="w-full"
+                            options={[
+                                ...DAYS_OF_WEEK.map((d) => ({ value: d.value, label: String(d.label) }))
+                            ]}
+                        />
                         {!editingSlot && form.slotType !== "CLASS" && (
                             <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-black/75 mt-2 cursor-pointer">
                                 <input
@@ -825,21 +819,16 @@ export default function TimetableGrid({
 
                         {assignMode === "allocated" ? (
                             allocations.length > 0 ? (
-                                <select
+                                <Select
+                                    size="md"
                                     value={form.subjectAllocationId}
-                                    onChange={(e) =>
-                                        setForm({ ...form, subjectAllocationId: e.target.value })
-                                    }
-                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                >
-                                    <option value="">Select allocated subject & teacher</option>
-                                    {allocations.map((a) => (
-                                        <option key={a.id} value={a.id}>
-                                            {a.displayName || a.subjectName} —{" "}
-                                            {a.teacherName || "Unassigned"}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setForm({ ...form, subjectAllocationId: val })}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Select allocated subject & teacher" },
+                                        ...allocations.map((a) => ({ value: a.id, label: `${a.displayName || a.subjectName}—${" "}${a.teacherName || "Unassigned"}` }))
+                                    ]}
+                                />
                             ) : (
                                 <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
                                     No pre-allocated teacher pairs for this section yet. Switch to{" "}
@@ -860,33 +849,28 @@ export default function TimetableGrid({
                                         Subject
                                     </label>
                                     {hasAnySubject ? (
-                                        <select
+                                        <Select
+                                            size="md"
                                             value={form.subjectKey}
-                                            onChange={(e) =>
-                                                setForm({ ...form, subjectKey: e.target.value })
+                                            onChange={(val) =>
+                                                setForm({ ...form, subjectKey: val })
                                             }
-                                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                        >
-                                            <option value="">Select subject</option>
-                                            {classSubjects.length > 0 && (
-                                                <optgroup label={`Mapped to Class ${activeClass?.className || ""}`}>
-                                                    {classSubjects.map((cs) => (
-                                                        <option key={`cs-${cs.id}`} value={`cs:${cs.id}`}>
-                                                            {cs.displayName || cs.subjectName} ({cs.subjectType})
-                                                        </option>
-                                                    ))}
-                                                </optgroup>
-                                            )}
-                                            {unmappedSubjects.length > 0 && (
-                                                <optgroup label="Other School Subjects (will auto-map)">
-                                                    {unmappedSubjects.map((s) => (
-                                                        <option key={`sub-${s.id}`} value={`sub:${s.id}`}>
-                                                            {s.name} ({s.type})
-                                                        </option>
-                                                    ))}
-                                                </optgroup>
-                                            )}
-                                        </select>
+                                            placeholder="Select subject"
+                                            className="w-full"
+                                            options={[
+                                                { value: "", label: "Select subject" },
+                                                ...classSubjects.map((cs) => ({
+                                                    value: `cs:${cs.id}`,
+                                                    label: `${cs.displayName || cs.subjectName} (${cs.subjectType})`,
+                                                    group: `Mapped to ${formatClassLabel(activeClass?.className || "")}`
+                                                })),
+                                                ...unmappedSubjects.map((s) => ({
+                                                    value: `sub:${s.id}`,
+                                                    label: `${s.name} (${s.type})`,
+                                                    group: "Other School Subjects (will auto-map)"
+                                                }))
+                                            ]}
+                                        />
                                     ) : (
                                         <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
                                             No subjects found yet.{" "}
@@ -903,21 +887,16 @@ export default function TimetableGrid({
                                         Teacher
                                     </label>
                                     {teachers.length > 0 ? (
-                                        <select
+                                        <Select
+                                            size="md"
                                             value={form.staffId}
-                                            onChange={(e) =>
-                                                setForm({ ...form, staffId: e.target.value })
-                                            }
-                                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                        >
-                                            <option value="">Select teacher</option>
-                                            {teachers.map((t) => (
-                                                <option key={t.staffId} value={t.staffId}>
-                                                    {t.name}
-                                                    {t.employeeCode ? ` (${t.employeeCode})` : ""}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            onChange={(val) => setForm({ ...form, staffId: val })}
+                                            className="w-full"
+                                            options={[
+                                                { value: "", label: "Select teacher" },
+                                                ...teachers.map((t) => ({ value: t.staffId, label: `${t.name}${t.employeeCode ? ` (${t.employeeCode})` : ""}` }))
+                                            ]}
+                                        />
                                     ) : (
                                         <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
                                             No teachers found yet.{" "}

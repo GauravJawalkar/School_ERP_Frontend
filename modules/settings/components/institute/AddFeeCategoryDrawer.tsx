@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, Settings, Plus } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface AddFeeCategoryDrawerProps {
     isOpen: boolean;
@@ -122,17 +123,19 @@ export default function AddFeeCategoryDrawer({
                                 <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                     Component Type
                                 </label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={feeType}
-                                    onChange={(e) => setFeeType(e.target.value)}
-                                    className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold cursor-pointer"
-                                >
-                                    <option value="ACADEMIC">Academic</option>
-                                    <option value="TRANSPORT">Transport</option>
-                                    <option value="LIBRARY">Library</option>
-                                    <option value="EXAM">Exam</option>
-                                    <option value="OTHER">Other Component</option>
-                                </select>
+                                    onChange={setFeeType}
+                                    className="w-full"
+                                    options={[
+                                        { value: "ACADEMIC", label: "Academic" },
+                                        { value: "TRANSPORT", label: "Transport" },
+                                        { value: "LIBRARY", label: "Library" },
+                                        { value: "EXAM", label: "Exam" },
+                                        { value: "OTHER", label: "Other Component" }
+                                    ]}
+                                />
                             </div>
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">

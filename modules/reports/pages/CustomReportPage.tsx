@@ -11,6 +11,7 @@ import { BASE_URL } from "@/constants/constants";
 import { useOperationsSchoolContext } from "@/hooks/useOperationsSchoolContext";
 import { ReportHeader } from "../components/shared/ReportHeader";
 import { downloadReportCsv } from "../lib/csvDownload";
+import { Select } from "@/shared_components/Commons/Select";
 
 const DATASET_COLUMNS: Record<string, string[]> = {
     students: ["admissionNo", "name", "className", "sectionName", "gender", "status"],
@@ -112,17 +113,15 @@ function CustomReportContent() {
                         <div className="flex flex-wrap items-end gap-3">
                             <div>
                                 <label className="font-semibold block mb-1">Dataset</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={dataset}
-                                    onChange={(e) => handleDatasetChange(e.target.value)}
-                                    className="h-9 px-3 rounded-lg border border-light-border bg-white min-w-[180px]"
-                                >
-                                    {Object.keys(DATASET_COLUMNS).map((k) => (
-                                        <option key={k} value={k}>
-                                            {k.charAt(0).toUpperCase() + k.slice(1)}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={handleDatasetChange}
+                                    className="min-w-[180px]"
+                                    options={[
+                                        ...Object.keys(DATASET_COLUMNS).map((k) => ({ value: k, label: k.charAt(0).toUpperCase() + k.slice(1) }))
+                                    ]}
+                                />
                             </div>
                             <button
                                 type="button"

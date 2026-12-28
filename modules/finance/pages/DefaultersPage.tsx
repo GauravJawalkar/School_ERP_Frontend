@@ -7,6 +7,8 @@ import { useFinanceSchoolContext } from "../hooks/useFinanceSchoolContext";
 import { useDefaulters } from "../hooks/useFinance";
 import { formatINR } from "../lib/finance.utils";
 import DefaultersTable from "../components/DefaultersTable";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 function DefaultersContent() {
     const {
@@ -52,18 +54,16 @@ function DefaultersContent() {
                 {isSuperAdmin && (
                     <div className="flex items-center gap-2">
                         <Building2 size={14} className="text-black/50" />
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedSchoolSlug}
-                            onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs font-medium min-w-[200px]"
-                        >
-                            <option value="">Select School Campus...</option>
-                            {schools.map((s) => (
-                                <option key={s.schoolId} value={s.schoolSlug}>
-                                    {s.schoolName}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSelectedSchoolSlug}
+                            className="min-w-[200px]"
+                            options={[
+                                { value: "", label: "Select School Campus..." },
+                                ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                            ]}
+                        />
                     </div>
                 )}
             </div>
@@ -115,40 +115,35 @@ function DefaultersContent() {
                             placeholder="Search student, parent, phone..."
                             className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs w-60"
                         />
-                        <select
+                        <Select
+                            size="sm"
                             value={academicYearId}
-                            onChange={(e) => setAcademicYearId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">All Academic Years</option>
-                            {academicYears.map((y) => (
-                                <option key={y.id} value={y.id}>
-                                    {y.name}
-                                </option>
-                            ))}
-                        </select>
-                        <select
+                            onChange={setAcademicYearId}
+                            options={[
+                                { value: "", label: "All Academic Years" },
+                                ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                            ]}
+                        />
+                        <Select
+                            size="sm"
                             value={classId}
-                            onChange={(e) => setClassId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">All Classes</option>
-                            {classes.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    Class {c.className}
-                                </option>
-                            ))}
-                        </select>
-                        <select
+                            onChange={setClassId}
+                            options={[
+                                { value: "", label: "All Classes" },
+                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                            ]}
+                        />
+                        <Select
+                            size="sm"
                             value={minOverdueDays}
-                            onChange={(e) => setMinOverdueDays(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">Any Days Pending</option>
-                            <option value="1">Overdue 1+ days</option>
-                            <option value="7">Overdue 7+ days</option>
-                            <option value="30">Overdue 30+ days</option>
-                        </select>
+                            onChange={setMinOverdueDays}
+                            options={[
+                                { value: "", label: "Any Days Pending" },
+                                { value: "1", label: "Overdue 1+ days" },
+                                { value: "7", label: "Overdue 7+ days" },
+                                { value: "30", label: "Overdue 30+ days" }
+                            ]}
+                        />
                     </div>
 
                     <DefaultersTable defaulters={data?.data || []} isLoading={isLoading} />

@@ -5,6 +5,7 @@ import { Building2 } from "lucide-react";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { useAcademicSchoolContext } from "../hooks/useAcademicSchoolContext";
 import SubjectsManager from "../components/SubjectsManager";
+import { Select } from "@/shared_components/Commons/Select";
 
 function SubjectsContent() {
     const {
@@ -32,18 +33,16 @@ function SubjectsContent() {
                 {isSuperAdmin && (
                     <div className="flex items-center gap-2">
                         <Building2 size={14} className="text-black/50" />
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedSchoolSlug}
-                            onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs font-medium min-w-[200px]"
-                        >
-                            <option value="">Select School Campus...</option>
-                            {schools.map((s) => (
-                                <option key={s.schoolId} value={s.schoolSlug}>
-                                    {s.schoolName}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSelectedSchoolSlug}
+                            className="min-w-[200px]"
+                            options={[
+                                { value: "", label: "Select School Campus..." },
+                                ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                            ]}
+                        />
                     </div>
                 )}
             </div>

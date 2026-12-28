@@ -10,6 +10,7 @@ import { Loader2, Save, Shield, CreditCard, Cloud, Server, Mail } from "lucide-r
 import toast from "react-hot-toast";
 import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
 import { z } from "zod";
+import { Select } from "@/shared_components/Commons/Select";
 
 const platformSettingsSchema = z.object({
   platformName: z.string().trim().min(2, "Platform name must be at least 2 characters").max(120),
@@ -460,15 +461,17 @@ export function SaaSSettingsDashboard() {
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Automated Backup Interval</label>
-                  <select
-                    value={backupInterval}
-                    onChange={(e) => setBackupInterval(e.target.value)}
-                    className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-medium focus:ring-2 focus:ring-black/10 transition bg-white"
-                  >
-                    <option value="DAILY">Daily Backups</option>
-                    <option value="WEEKLY">Weekly Syncs</option>
-                    <option value="MONTHLY">Monthly Cycle Archive</option>
-                  </select>
+                  <Select
+                      size="sm"
+                      value={backupInterval}
+                      onChange={setBackupInterval}
+                      className="w-full"
+                      options={[
+                          { value: "DAILY", label: "Daily Backups" },
+                          { value: "WEEKLY", label: "Weekly Syncs" },
+                          { value: "MONTHLY", label: "Monthly Cycle Archive" }
+                      ]}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between p-3 rounded-lg border border-red-100 bg-red-50/20 text-xs mt-4">

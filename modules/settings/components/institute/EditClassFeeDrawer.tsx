@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, Pencil, Info, Calendar } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface FeeStructure {
     id: number;
@@ -164,17 +165,19 @@ export default function EditClassFeeDrawer({
                                 <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                     Billing Frequency
                                 </label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={frequency}
-                                    onChange={(e) => setFrequency(e.target.value)}
-                                    className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold cursor-pointer"
-                                >
-                                    <option value="ONE_TIME">One Time</option>
-                                    <option value="MONTHLY">Monthly</option>
-                                    <option value="QUARTERLY">Quarterly</option>
-                                    <option value="HALF_YEARLY">Half Yearly</option>
-                                    <option value="ANNUALLY">Annually</option>
-                                </select>
+                                    onChange={setFrequency}
+                                    className="w-full"
+                                    options={[
+                                        { value: "ONE_TIME", label: "One Time" },
+                                        { value: "MONTHLY", label: "Monthly" },
+                                        { value: "QUARTERLY", label: "Quarterly" },
+                                        { value: "HALF_YEARLY", label: "Half Yearly" },
+                                        { value: "ANNUALLY", label: "Annually" }
+                                    ]}
+                                />
                             </div>
                             <div className="space-y-1.5 flex flex-col justify-end">
                                 <label className="flex gap-3 cursor-pointer p-2.5 border border-light-border rounded-lg bg-gray-50/30 hover:bg-gray-50/60 transition h-10 items-center select-none font-semibold">

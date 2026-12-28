@@ -13,6 +13,7 @@ import type {
     CertificateType,
     StudentSearchOption
 } from "../../types/certificates.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface IssueCertificateDrawerProps {
     isOpen: boolean;
@@ -251,34 +252,28 @@ export default function IssueCertificateDrawer({
                         <label className="block text-xs font-medium text-black mb-1">
                             Certificate Type *
                         </label>
-                        <select
+                        <Select
+                            size="sm"
                             value={certificateType}
-                            onChange={(e) => setCertificateType(e.target.value as CertificateType)}
-                            className="w-full h-9 px-3 rounded-lg border border-light-border bg-white text-xs focus:outline-none focus:ring-1 focus:ring-black"
-                        >
-                            {CERTIFICATE_TYPE_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setCertificateType(val as CertificateType)}
+                            className="w-full"
+                            options={[
+                                ...CERTIFICATE_TYPE_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="block text-xs font-medium text-black mb-1">Template</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedTemplateId}
-                            onChange={(e) => handleTemplateChange(e.target.value)}
-                            className="w-full h-9 px-3 rounded-lg border border-light-border bg-white text-xs focus:outline-none focus:ring-1 focus:ring-black"
-                        >
-                            {matchingTemplates.length === 0 && (
-                                <option value="">Default System Format</option>
-                            )}
-                            {matchingTemplates.map((tpl) => (
-                                <option key={tpl.id} value={String(tpl.id)}>
-                                    {tpl.name}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={handleTemplateChange}
+                            className="w-full"
+                            options={[
+                                ...(matchingTemplates.length === 0 ? [{ value: "", label: "Default System Format" }] : []),
+                                ...matchingTemplates.map((tpl) => ({ value: String(tpl.id), label: String(tpl.name) }))
+                            ]}
+                        />
                     </div>
                 </div>
 

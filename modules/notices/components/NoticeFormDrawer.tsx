@@ -8,6 +8,8 @@ import toast from "react-hot-toast";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { NoticeAudience, NoticePriority, NoticeRecord } from "../types/notices.types";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface NoticeFormDrawerProps {
     isOpen: boolean;
@@ -151,51 +153,49 @@ export default function NoticeFormDrawer({
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <label className="font-semibold block mb-1.5">Audience *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.audience}
-                            onChange={(e) =>
-                                setForm({ ...form, audience: e.target.value as NoticeAudience })
-                            }
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="ALL">Everyone</option>
-                            <option value="TEACHERS">Teachers</option>
-                            <option value="STAFF">Staff</option>
-                            <option value="STUDENTS">Students</option>
-                            <option value="PARENTS">Parents</option>
-                            <option value="CLASS">Specific Class</option>
-                        </select>
+                            onChange={(val) => setForm({ ...form, audience: val as NoticeAudience })}
+                            className="w-full"
+                            options={[
+                                { value: "ALL", label: "Everyone" },
+                                { value: "TEACHERS", label: "Teachers" },
+                                { value: "STAFF", label: "Staff" },
+                                { value: "STUDENTS", label: "Students" },
+                                { value: "PARENTS", label: "Parents" },
+                                { value: "CLASS", label: "Specific Class" }
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1.5">Priority</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.priority}
-                            onChange={(e) =>
-                                setForm({ ...form, priority: e.target.value as NoticePriority })
-                            }
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="NORMAL">Normal</option>
-                            <option value="IMPORTANT">Important</option>
-                            <option value="URGENT">Urgent</option>
-                        </select>
+                            onChange={(val) => setForm({ ...form, priority: val as NoticePriority })}
+                            className="w-full"
+                            options={[
+                                { value: "NORMAL", label: "Normal" },
+                                { value: "IMPORTANT", label: "Important" },
+                                { value: "URGENT", label: "Urgent" }
+                            ]}
+                        />
                     </div>
                 </div>
                 {form.audience === "CLASS" && (
                     <div>
                         <label className="font-semibold block mb-1.5">Target Class *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.targetClassId}
-                            onChange={(e) => setForm({ ...form, targetClassId: e.target.value })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="">Select class</option>
-                            {classes.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    Class {c.className}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, targetClassId: val })}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select class" },
+                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                            ]}
+                        />
                     </div>
                 )}
                 <div>

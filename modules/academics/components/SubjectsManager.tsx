@@ -28,6 +28,8 @@ import {
     useClassSubjects,
     useSubjects
 } from "../hooks/useAcademics";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface SubjectsManagerProps {
     instituteId: number;
@@ -462,30 +464,24 @@ export default function SubjectsManager({
             {/* Filters for Mapping & Allocations */}
             {activeTab !== "subjects" && (
                 <div className="flex flex-wrap items-center gap-3">
-                    <select
+                    <Select
+                        size="sm"
                         value={filterYearId}
-                        onChange={(e) => setFilterYearId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                    >
-                        <option value="">All Academic Years</option>
-                        {academicYears.map((y) => (
-                            <option key={y.id} value={y.id}>
-                                {y.name} {y.isActive ? "(Active)" : ""}
-                            </option>
-                        ))}
-                    </select>
-                    <select
+                        onChange={setFilterYearId}
+                        options={[
+                            { value: "", label: "All Academic Years" },
+                            ...academicYears.map((y) => ({ value: y.id, label: `${y.name}${y.isActive ? "(Active)" : ""}` }))
+                        ]}
+                    />
+                    <Select
+                        size="sm"
                         value={filterClassId}
-                        onChange={(e) => setFilterClassId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                    >
-                        <option value="">All Classes</option>
-                        {classes.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                Class {c.className}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setFilterClassId}
+                        options={[
+                            { value: "", label: "All Classes" },
+                            ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                        ]}
+                    />
                 </div>
             )}
 
@@ -559,7 +555,7 @@ export default function SubjectsManager({
                                       onClick: () => {
                                           if (
                                               window.confirm(
-                                                  `Remove "${row.displayName || row.subjectName}" from Class ${row.className}?`
+                                                  `Remove "${row.displayName || row.subjectName}" from ${formatClassLabel(row.className)}?`
                                               )
                                           ) {
                                               deleteClassSubject.mutate(row.id);
@@ -593,7 +589,7 @@ export default function SubjectsManager({
                                       onClick: () => {
                                           if (
                                               window.confirm(
-                                                  `Remove ${row.teacherName} from ${row.subjectName} (Class ${row.className}-${row.sectionName})?`
+                                                  `Remove ${row.teacherName} from ${row.subjectName} (${formatClassLabel(row.className)}-${row.sectionName})?`
                                               )
                                           ) {
                                               deleteAllocation.mutate(row.id);
@@ -664,15 +660,15 @@ export default function SubjectsManager({
                         </div>
                         <div>
                             <label className="font-semibold block mb-1.5">Type *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={subjectForm.type}
-                                onChange={(e) => setSubjectForm({ ...subjectForm, type: e.target.value as SubjectType })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                {SUBJECT_TYPE_OPTIONS.map((t) => (
-                                    <option key={t.value} value={t.value}>{t.label}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setSubjectForm({ ...subjectForm, type: val as SubjectType })}
+                                className="w-full"
+                                options={[
+                                    ...SUBJECT_TYPE_OPTIONS.map((t) => ({ value: t.value, label: String(t.label) }))
+                                ]}
+                            />
                         </div>
                     </div>
                     <div>
@@ -734,50 +730,50 @@ export default function SubjectsManager({
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="font-semibold block mb-1.5">Academic Year *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={mapForm.academicYearId}
-                                onChange={(e) => setMapForm({ ...mapForm, academicYearId: e.target.value })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select year</option>
-                                {academicYears.map((y) => (
-                                    <option key={y.id} value={y.id}>{y.name}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setMapForm({ ...mapForm, academicYearId: val })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select year" },
+                                    ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                                ]}
+                            />
                         </div>
                         <div>
                             <label className="font-semibold block mb-1.5">Class *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={mapForm.classId}
-                                onChange={(e) => setMapForm({ ...mapForm, classId: e.target.value })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select class</option>
-                                {classes.map((c) => (
-                                    <option key={c.id} value={c.id}>Class {c.className}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setMapForm({ ...mapForm, classId: val })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select class" },
+                                    ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                ]}
+                            />
                         </div>
                     </div>
                     <div>
                         <label className="font-semibold block mb-1.5">Subject *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={mapForm.subjectId}
-                            onChange={(e) => {
-                                const sub = subjects.find((s) => String(s.id) === e.target.value);
+                            onChange={(val) => {
+                                const sub = subjects.find((s) => String(s.id) === val);
                                 setMapForm({
                                     ...mapForm,
-                                    subjectId: e.target.value,
+                                    subjectId: val,
                                     displayName: sub?.name || mapForm.displayName
                                 });
                             }}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            <option value="">Select subject</option>
-                            {subjects.filter((s) => s.isActive).map((s) => (
-                                <option key={s.id} value={s.id}>{s.name} ({s.type})</option>
-                            ))}
-                        </select>
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select subject" },
+                                ...subjects.filter((s) => s.isActive).map((s) => ({ value: s.id, label: `${s.name}(${s.type})` }))
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1.5">Display Name *</label>
@@ -861,73 +857,71 @@ export default function SubjectsManager({
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="font-semibold block mb-1.5">Academic Year *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={allocForm.academicYearId}
-                                onChange={(e) => setAllocForm({ ...allocForm, academicYearId: e.target.value, classSubjectId: "" })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select year</option>
-                                {academicYears.map((y) => (
-                                    <option key={y.id} value={y.id}>{y.name}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setAllocForm({ ...allocForm, academicYearId: val, classSubjectId: "" })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select year" },
+                                    ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                                ]}
+                            />
                         </div>
                         <div>
                             <label className="font-semibold block mb-1.5">Class *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={allocForm.classId}
-                                onChange={(e) => setAllocForm({ ...allocForm, classId: e.target.value, sectionId: "", classSubjectId: "" })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select class</option>
-                                {classes.map((c) => (
-                                    <option key={c.id} value={c.id}>Class {c.className}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setAllocForm({ ...allocForm, classId: val, sectionId: "", classSubjectId: "" })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select class" },
+                                    ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                ]}
+                            />
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="font-semibold block mb-1.5">Section *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={allocForm.sectionId}
-                                onChange={(e) => setAllocForm({ ...allocForm, sectionId: e.target.value })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select section</option>
-                                {(selectedAllocClass?.sections || []).map((sec) => (
-                                    <option key={sec.id} value={sec.id}>Sec {sec.name}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setAllocForm({ ...allocForm, sectionId: val })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select section" },
+                                    ...(selectedAllocClass?.sections || []).map((sec) => ({ value: sec.id, label: `Sec ${sec.name}` }))
+                                ]}
+                            />
                         </div>
                         <div>
                             <label className="font-semibold block mb-1.5">Mapped Subject *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={allocForm.classSubjectId}
-                                onChange={(e) => setAllocForm({ ...allocForm, classSubjectId: e.target.value })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select subject</option>
-                                {eligibleClassSubjects.map((cs) => (
-                                    <option key={cs.id} value={cs.id}>{cs.displayName || cs.subjectName}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setAllocForm({ ...allocForm, classSubjectId: val })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select subject" },
+                                    ...eligibleClassSubjects.map((cs) => ({ value: cs.id, label: String(cs.displayName || cs.subjectName || "") }))
+                                ]}
+                            />
                         </div>
                     </div>
                     <div>
                         <label className="font-semibold block mb-1.5">Teacher *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={allocForm.staffId}
-                            onChange={(e) => setAllocForm({ ...allocForm, staffId: e.target.value })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            <option value="">Select teacher</option>
-                            {teachers.map((t) => (
-                                <option key={t.staffId} value={t.staffId}>
-                                    {t.name} {t.employeeCode ? `(${t.employeeCode})` : ""}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setAllocForm({ ...allocForm, staffId: val })}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select teacher" },
+                                ...teachers.map((t) => ({ value: t.staffId, label: `${t.name}${t.employeeCode ? `(${t.employeeCode})` : ""}` }))
+                            ]}
+                        />
                     </div>
                     {allocError && (
                         <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium">

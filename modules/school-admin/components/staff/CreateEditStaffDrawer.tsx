@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { X, Save, User, Award, Landmark, ChevronRight, ChevronLeft } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface StaffData {
     id?: number;
@@ -342,15 +343,17 @@ export default function CreateEditStaffDrawer({
 
                             <div className="space-y-1">
                                 <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Gender*</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={formData.gender}
-                                    onChange={(e) => handleChange("gender", e.target.value as any)}
-                                    className="w-full border border-input-border text-xs px-3 py-2 outline-none rounded-lg focus:ring-2 focus:ring-black/10 bg-white cursor-pointer font-medium"
-                                >
-                                    <option value="MALE">Male</option>
-                                    <option value="FEMALE">Female</option>
-                                    <option value="OTHER">Other</option>
-                                </select>
+                                    onChange={(val) => handleChange("gender", val as any)}
+                                    className="w-full"
+                                    options={[
+                                        { value: "MALE", label: "Male" },
+                                        { value: "FEMALE", label: "Female" },
+                                        { value: "OTHER", label: "Other" }
+                                    ]}
+                                />
                             </div>
 
                             <div className="space-y-1">
@@ -397,30 +400,18 @@ export default function CreateEditStaffDrawer({
 
                             <div className="space-y-1">
                                 <label className="text-[10px] font-bold text-black uppercase tracking-wider block">Access Role Assignment*</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={formData.roleName}
-                                    onChange={(e) => handleChange("roleName", e.target.value)}
-                                    className="w-full border border-input-border text-xs px-3 py-2 outline-none rounded-lg focus:ring-2 focus:ring-black/10 bg-white cursor-pointer font-medium"
-                                >
-                                    <option value="">Choose organizational role</option>
-                                    {roles
-                                        .filter((r) => r.name !== "SUPER_ADMIN")
-                                        .map((r) => (
-                                            <option key={r.id} value={r.name}>
-                                                {r.name.replace(/_/g, " ")}
-                                            </option>
-                                        ))}
-                                    {/* Fallback standard system roles if query fails */}
-                                    {roles.length === 0 && (
-                                        <>
-                                            <option value="TEACHER">TEACHER</option>
-                                            <option value="ACCOUNTANT">ACCOUNTANT</option>
-                                            <option value="LIBRARIAN">LIBRARIAN</option>
-                                            <option value="CLERK">CLERK</option>
-                                            <option value="RECEPTIONIST">RECEPTIONIST</option>
-                                        </>
-                                    )}
-                                </select>
+                                    onChange={(val) => handleChange("roleName", val)}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Choose organizational role" },
+                                        ...roles
+                                        .filter((r) => r.name !== "SUPER_ADMIN").map((r) => ({ value: r.name, label: String(r.name.replace(/_/g, " ")) })),
+                                        ...(roles.length === 0 ? [{ value: "TEACHER", label: "TEACHER" }, { value: "ACCOUNTANT", label: "ACCOUNTANT" }, { value: "LIBRARIAN", label: "LIBRARIAN" }, { value: "CLERK", label: "CLERK" }, { value: "RECEPTIONIST", label: "RECEPTIONIST" }] : [])
+                                    ]}
+                                />
                             </div>
 
                             <div className="space-y-1">
@@ -520,14 +511,16 @@ export default function CreateEditStaffDrawer({
                                     </div>
                                     <div className="space-y-1">
                                         <label className="text-[10px] font-bold text-black/60 uppercase tracking-wider block">Account Type</label>
-                                        <select
+                                        <Select
+                                            size="sm"
                                             value={formData.bankAccType}
-                                            onChange={(e) => handleChange("bankAccType", e.target.value)}
-                                            className="w-full border border-input-border text-xs px-3 py-2 outline-none rounded-lg focus:ring-2 focus:ring-black/10 bg-white cursor-pointer font-medium"
-                                        >
-                                            <option value="SAVINGS">Savings</option>
-                                            <option value="CURRENT">Current</option>
-                                        </select>
+                                            onChange={(val) => handleChange("bankAccType", val)}
+                                            className="w-full"
+                                            options={[
+                                                { value: "SAVINGS", label: "Savings" },
+                                                { value: "CURRENT", label: "Current" }
+                                            ]}
+                                        />
                                     </div>
                                 </div>
 

@@ -17,6 +17,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { Action } from "@/interfaces/interface";
 import type { StudentListItem } from "../types/students.types";
 import { getStudentInitials, getStudentStatusMeta } from "../lib/students.utils";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface StudentsTableProps {
     students: StudentListItem[];
@@ -75,7 +76,7 @@ export default function StudentsTable({
                 cell: ({ row }) => (
                     <div className="whitespace-nowrap">
                         <span className="font-semibold text-black/85">
-                            {row.className ? `Class ${row.className}` : "—"}
+                            {row.className ? formatClassLabel(row.className) : "—"}
                         </span>
                         {row.sectionName && (
                             <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-neutral-100 border border-light-border text-[10px] font-semibold text-black/70">

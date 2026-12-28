@@ -23,6 +23,8 @@ import type { HomeworkRecord } from "../types/homework.types";
 import { getAttachmentKindFromMeta } from "../lib/attachmentHelpers";
 import HomeworkFormDrawer from "../components/HomeworkFormDrawer";
 import HomeworkPreviewDrawer from "../components/HomeworkPreviewDrawer";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 function HomeworkContent() {
     const qc = useQueryClient();
@@ -198,34 +200,29 @@ function HomeworkContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
                     {activeSchoolId && (
                         <>
-                            <select
+                            <Select
+                                size="sm"
                                 value={classFilter}
-                                onChange={(e) => setClassFilter(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                            >
-                                <option value="">All Classes</option>
-                                {classes.map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                        Class {c.className}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setClassFilter}
+                                options={[
+                                    { value: "", label: "All Classes" },
+                                    ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                ]}
+                            />
                             <CanAccess permission="homework.create">
                                 <button
                                     type="button"

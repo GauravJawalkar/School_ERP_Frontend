@@ -18,6 +18,8 @@ import type { AttendanceReportStudentRow } from "../types/academics.types";
 import type { AcademicClassOption } from "../hooks/useAcademicSchoolContext";
 import { useAttendanceReport } from "../hooks/useAttendance";
 import { academicsService } from "../api/academics.service";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface AttendanceReportViewProps {
     instituteId: number;
@@ -161,33 +163,27 @@ export default function AttendanceReportView({
             {/* Filters */}
             <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
-                    <select
+                    <Select
+                        size="sm"
                         value={classId}
-                        onChange={(e) => {
-                            setClassId(e.target.value);
+                        onChange={(val) => {
+                            setClassId(val);
                             setSectionId("");
                         }}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                    >
-                        <option value="">Select Class</option>
-                        {classes.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                Class {c.className}
-                            </option>
-                        ))}
-                    </select>
-                    <select
+                        options={[
+                            { value: "", label: "Select Class" },
+                            ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                        ]}
+                    />
+                    <Select
+                        size="sm"
                         value={sectionId}
-                        onChange={(e) => setSectionId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                    >
-                        <option value="">All Sections</option>
-                        {sections.map((s) => (
-                            <option key={s.id} value={s.id}>
-                                Section {s.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setSectionId}
+                        options={[
+                            { value: "", label: "All Sections" },
+                            ...sections.map((s) => ({ value: s.id, label: `Section ${s.name}` }))
+                        ]}
+                    />
                     <input
                         type="month"
                         value={month}

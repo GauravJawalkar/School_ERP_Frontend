@@ -13,6 +13,7 @@ import AdmissionsTable from "../components/admissions/AdmissionsTable";
 import CreateAdmissionDrawer from "../components/admissions/CreateAdmissionDrawer";
 import ViewApproveAdmissionDrawer from "../components/admissions/ViewApproveAdmissionDrawer";
 import DeleteAdmissionDrawer from "../components/admissions/DeleteAdmissionDrawer";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SchoolSummary {
     schoolId: number;
@@ -258,17 +259,15 @@ export default function AdmissionsDashboard() {
                 {/* 1. Academic Year selector */}
                 <div className="w-full sm:w-60 space-y-1">
                     <span className="text-[10px] font-bold text-black/45 uppercase tracking-wider block">Academic Session:</span>
-                    <select
+                    <Select
+                        size="xs"
                         value={currentYearId || ""}
-                        onChange={(e) => setSelectedYearId(e.target.value ? Number(e.target.value) : "")}
-                        className="w-full border border-input-border text-xs px-2.5 py-1.5 outline-none rounded-lg bg-white font-medium cursor-pointer"
-                    >
-                        {academicYears.map((ay: any) => (
-                            <option key={ay.id} value={ay.id}>
-                                {ay.name} {ay.isActive ? "(Active)" : ""}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setSelectedYearId(val ? Number(val) : "")}
+                        className="w-full"
+                        options={[
+                            ...academicYears.map((ay: any) => ({ value: ay.id, label: `${ay.name}${ay.isActive ? "(Active)" : ""}` }))
+                        ]}
+                    />
                 </div>
 
                 {/* 2. School Selector (Super Admin Only) */}
@@ -277,10 +276,11 @@ export default function AdmissionsDashboard() {
                         <span className="text-[10px] font-bold text-black/45 uppercase tracking-wider block">Target Institute / Campus:</span>
                         <div className="relative">
                             <Building2 size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
-                            <select
+                            <Select
+                                size="xs"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => {
-                                    const slug = e.target.value;
+                                onChange={(val) => {
+                                    const slug = val;
                                     setSelectedSchoolSlug(slug);
                                     if (slug) {
                                         const school = schools.find((s) => s.schoolSlug === slug);
@@ -289,15 +289,12 @@ export default function AdmissionsDashboard() {
                                         setSelectedSchoolId(undefined);
                                     }
                                 }}
-                                className="w-full border border-input-border text-xs pl-9 pr-3 py-1.5 outline-none rounded-lg bg-white font-medium cursor-pointer"
-                            >
-                                <option value="">Select campus registry</option>
-                                {schools.map((school) => (
-                                    <option key={school.schoolId} value={school.schoolSlug}>
-                                        {school.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select campus registry" },
+                                    ...schools.map((school) => ({ value: school.schoolSlug, label: String(school.schoolName) }))
+                                ]}
+                            />
                         </div>
                     </div>
                 )}

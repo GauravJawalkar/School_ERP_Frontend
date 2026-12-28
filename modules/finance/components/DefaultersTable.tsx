@@ -8,6 +8,7 @@ import { usePermission } from "@/hooks/usePermission";
 import type { Action } from "@/interfaces/interface";
 import type { DefaulterRecord } from "../types/finance.types";
 import { formatFinanceDate, formatINR } from "../lib/finance.utils";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface DefaultersTableProps {
     defaulters: DefaulterRecord[];
@@ -46,7 +47,7 @@ export default function DefaultersTable({
                 accessorFn: (row) => `${row.className || ""} ${row.sectionName || ""}`,
                 cell: ({ row }) => (
                     <span className="whitespace-nowrap font-medium text-black/80">
-                        {row.className ? `Class ${row.className}` : "—"}
+                        {row.className ? formatClassLabel(row.className) : "—"}
                         {row.sectionName ? ` • Sec ${row.sectionName}` : ""}
                     </span>
                 )

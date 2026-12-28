@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Search, Loader2, User } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { financeService } from "../api/finance.service";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface StudentLookupResult {
     id: number;
@@ -101,7 +102,7 @@ export default function StudentFeeLookup({
                                                 {s.firstName} {s.lastName}
                                             </p>
                                             <p className="text-[11px] text-black/50 tabular-nums truncate">
-                                                {s.className ? `Class ${s.className}` : "—"}
+                                                {s.className ? formatClassLabel(s.className) : "—"}
                                                 {s.sectionName ? ` • Sec ${s.sectionName}` : ""}
                                                 {s.admissionNo ? ` • Adm #${s.admissionNo}` : ""}
                                             </p>

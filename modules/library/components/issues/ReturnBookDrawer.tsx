@@ -8,6 +8,7 @@ import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { LibraryFineStatus, LibraryIssue, LibrarySettings } from "../../types/library.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface ReturnBookDrawerProps {
     issue: LibraryIssue | null;
@@ -132,14 +133,16 @@ export default function ReturnBookDrawer({
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="font-semibold block mb-1">Outcome</label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={status}
-                                onChange={(e) => setStatus(e.target.value as "RETURNED" | "LOST")}
-                                className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                            >
-                                <option value="RETURNED">Returned (restock +1)</option>
-                                <option value="LOST">Lost (keep stock)</option>
-                            </select>
+                                onChange={(val) => setStatus(val as "RETURNED" | "LOST")}
+                                className="w-full"
+                                options={[
+                                    { value: "RETURNED", label: "Returned (restock +1)" },
+                                    { value: "LOST", label: "Lost (keep stock)" }
+                                ]}
+                            />
                         </div>
                         <div>
                             <label className="font-semibold block mb-1">Return Date *</label>
@@ -179,19 +182,19 @@ export default function ReturnBookDrawer({
                                 <label className="block text-[11px] text-black/60 mb-1">
                                     Fine Status
                                 </label>
-                                <select
-                                    disabled={!canManageFine}
+                                <Select
+                                    size="sm"
                                     value={fineStatus}
-                                    onChange={(e) =>
-                                        setFineStatus(e.target.value as LibraryFineStatus)
-                                    }
-                                    className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white disabled:bg-neutral-50"
-                                >
-                                    <option value="NONE">No Fine</option>
-                                    <option value="UNPAID">Unpaid</option>
-                                    <option value="PAID">Paid Now</option>
-                                    <option value="WAIVED">Waived</option>
-                                </select>
+                                    onChange={(val) => setFineStatus(val as LibraryFineStatus)}
+                                    disabled={!canManageFine}
+                                    className="w-full"
+                                    options={[
+                                        { value: "NONE", label: "No Fine" },
+                                        { value: "UNPAID", label: "Unpaid" },
+                                        { value: "PAID", label: "Paid Now" },
+                                        { value: "WAIVED", label: "Waived" }
+                                    ]}
+                                />
                             </div>
                         </div>
                         {canManageFine && (

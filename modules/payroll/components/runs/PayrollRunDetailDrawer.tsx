@@ -9,6 +9,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { payrollService } from "../../api/payroll.service";
 import { usePayrollMutations, usePayrollRunDetails } from "../../hooks/usePayroll";
 import type { PayrollPaymentMode, PayslipRow } from "../../types/payroll.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface PayrollRunDetailDrawerProps {
     runId?: number;
@@ -107,16 +108,17 @@ export default function PayrollRunDetailDrawer({
                                 {Number(payingSlip.netSalary).toLocaleString("en-IN")})
                             </p>
                             <div className="grid grid-cols-2 gap-2">
-                                <select
+                                <Select
+                                    size="sm"
                                     value={mode}
-                                    onChange={(e) => setMode(e.target.value as PayrollPaymentMode)}
-                                    className="h-9 px-2.5 rounded-lg border border-emerald-200 bg-white"
-                                >
-                                    <option value="BANK_TRANSFER">Bank Transfer</option>
-                                    <option value="UPI">UPI</option>
-                                    <option value="CHEQUE">Cheque</option>
-                                    <option value="CASH">Cash</option>
-                                </select>
+                                    onChange={(val) => setMode(val as PayrollPaymentMode)}
+                                    options={[
+                                        { value: "BANK_TRANSFER", label: "Bank Transfer" },
+                                        { value: "UPI", label: "UPI" },
+                                        { value: "CHEQUE", label: "Cheque" },
+                                        { value: "CASH", label: "Cash" }
+                                    ]}
+                                />
                                 <input
                                     type="text"
                                     value={reference}

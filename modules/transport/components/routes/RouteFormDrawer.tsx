@@ -8,6 +8,7 @@ import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { TransportRoute, TransportStop, TransportVehicle } from "../../types/transport.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface RouteFormDrawerProps {
     isOpen: boolean;
@@ -197,18 +198,16 @@ export default function RouteFormDrawer({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label className="font-semibold block mb-1">Assigned Vehicle</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={form.vehicleId}
-                            onChange={(e) => setForm({ ...form, vehicleId: e.target.value })}
-                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="">Unassigned</option>
-                            {vehicles.map((v) => (
-                                <option key={v.id} value={v.id}>
-                                    {v.vehicleNumber} ({v.capacity} seats)
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, vehicleId: val })}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Unassigned" },
+                                ...vehicles.map((v) => ({ value: v.id, label: `${v.vehicleNumber}(${v.capacity}seats)` }))
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1">Monthly Route Fee (₹)</label>

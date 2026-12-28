@@ -22,6 +22,8 @@ import {
     getAttachmentKindFromFile,
     getFileExtensionLabel
 } from "../lib/attachmentHelpers";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
@@ -204,57 +206,49 @@ export default function HomeworkFormDrawer({
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <label className="font-semibold block mb-1.5">Class *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.classId}
-                            onChange={(e) =>
-                                setForm({
+                            onChange={(val) => setForm({
                                     ...form,
-                                    classId: e.target.value,
+                                    classId: val,
                                     sectionId: "",
                                     classSubjectId: ""
-                                })
-                            }
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="">Select class</option>
-                            {classes.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    Class {c.className}
-                                </option>
-                            ))}
-                        </select>
+                                })}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select class" },
+                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1.5">Section (Optional)</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.sectionId}
-                            onChange={(e) => setForm({ ...form, sectionId: e.target.value })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="">All sections</option>
-                            {(activeClass?.sections || []).map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    Sec {s.name}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, sectionId: val })}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "All sections" },
+                                ...(activeClass?.sections || []).map((s) => ({ value: s.id, label: `Sec ${s.name}` }))
+                            ]}
+                        />
                     </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <label className="font-semibold block mb-1.5">Subject *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={form.classSubjectId}
-                            onChange={(e) => setForm({ ...form, classSubjectId: e.target.value })}
-                            className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="">Select subject</option>
-                            {classSubjects.map((cs: any) => (
-                                <option key={cs.id} value={cs.id}>
-                                    {cs.displayName || cs.subjectName}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setForm({ ...form, classSubjectId: val })}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select subject" },
+                                ...classSubjects.map((cs: any) => ({ value: cs.id, label: String(cs.displayName || cs.subjectName || "") }))
+                            ]}
+                        />
                     </div>
                     <div>
                         <label className="font-semibold block mb-1.5">Due Date *</label>

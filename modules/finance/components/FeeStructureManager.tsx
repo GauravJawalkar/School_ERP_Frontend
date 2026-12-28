@@ -32,6 +32,8 @@ import {
     useFinanceMutations,
     useInstallments
 } from "../hooks/useFinance";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface FeeStructureManagerProps {
     instituteId: number;
@@ -565,31 +567,25 @@ export default function FeeStructureManager({
             {/* Filters for Structures & Installments */}
             {activeTab !== "heads" && (
                 <div className="flex flex-wrap items-center gap-3">
-                    <select
+                    <Select
+                        size="sm"
                         value={filterYearId}
-                        onChange={(e) => setFilterYearId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs focus:outline-none focus:ring-2 focus:ring-black/10"
-                    >
-                        <option value="">All Academic Years</option>
-                        {academicYears.map((y) => (
-                            <option key={y.id} value={y.id}>
-                                {y.name} {y.isActive ? "(Active)" : ""}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setFilterYearId}
+                        options={[
+                            { value: "", label: "All Academic Years" },
+                            ...academicYears.map((y) => ({ value: y.id, label: `${y.name}${y.isActive ? "(Active)" : ""}` }))
+                        ]}
+                    />
                     {activeTab === "structures" && (
-                        <select
+                        <Select
+                            size="sm"
                             value={filterClassId}
-                            onChange={(e) => setFilterClassId(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs focus:outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            <option value="">All Classes</option>
-                            {classes.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    Class {c.className}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setFilterClassId}
+                            options={[
+                                { value: "", label: "All Classes" },
+                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                            ]}
+                        />
                     )}
                     {activeTab === "installments" && (
                         <p className="text-[11px] text-black/50">
@@ -646,7 +642,7 @@ export default function FeeStructureManager({
                                       onClick: () => {
                                           if (
                                               window.confirm(
-                                                  `Delete "${row.feeName}" for Class ${row.className}?`
+                                                  `Delete "${row.feeName}" for ${formatClassLabel(row.className)}?`
                                               )
                                           ) {
                                               deleteFeeStructure.mutate(row.id);
@@ -742,15 +738,15 @@ export default function FeeStructureManager({
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="font-semibold block mb-1.5">Fee Type *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={headForm.feeType}
-                                onChange={(e) => setHeadForm({ ...headForm, feeType: e.target.value as FeeType })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                {FEE_TYPE_OPTIONS.map((t) => (
-                                    <option key={t.value} value={t.value}>{t.label}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setHeadForm({ ...headForm, feeType: val as FeeType })}
+                                className="w-full"
+                                options={[
+                                    ...FEE_TYPE_OPTIONS.map((t) => ({ value: t.value, label: String(t.label) }))
+                                ]}
+                            />
                         </div>
                         <div>
                             <label className="font-semibold block mb-1.5">Tax (%)</label>
@@ -827,43 +823,43 @@ export default function FeeStructureManager({
                         <>
                             <div>
                                 <label className="font-semibold block mb-1.5">Academic Year *</label>
-                                <select
+                                <Select
+                                    size="md"
                                     value={structForm.academicYearId}
-                                    onChange={(e) => setStructForm({ ...structForm, academicYearId: e.target.value })}
-                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                >
-                                    <option value="">Select academic year</option>
-                                    {academicYears.map((y) => (
-                                        <option key={y.id} value={y.id}>{y.name}</option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setStructForm({ ...structForm, academicYearId: val })}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Select academic year" },
+                                        ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                                    ]}
+                                />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <label className="font-semibold block mb-1.5">Class *</label>
-                                    <select
+                                    <Select
+                                        size="md"
                                         value={structForm.classId}
-                                        onChange={(e) => setStructForm({ ...structForm, classId: e.target.value })}
-                                        className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                    >
-                                        <option value="">Select class</option>
-                                        {classes.map((c) => (
-                                            <option key={c.id} value={c.id}>Class {c.className}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(val) => setStructForm({ ...structForm, classId: val })}
+                                        className="w-full"
+                                        options={[
+                                            { value: "", label: "Select class" },
+                                            ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                        ]}
+                                    />
                                 </div>
                                 <div>
                                     <label className="font-semibold block mb-1.5">Fee Head *</label>
-                                    <select
+                                    <Select
+                                        size="md"
                                         value={structForm.feeHeadId}
-                                        onChange={(e) => setStructForm({ ...structForm, feeHeadId: e.target.value })}
-                                        className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                    >
-                                        <option value="">Select fee head</option>
-                                        {feeHeads.map((h) => (
-                                            <option key={h.id} value={h.id}>{h.feeName}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(val) => setStructForm({ ...structForm, feeHeadId: val })}
+                                        className="w-full"
+                                        options={[
+                                            { value: "", label: "Select fee head" },
+                                            ...feeHeads.map((h) => ({ value: h.id, label: String(h.feeName) }))
+                                        ]}
+                                    />
                                 </div>
                             </div>
                         </>
@@ -882,15 +878,15 @@ export default function FeeStructureManager({
                         </div>
                         <div>
                             <label className="font-semibold block mb-1.5">Frequency *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={structForm.frequency}
-                                onChange={(e) => setStructForm({ ...structForm, frequency: e.target.value as FeeFrequency })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                {FEE_FREQUENCY_OPTIONS.map((f) => (
-                                    <option key={f.value} value={f.value}>{f.label}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setStructForm({ ...structForm, frequency: val as FeeFrequency })}
+                                className="w-full"
+                                options={[
+                                    ...FEE_FREQUENCY_OPTIONS.map((f) => ({ value: f.value, label: String(f.label) }))
+                                ]}
+                            />
                         </div>
                     </div>
                     <label className="inline-flex items-center gap-2 font-semibold cursor-pointer pt-1">
@@ -945,16 +941,16 @@ export default function FeeStructureManager({
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className="font-semibold block mb-1.5">Academic Year *</label>
-                                <select
+                                <Select
+                                    size="md"
                                     value={instForm.academicYearId}
-                                    onChange={(e) => setInstForm({ ...instForm, academicYearId: e.target.value })}
-                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                >
-                                    <option value="">Select year</option>
-                                    {academicYears.map((y) => (
-                                        <option key={y.id} value={y.id}>{y.name}</option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setInstForm({ ...instForm, academicYearId: val })}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Select year" },
+                                        ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                                    ]}
+                                />
                             </div>
                             <div>
                                 <label className="font-semibold block mb-1.5">Installment # *</label>
@@ -1105,59 +1101,57 @@ export default function FeeStructureManager({
                         </p>
                         <div>
                             <label className="font-semibold block mb-1.5">Academic Year *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={bulkForm.academicYearId}
-                                onChange={(e) => setBulkForm({ ...bulkForm, academicYearId: e.target.value, installmentId: "" })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select academic year</option>
-                                {academicYears.map((y) => (
-                                    <option key={y.id} value={y.id}>{y.name}</option>
-                                ))}
-                            </select>
+                                onChange={(val) => setBulkForm({ ...bulkForm, academicYearId: val, installmentId: "" })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select academic year" },
+                                    ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                                ]}
+                            />
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className="font-semibold block mb-1.5">Class *</label>
-                                <select
+                                <Select
+                                    size="md"
                                     value={bulkForm.classId}
-                                    onChange={(e) => setBulkForm({ ...bulkForm, classId: e.target.value, sectionId: "" })}
-                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                >
-                                    <option value="">Select class</option>
-                                    {classes.map((c) => (
-                                        <option key={c.id} value={c.id}>Class {c.className}</option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setBulkForm({ ...bulkForm, classId: val, sectionId: "" })}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Select class" },
+                                        ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                    ]}
+                                />
                             </div>
                             <div>
                                 <label className="font-semibold block mb-1.5">Section (Optional)</label>
-                                <select
+                                <Select
+                                    size="md"
                                     value={bulkForm.sectionId}
-                                    onChange={(e) => setBulkForm({ ...bulkForm, sectionId: e.target.value })}
-                                    className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                                >
-                                    <option value="">All sections</option>
-                                    {(selectedBulkClass?.sections || []).map((s) => (
-                                        <option key={s.id} value={s.id}>Sec {s.name}</option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setBulkForm({ ...bulkForm, sectionId: val })}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "All sections" },
+                                        ...(selectedBulkClass?.sections || []).map((s) => ({ value: s.id, label: `Sec ${s.name}` }))
+                                    ]}
+                                />
                             </div>
                         </div>
                         <div>
                             <label className="font-semibold block mb-1.5">Installment *</label>
-                            <select
+                            <Select
+                                size="md"
                                 value={bulkForm.installmentId}
-                                onChange={(e) => setBulkForm({ ...bulkForm, installmentId: e.target.value })}
-                                className="w-full h-10 px-2.5 rounded-lg border border-light-border bg-white focus:outline-none focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select installment</option>
-                                {bulkInstallments.map((inst) => (
-                                    <option key={inst.id} value={inst.id}>
-                                        #{inst.installmentNumber} {inst.installmentName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={(val) => setBulkForm({ ...bulkForm, installmentId: val })}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select installment" },
+                                    ...bulkInstallments.map((inst) => ({ value: inst.id, label: `#${inst.installmentNumber}${inst.installmentName}` }))
+                                ]}
+                            />
                         </div>
                         {bulkError && (
                             <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium">

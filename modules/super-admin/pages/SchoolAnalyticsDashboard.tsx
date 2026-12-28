@@ -13,6 +13,7 @@ import RegistrationGrowthChart from "../components/analytics/RegistrationGrowthC
 import BoardDistributionChart from "../components/analytics/BoardDistributionChart";
 import TierMarketShareChart from "../components/analytics/TierMarketShareChart";
 import TopEnrollmentList from "../components/analytics/TopEnrollmentList";
+import { Select } from "@/shared_components/Commons/Select";
 
 export function SchoolAnalyticsDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -134,34 +135,39 @@ export function SchoolAnalyticsDashboard() {
               />
             </div>
 
-            <select
-              value={selectedBoard}
-              onChange={(e) => setSelectedBoard(e.target.value)}
-              className="px-3 py-2 w-full text-xs border border-input-border rounded-lg outline-none font-medium text-black/70 bg-white focus:ring-2 focus:ring-black/10">
-              <option value="">All Affiliated Boards</option>
-              {uniqueBoards.map((board) => (
-                <option key={board} value={board}>{board}</option>
-              ))}
-            </select>
+            <Select
+                size="sm"
+                value={selectedBoard}
+                onChange={setSelectedBoard}
+                className="w-full"
+                options={[
+                    { value: "", label: "All Affiliated Boards" },
+                    ...uniqueBoards.map((board) => ({ value: board, label: String(board) }))
+                ]}
+            />
 
-            <select
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className="px-3 py-2 w-full text-xs border border-input-border rounded-lg outline-none font-medium text-black/70 bg-white focus:ring-2 focus:ring-black/10">
-              <option value="">All Cities</option>
-              {uniqueCities.map((city) => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
+            <Select
+                size="sm"
+                value={selectedCity}
+                onChange={setSelectedCity}
+                className="w-full"
+                options={[
+                    { value: "", label: "All Cities" },
+                    ...uniqueCities.map((city) => ({ value: city, label: String(city) }))
+                ]}
+            />
 
-            <select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-3 py-2 w-full text-xs border border-input-border rounded-lg outline-none font-medium text-black/70 bg-white focus:ring-2 focus:ring-black/10">
-              <option value="">All Statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-            </select>
+            <Select
+                size="sm"
+                value={selectedStatus}
+                onChange={setSelectedStatus}
+                className="w-full"
+                options={[
+                    { value: "", label: "All Statuses" },
+                    { value: "ACTIVE", label: "Active" },
+                    { value: "INACTIVE", label: "Inactive" }
+                ]}
+            />
           </div>
         </div>
 

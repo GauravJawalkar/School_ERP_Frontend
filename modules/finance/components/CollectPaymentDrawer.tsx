@@ -6,6 +6,7 @@ import { PAYMENT_MODE_OPTIONS } from "../constants/finance.constants";
 import { collectPaymentFormSchema, formatFinanceDate, formatINR } from "../lib/finance.utils";
 import type { InvoiceRecord, PaymentMode } from "../types/finance.types";
 import { useFinanceMutations } from "../hooks/useFinance";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface CollectPaymentDrawerProps {
     open: boolean;
@@ -294,17 +295,15 @@ export default function CollectPaymentDrawer({
                     {/* Payment Mode */}
                     <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-black">Payment Mode *</label>
-                        <select
+                        <Select
+                            size="md"
                             value={paymentMode}
-                            onChange={(e) => setPaymentMode(e.target.value as PaymentMode)}
-                            className="w-full h-10 px-3 rounded-lg border border-light-border bg-white text-xs text-black focus:outline-none focus:ring-2 focus:ring-black/10"
-                        >
-                            {PAYMENT_MODE_OPTIONS.map((m) => (
-                                <option key={m.value} value={m.value}>
-                                    {m.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setPaymentMode(val as PaymentMode)}
+                            className="w-full"
+                            options={[
+                                ...PAYMENT_MODE_OPTIONS.map((m) => ({ value: m.value, label: String(m.label) }))
+                            ]}
+                        />
                     </div>
 
                     {/* Reference No */}

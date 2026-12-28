@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, ShieldAlert, KeyRound, CornerDownRight } from "lucide-react";
 import { Role } from "../types/rolesPermissions.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface CreateRoleDrawerProps {
     isOpen: boolean;
@@ -88,17 +89,15 @@ export default function CreateRoleDrawer({ isOpen, roles, onClose, onSave }: Cre
                             Inherit Privileges Template
                         </label>
                         <div className="relative">
-                            <select
+                            <Select
+                                size="sm"
                                 value={baseRoleId}
-                                onChange={(e) => setBaseRoleId(Number(e.target.value))}
-                                className="w-full h-9 px-3 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden bg-white appearance-none cursor-pointer pr-10"
-                            >
-                                {roles.map((role) => (
-                                    <option key={role.id} value={role.id}>
-                                        {role.name.replace(/_/g, " ")} ({role.permissionsCount} base permissions)
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={(val) => setBaseRoleId(Number(val))}
+                                className="w-full"
+                                options={[
+                                    ...roles.map((role) => ({ value: role.id, label: `${role.name.replace(/_/g, " ")}(${role.permissionsCount}base permissions)` }))
+                                ]}
+                            />
                             <div className="absolute right-3 top-2.5 pointer-events-none text-black/45 text-[10px] font-bold">
                                 ▼
                             </div>

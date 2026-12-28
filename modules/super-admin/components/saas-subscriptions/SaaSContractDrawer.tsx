@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { X, Calendar, Info, RefreshCw, AlertCircle, Users, GraduationCap } from "lucide-react";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SaaSPlan {
     planId: string;
@@ -273,19 +274,16 @@ export default function SaaSContractDrawer({
                                     <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                         Select Plan
                                     </label>
-                                    <select
+                                    <Select
+                                        size="sm"
                                         value={selectedPlanId}
-                                        onChange={(e) => handlePlanChange(e.target.value)}
+                                        onChange={handlePlanChange}
                                         disabled={isSaving}
-                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-semibold focus:ring-2 focus:ring-black/10 transition bg-white text-black disabled:opacity-60 disabled:bg-neutral-50"
-                                    >
-                                        {plans.map((plan) => (
-                                            <option key={plan.planId} value={plan.planId}>
-                                                {plan.name}
-                                                {!plan.isActive ? " (Inactive)" : ""}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        className="w-full"
+                                        options={[
+                                            ...plans.map((plan) => ({ value: plan.planId, label: `${plan.name}${!plan.isActive ? " (Inactive)" : ""}` }))
+                                        ]}
+                                    />
                                 </div>
 
                                 {/* Included Seat Limits Preview */}
@@ -329,24 +327,16 @@ export default function SaaSContractDrawer({
                                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                                 Billing Interval
                                             </label>
-                                            <select
+                                            <Select
+                                                size="sm"
                                                 value={selectedPriceObj?.billingPeriod || ""}
-                                                onChange={(e) =>
-                                                    handleBillingPeriodChange(e.target.value)
-                                                }
+                                                onChange={handleBillingPeriodChange}
                                                 disabled={isSaving}
-                                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-semibold focus:ring-2 focus:ring-black/10 transition bg-white text-black disabled:opacity-60 disabled:bg-neutral-50"
-                                            >
-                                                {availablePrices.map((pr) => (
-                                                    <option
-                                                        key={pr.id}
-                                                        value={pr.billingPeriod}
-                                                    >
-                                                        {formatPeriodLabel(pr.billingPeriod)} — ₹
-                                                        {Number(pr.amount).toLocaleString("en-IN")}
-                                                    </option>
-                                                ))}
-                                            </select>
+                                                className="w-full"
+                                                options={[
+                                                    ...availablePrices.map((pr) => ({ value: pr.billingPeriod, label: `${formatPeriodLabel(pr.billingPeriod)}— ₹ ${Number(pr.amount).toLocaleString("en-IN")}` }))
+                                                ]}
+                                            />
                                         </div>
 
                                         {/* Price */}
@@ -376,20 +366,18 @@ export default function SaaSContractDrawer({
                                                 <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                                     Payment Method
                                                 </label>
-                                                <select
+                                                <Select
+                                                    size="sm"
                                                     value={paymentGateway}
-                                                    onChange={(e) =>
-                                                        setPaymentGateway(e.target.value)
-                                                    }
+                                                    onChange={setPaymentGateway}
                                                     disabled={isSaving}
-                                                    className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg font-semibold focus:ring-2 focus:ring-black/10 transition bg-white text-black disabled:opacity-60 disabled:bg-neutral-50"
-                                                >
-                                                    <option value="MANUAL">
-                                                        Manual Settlement (Cash / Bank Transfer)
-                                                    </option>
-                                                    <option value="RAZORPAY">Razorpay</option>
-                                                    <option value="STRIPE">Stripe</option>
-                                                </select>
+                                                    className="w-full"
+                                                    options={[
+                                                        { value: "MANUAL", label: "Manual Settlement (Cash / Bank Transfer)" },
+                                                        { value: "RAZORPAY", label: "Razorpay" },
+                                                        { value: "STRIPE", label: "Stripe" }
+                                                    ]}
+                                                />
                                             </div>
 
                                             {/* Txn ID */}

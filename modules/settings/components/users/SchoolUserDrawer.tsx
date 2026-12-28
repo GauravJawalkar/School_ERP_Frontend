@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { X, UserPlus, Info } from "lucide-react";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SchoolUserDrawerProps {
     isOpen: boolean;
@@ -216,15 +217,17 @@ export default function SchoolUserDrawer({
 
                             <div className="space-y-1.5">
                                 <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Gender</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={gender}
-                                    onChange={(e) => setGender(e.target.value)}
-                                    className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-medium"
-                                >
-                                    <option value="MALE">Male</option>
-                                    <option value="FEMALE">Female</option>
-                                    <option value="OTHER">Other</option>
-                                </select>
+                                    onChange={setGender}
+                                    className="w-full"
+                                    options={[
+                                        { value: "MALE", label: "Male" },
+                                        { value: "FEMALE", label: "Female" },
+                                        { value: "OTHER", label: "Other" }
+                                    ]}
+                                />
                             </div>
                         </div>
 
@@ -245,17 +248,19 @@ export default function SchoolUserDrawer({
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Access Role</label>
-                                    <select
+                                    <Select
+                                        size="sm"
                                         value={roleName}
-                                        onChange={(e) => setRoleName(e.target.value)}
-                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-bold"
-                                    >
-                                        <option value="TEACHER">Educator (Teacher)</option>
-                                        <option value="ACCOUNTANT">Accountant</option>
-                                        <option value="LIBRARIAN">Librarian</option>
-                                        <option value="RECEPTIONIST">Receptionist</option>
-                                        <option value="SCHOOL_ADMIN">System Administrator</option>
-                                    </select>
+                                        onChange={setRoleName}
+                                        className="w-full"
+                                        options={[
+                                            { value: "TEACHER", label: "Educator (Teacher)" },
+                                            { value: "ACCOUNTANT", label: "Accountant" },
+                                            { value: "LIBRARIAN", label: "Librarian" },
+                                            { value: "RECEPTIONIST", label: "Receptionist" },
+                                            { value: "SCHOOL_ADMIN", label: "System Administrator" }
+                                        ]}
+                                    />
                                 </div>
                             </div>
 
@@ -326,14 +331,16 @@ export default function SchoolUserDrawer({
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Account Type</label>
-                                    <select
+                                    <Select
+                                        size="sm"
                                         value={bankAccType}
-                                        onChange={(e) => setBankAccType(e.target.value)}
-                                        className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-medium"
-                                    >
-                                        <option value="SAVINGS">Savings Account</option>
-                                        <option value="CURRENT">Current Account</option>
-                                    </select>
+                                        onChange={setBankAccType}
+                                        className="w-full"
+                                        options={[
+                                            { value: "SAVINGS", label: "Savings Account" },
+                                            { value: "CURRENT", label: "Current Account" }
+                                        ]}
+                                    />
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Optional UPI Address</label>

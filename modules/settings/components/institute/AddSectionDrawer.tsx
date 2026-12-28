@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, Layers, Plus } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface AddSectionDrawerProps {
     isOpen: boolean;
@@ -135,17 +136,15 @@ export default function AddSectionDrawer({
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                 Section Name
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold cursor-pointer"
-                            >
-                                {sectionOptions.map((opt) => (
-                                    <option key={opt} value={opt}>
-                                        Section {opt}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setName}
+                                className="w-full"
+                                options={[
+                                    ...sectionOptions.map((opt) => ({ value: opt, label: `Section ${opt}` }))
+                                ]}
+                            />
                         </div>
 
                         {/* Capacity Limit */}
@@ -186,18 +185,16 @@ export default function AddSectionDrawer({
                             <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">
                                 Class Teacher (Optional)
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={classTeacherId}
-                                onChange={(e) => setClassTeacherId(e.target.value)}
-                                className="w-full border border-input-border text-xs p-2.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white font-semibold cursor-pointer"
-                            >
-                                <option value="">Select Class Teacher...</option>
-                                {staff.map((teacher: any) => (
-                                    <option key={teacher.id} value={teacher.id}>
-                                        {teacher.firstName} {teacher.lastName} ({teacher.designation})
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setClassTeacherId}
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Class Teacher..." },
+                                    ...staff.map((teacher: any) => ({ value: teacher.id, label: `${teacher.firstName}${teacher.lastName}(${teacher.designation})` }))
+                                ]}
+                            />
                         </div>
                     </form>
 

@@ -8,6 +8,7 @@ import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { MessageRecipient, MessageThreadType } from "../types/messages.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface NewMessageDrawerProps {
     isOpen: boolean;
@@ -132,34 +133,34 @@ export default function NewMessageDrawer({
                 {threadType === "DIRECT" ? (
                     <div>
                         <label className="font-semibold block mb-1">Recipient *</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={recipientUserId}
-                            onChange={(e) => setRecipientUserId(e.target.value)}
-                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                            required
-                        >
-                            <option value="">Select user...</option>
-                            {recipients.map((r) => (
-                                <option key={r.id} value={r.id}>
-                                    {r.name} ({r.role})
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setRecipientUserId}
+                            required={true}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "Select user..." },
+                                ...recipients.map((r) => ({ value: r.id, label: `${r.name}(${r.role})` }))
+                            ]}
+                        />
                     </div>
                 ) : (
                     <div>
                         <label className="font-semibold block mb-1">Target Audience *</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={targetAudience}
-                            onChange={(e) => setTargetAudience(e.target.value)}
-                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="ALL">Everyone</option>
-                            <option value="TEACHERS">Teachers</option>
-                            <option value="STAFF">All Staff</option>
-                            <option value="STUDENTS">Students</option>
-                            <option value="PARENTS">Parents</option>
-                        </select>
+                            onChange={setTargetAudience}
+                            className="w-full"
+                            options={[
+                                { value: "ALL", label: "Everyone" },
+                                { value: "TEACHERS", label: "Teachers" },
+                                { value: "STAFF", label: "All Staff" },
+                                { value: "STUDENTS", label: "Students" },
+                                { value: "PARENTS", label: "Parents" }
+                            ]}
+                        />
                     </div>
                 )}
 

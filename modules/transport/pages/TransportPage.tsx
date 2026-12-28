@@ -23,6 +23,8 @@ import type {
 import VehicleFormDrawer from "../components/vehicles/VehicleFormDrawer";
 import RouteFormDrawer from "../components/routes/RouteFormDrawer";
 import AssignTransportDrawer from "../components/assignments/AssignTransportDrawer";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 function TransportContent() {
     const qc = useQueryClient();
@@ -253,7 +255,7 @@ function TransportContent() {
                     <div>
                         <p className="font-semibold text-black text-xs">{row.studentName}</p>
                         <p className="text-[11px] text-black/50 tabular-nums">
-                            {row.className ? `Class ${row.className}` : "—"}
+                            {row.className ? formatClassLabel(row.className) : "—"}
                             {row.admissionNo ? ` · #${row.admissionNo}` : ""}
                         </p>
                     </div>
@@ -329,18 +331,16 @@ function TransportContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
                     {activeSchoolId && canReport && (

@@ -10,6 +10,8 @@ import { formatExamDate, scheduleFormSchema } from "../../lib/exams.utils";
 import type { ExamRecord } from "../../types/exams.types";
 import type { ExamClassOption } from "../../hooks/useExamsSchoolContext";
 import { useExamMutations, useExamSchedules } from "../../hooks/useExams";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface ExamSchedulesDrawerProps {
     isOpen: boolean;
@@ -128,37 +130,33 @@ export default function ExamSchedulesDrawer({
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label className="font-semibold block mb-1">Class *</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={form.classId}
-                                    onChange={(e) =>
-                                        setForm({
+                                    onChange={(val) => setForm({
                                             ...form,
-                                            classId: e.target.value,
+                                            classId: val,
                                             classSubjectId: ""
-                                        })
-                                    }
-                                    className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                                >
-                                    <option value="">Select class</option>
-                                    {classes.map((c) => (
-                                        <option key={c.id} value={c.id}>
-                                            Class {c.className}
-                                        </option>
-                                    ))}
-                                </select>
+                                        })}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Select class" },
+                                        ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                    ]}
+                                />
                             </div>
                             <div>
                                 <label className="font-semibold block mb-1">Subject *</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={form.classSubjectId}
-                                    disabled={!form.classId}
-                                    onChange={(e) => {
+                                    onChange={(val) => {
                                         const cs = classSubjects.find(
-                                            (x: any) => String(x.id) === e.target.value
+                                            (x: any) => String(x.id) === val
                                         );
                                         setForm({
                                             ...form,
-                                            classSubjectId: e.target.value,
+                                            classSubjectId: val,
                                             maxMarks: cs?.maxMarks ? String(cs.maxMarks) : form.maxMarks,
                                             passingMarks:
                                                 cs?.minPassingMarks !== null && cs?.minPassingMarks !== undefined
@@ -166,15 +164,13 @@ export default function ExamSchedulesDrawer({
                                                     : form.passingMarks
                                         });
                                     }}
-                                    className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white disabled:bg-neutral-100"
-                                >
-                                    <option value="">Select subject</option>
-                                    {classSubjects.map((cs: any) => (
-                                        <option key={cs.id} value={cs.id}>
-                                            {cs.displayName || cs.subjectName}
-                                        </option>
-                                    ))}
-                                </select>
+                                    disabled={!form.classId}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "Select subject" },
+                                        ...classSubjects.map((cs: any) => ({ value: cs.id, label: String(cs.displayName || cs.subjectName || "") }))
+                                    ]}
+                                />
                             </div>
                             <div>
                                 <label className="font-semibold block mb-1">Exam Date *</label>
@@ -255,18 +251,15 @@ export default function ExamSchedulesDrawer({
                         <p className="font-bold text-black">
                             Scheduled Papers ({schedules.length})
                         </p>
-                        <select
+                        <Select
+                            size="xs"
                             value={filterClassId}
-                            onChange={(e) => setFilterClassId(e.target.value)}
-                            className="h-8 px-2.5 rounded-lg border border-light-border bg-white text-xs"
-                        >
-                            <option value="">All Classes</option>
-                            {classes.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    Class {c.className}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setFilterClassId}
+                            options={[
+                                { value: "", label: "All Classes" },
+                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                            ]}
+                        />
                     </div>
 
                     {isLoading ? (

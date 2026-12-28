@@ -10,6 +10,8 @@ import type {
     PromotionType,
     StudentListItem
 } from "../types/students.types";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface PromoteStudentDrawerProps {
     student: StudentListItem | null;
@@ -163,61 +165,54 @@ export default function PromoteStudentDrawer({
 
                         <div className="space-y-1">
                             <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Academic Year</label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={targetAcademicYearId}
-                                onChange={(e) => {
-                                    setTargetAcademicYearId(e.target.value ? Number(e.target.value) : "");
+                                onChange={(val) => {
+                                    setTargetAcademicYearId(val ? Number(val) : "");
                                     setTargetClassId("");
                                     setTargetSectionId("");
                                 }}
-                                className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none bg-white focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Select Academic Year</option>
-                                {academicYears.map((y) => (
-                                    <option key={y.id} value={y.id}>
-                                        {y.name}
-                                        {y.isActive ? " (Active)" : ""}
-                                    </option>
-                                ))}
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Select Academic Year" },
+                                    ...academicYears.map((y) => ({ value: y.id, label: `${y.name}${y.isActive ? " (Active)" : ""}` }))
+                                ]}
+                            />
                         </div>
 
                         <div className="space-y-1">
                             <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">
                                 Target Class (Leave empty to auto-resolve)
                             </label>
-                            <select
+                            <Select
+                                size="sm"
                                 value={targetClassId}
-                                onChange={(e) => {
-                                    setTargetClassId(e.target.value ? Number(e.target.value) : "");
+                                onChange={(val) => {
+                                    setTargetClassId(val ? Number(val) : "");
                                     setTargetSectionId("");
                                 }}
-                                className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none bg-white focus:ring-2 focus:ring-black/10"
-                            >
-                                <option value="">Auto-determine next class</option>
-                                {filteredClasses.map((cls) => (
-                                    <option key={cls.id} value={cls.id}>
-                                        Class {cls.className}
-                                    </option>
-                                ))}
-                            </select>
+                                className="w-full"
+                                options={[
+                                    { value: "", label: "Auto-determine next class" },
+                                    ...filteredClasses.map((cls) => ({ value: cls.id, label: formatClassLabel(cls.className) }))
+                                ]}
+                            />
                         </div>
 
                         {availableSections.length > 0 && (
                             <div className="space-y-1">
                                 <label className="text-[11px] font-semibold text-black/70 uppercase tracking-wider">Target Section (Optional)</label>
-                                <select
+                                <Select
+                                    size="sm"
                                     value={targetSectionId}
-                                    onChange={(e) => setTargetSectionId(e.target.value ? Number(e.target.value) : "")}
-                                    className="w-full border border-input-border text-xs p-2.5 rounded-lg outline-none bg-white focus:ring-2 focus:ring-black/10"
-                                >
-                                    <option value="">First available section</option>
-                                    {availableSections.map((sec) => (
-                                        <option key={sec.id} value={sec.id}>
-                                            Section {sec.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => setTargetSectionId(val ? Number(val) : "")}
+                                    className="w-full"
+                                    options={[
+                                        { value: "", label: "First available section" },
+                                        ...availableSections.map((sec) => ({ value: sec.id, label: `Section ${sec.name}` }))
+                                    ]}
+                                />
                             </div>
                         )}
                     </form>

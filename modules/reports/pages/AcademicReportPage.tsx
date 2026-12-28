@@ -20,6 +20,8 @@ import { useOperationsSchoolContext } from "@/hooks/useOperationsSchoolContext";
 import { ReportHeader } from "../components/shared/ReportHeader";
 import { ReportKpiStrip } from "../components/shared/ReportKpiStrip";
 import { downloadReportCsv } from "../lib/csvDownload";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 function AcademicReportContent() {
     const {
@@ -77,18 +79,15 @@ function AcademicReportContent() {
                     })
                 }
                 extraFilters={
-                    <select
+                    <Select
+                        size="sm"
                         value={classId}
-                        onChange={(e) => setClassId(e.target.value)}
-                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                    >
-                        <option value="">All Classes</option>
-                        {classes.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                Class {c.className}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setClassId}
+                        options={[
+                            { value: "", label: "All Classes" },
+                            ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                        ]}
+                    />
                 }
             />
             {needsSchoolSelection ? (

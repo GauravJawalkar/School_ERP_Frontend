@@ -32,6 +32,7 @@ import {
     AlertCircle,
     Pencil
 } from "lucide-react";
+import { Select } from "@/shared_components/Commons/Select";
 
 export default function InstituteDashboard() {
     const { user } = useAuthStore();
@@ -164,16 +165,17 @@ export default function InstituteDashboard() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2 bg-neutral-50 border border-light-border p-2 rounded-lg">
                             <span className="text-[10px] font-bold text-black/45 uppercase tracking-wider">License Status:</span>
-                            <select
+                            <Select
+                                size="xs"
                                 value={schoolDetails.status}
-                                onChange={(e) => handleStatusChange(schoolDetails.slug, e.target.value)}
-                                className="px-2.5 py-1 border border-input-border rounded-md text-[11px] font-bold bg-white text-black/80 cursor-pointer"
-                            >
-                                <option value="ACTIVE">Active</option>
-                                <option value="INACTIVE">Inactive</option>
-                                <option value="SUSPENDED">Suspended</option>
-                                <option value="PENDING_APPROVAL">Pending Approval</option>
-                            </select>
+                                onChange={(val) => handleStatusChange(schoolDetails.slug, val)}
+                                options={[
+                                    { value: "ACTIVE", label: "Active" },
+                                    { value: "INACTIVE", label: "Inactive" },
+                                    { value: "SUSPENDED", label: "Suspended" },
+                                    { value: "PENDING_APPROVAL", label: "Pending Approval" }
+                                ]}
+                            />
                         </div>
                     )}
                 </div>

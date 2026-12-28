@@ -12,6 +12,7 @@ import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
 
 import StaffTable from "../components/staff/StaffTable";
 import CreateEditStaffDrawer from "../components/staff/CreateEditStaffDrawer";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface SchoolSummary {
     schoolId: number;
@@ -229,10 +230,11 @@ export default function StaffDashboard() {
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                             <span className="text-xs font-bold text-black/50">Campus:</span>
-                            <select
+                            <Select
+                                size="xs"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => {
-                                    const slug = e.target.value;
+                                onChange={(val) => {
+                                    const slug = val;
                                     setSelectedSchoolSlug(slug);
                                     if (slug) {
                                         const school = schools.find((s) => s.schoolSlug === slug);
@@ -241,15 +243,12 @@ export default function StaffDashboard() {
                                         setSelectedSchoolId(undefined);
                                     }
                                 }}
-                                className="border border-input-border text-xs px-3 py-1.5 outline-none rounded-lg focus:ring-2 focus:ring-black/10 bg-white font-semibold cursor-pointer min-w-60"
-                            >
-                                <option value="">Select Campus Location</option>
-                                {schools.map((school) => (
-                                    <option key={school.schoolId} value={school.schoolSlug}>
-                                        {school.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                className="min-w-60"
+                                options={[
+                                    { value: "", label: "Select Campus Location" },
+                                    ...schools.map((school) => ({ value: school.schoolSlug, label: String(school.schoolName) }))
+                                ]}
+                            />
                         </div>
                     </div>
                 )}

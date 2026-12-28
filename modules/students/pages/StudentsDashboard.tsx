@@ -26,6 +26,8 @@ import StudentsTable from "../components/StudentsTable";
 import EditStudentDrawer from "../components/EditStudentDrawer";
 import TransferStudentDrawer from "../components/TransferStudentDrawer";
 import PromoteStudentDrawer from "../components/PromoteStudentDrawer";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 export default function StudentsDashboard() {
     const {
@@ -207,23 +209,21 @@ export default function StudentsDashboard() {
                                 Select campus to view and manage students
                             </span>
                         </div>
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedSchoolSlug}
-                            onChange={(e) => {
-                                setSelectedSchoolSlug(e.target.value);
+                            onChange={(val) => {
+                                setSelectedSchoolSlug(val);
                                 setClassId("");
                                 setSectionId("");
                                 setPage(1);
                             }}
-                            className="border border-input-border text-xs px-3 py-2 outline-none rounded-lg bg-white font-semibold cursor-pointer min-w-60 focus:ring-2 focus:ring-black/10"
-                        >
-                            <option value="">Select Campus Location</option>
-                            {schools.map((s) => (
-                                <option key={s.schoolId} value={s.schoolSlug}>
-                                    {s.schoolName}
-                                </option>
-                            ))}
-                        </select>
+                            className="min-w-60"
+                            options={[
+                                { value: "", label: "Select Campus Location" },
+                                ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                            ]}
+                        />
                     </div>
                 )}
 
@@ -252,54 +252,45 @@ export default function StudentsDashboard() {
                                 />
                             </div>
 
-                            <select
+                            <Select
+                                size="sm"
                                 value={classId}
-                                onChange={(e) => {
-                                    setClassId(e.target.value ? Number(e.target.value) : "");
+                                onChange={(val) => {
+                                    setClassId(val ? Number(val) : "");
                                     setSectionId("");
                                     setPage(1);
                                 }}
-                                className="border border-input-border text-xs px-3 py-2 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10 font-medium"
-                            >
-                                <option value="">All Classes</option>
-                                {classes.map((cls) => (
-                                    <option key={cls.id} value={cls.id}>
-                                        Class {cls.className}
-                                    </option>
-                                ))}
-                            </select>
+                                options={[
+                                    { value: "", label: "All Classes" },
+                                    ...classes.map((cls) => ({ value: cls.id, label: formatClassLabel(cls.className) }))
+                                ]}
+                            />
 
-                            <select
+                            <Select
+                                size="sm"
                                 value={sectionId}
-                                onChange={(e) => {
-                                    setSectionId(e.target.value ? Number(e.target.value) : "");
+                                onChange={(val) => {
+                                    setSectionId(val ? Number(val) : "");
                                     setPage(1);
                                 }}
                                 disabled={!classId}
-                                className="border border-input-border text-xs px-3 py-2 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10 font-medium disabled:opacity-50"
-                            >
-                                <option value="">All Sections</option>
-                                {availableSections.map((sec) => (
-                                    <option key={sec.id} value={sec.id}>
-                                        Section {sec.name}
-                                    </option>
-                                ))}
-                            </select>
+                                options={[
+                                    { value: "", label: "All Sections" },
+                                    ...availableSections.map((sec) => ({ value: sec.id, label: `Section ${sec.name}` }))
+                                ]}
+                            />
 
-                            <select
+                            <Select
+                                size="sm"
                                 value={status}
-                                onChange={(e) => {
-                                    setStatus(e.target.value as "ALL" | StudentStatus);
+                                onChange={(val) => {
+                                    setStatus(val as "ALL" | StudentStatus);
                                     setPage(1);
                                 }}
-                                className="border border-input-border text-xs px-3 py-2 rounded-lg bg-white outline-none focus:ring-2 focus:ring-black/10 font-medium"
-                            >
-                                {STUDENT_STATUS_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                            </select>
+                                options={[
+                                    ...STUDENT_STATUS_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
+                                ]}
+                            />
                         </div>
 
                         <StudentsTable

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { X, GraduationCap, Save, Plus } from "lucide-react";
 import toast from "react-hot-toast";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface TeacherData {
     userId?: string;
@@ -283,15 +284,17 @@ export default function CreateEditTeacherDrawer({
                         <label className="text-[10px] font-bold text-black/70 uppercase tracking-widest block">
                             Gender
                         </label>
-                        <select
+                        <Select
+                            size="sm"
                             value={gender}
-                            onChange={(e) => setGender(e.target.value as any)}
-                            className="w-full h-9 px-2 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white cursor-pointer"
-                        >
-                            <option value="MALE">Male</option>
-                            <option value="FEMALE">Female</option>
-                            <option value="OTHER">Other</option>
-                        </select>
+                            onChange={(val) => setGender(val as any)}
+                            className="w-full"
+                            options={[
+                                { value: "MALE", label: "Male" },
+                                { value: "FEMALE", label: "Female" },
+                                { value: "OTHER", label: "Other" }
+                            ]}
+                        />
                     </div>
 
                     {/* Email and Password */}
@@ -494,37 +497,31 @@ export default function CreateEditTeacherDrawer({
 
                         <div className="flex gap-2">
                             <div className="flex-1 grid grid-cols-2 gap-2">
-                                <select
+                                <Select
+                                    size="sm"
                                     value={selectedClassIdForCT}
-                                    onChange={(e) => {
-                                        setSelectedClassIdForCT(e.target.value);
+                                    onChange={(val) => {
+                                        setSelectedClassIdForCT(val);
                                         setSelectedSectionIdForCT("");
                                     }}
-                                    className="h-9 px-2.5 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white font-medium cursor-pointer"
-                                >
-                                    <option value="">Select Class...</option>
-                                    {classes.map((cls: any) => (
-                                        <option key={cls.id} value={cls.id}>
-                                            {cls.className}
-                                        </option>
-                                    ))}
-                                </select>
+                                    options={[
+                                        { value: "", label: "Select Class..." },
+                                        ...classes.map((cls: any) => ({ value: cls.id, label: String(cls.className) }))
+                                    ]}
+                                />
 
-                                <select
+                                <Select
+                                    size="sm"
                                     value={selectedSectionIdForCT}
-                                    onChange={(e) => setSelectedSectionIdForCT(e.target.value)}
+                                    onChange={setSelectedSectionIdForCT}
                                     disabled={!selectedClassIdForCT}
-                                    className="h-9 px-2.5 border border-light-border rounded-lg text-xs text-black focus:border-black focus:outline-hidden transition bg-white font-medium cursor-pointer disabled:opacity-50"
-                                >
-                                    <option value="">Select Section...</option>
-                                    {classes
+                                    options={[
+                                        { value: "", label: "Select Section..." },
+                                        ...classes
                                         .find((cls: any) => String(cls.id) === selectedClassIdForCT)
-                                        ?.sections?.map((sec: any) => (
-                                            <option key={sec.id} value={sec.id}>
-                                                Sec {sec.name}
-                                            </option>
-                                        ))}
-                                </select>
+                                        ?.sections.map((sec: any) => ({ value: sec.id, label: `Sec ${sec.name}` }))
+                                    ]}
+                                />
                             </div>
 
                             <button
@@ -591,54 +588,45 @@ export default function CreateEditTeacherDrawer({
 
                         <div className="space-y-2">
                             <div className="grid grid-cols-3 gap-2">
-                                <select
+                                <Select
+                                    size="sm"
                                     value={selectedClassIdForSub}
-                                    onChange={(e) => {
-                                        setSelectedClassIdForSub(e.target.value);
+                                    onChange={(val) => {
+                                        setSelectedClassIdForSub(val);
                                         setSelectedSectionIdForSub("");
                                         setSelectedSubjectIdForSub("");
                                     }}
-                                    className="h-9 px-2 border border-light-border rounded-lg text-[11px] text-black focus:border-black focus:outline-hidden transition bg-white font-medium cursor-pointer"
-                                >
-                                    <option value="">Class...</option>
-                                    {classes.map((cls: any) => (
-                                        <option key={cls.id} value={cls.id}>
-                                            {cls.className}
-                                        </option>
-                                    ))}
-                                </select>
+                                    options={[
+                                        { value: "", label: "Class..." },
+                                        ...classes.map((cls: any) => ({ value: cls.id, label: String(cls.className) }))
+                                    ]}
+                                />
 
-                                <select
+                                <Select
+                                    size="sm"
                                     value={selectedSectionIdForSub}
-                                    onChange={(e) => setSelectedSectionIdForSub(e.target.value)}
+                                    onChange={setSelectedSectionIdForSub}
                                     disabled={!selectedClassIdForSub}
-                                    className="h-9 px-2 border border-light-border rounded-lg text-[11px] text-black focus:border-black focus:outline-hidden transition bg-white font-medium cursor-pointer disabled:opacity-50"
-                                >
-                                    <option value="">Section...</option>
-                                    {classes
+                                    options={[
+                                        { value: "", label: "Section..." },
+                                        ...classes
                                         .find((cls: any) => String(cls.id) === selectedClassIdForSub)
-                                        ?.sections?.map((sec: any) => (
-                                            <option key={sec.id} value={sec.id}>
-                                                Sec {sec.name}
-                                            </option>
-                                        ))}
-                                </select>
+                                        ?.sections.map((sec: any) => ({ value: sec.id, label: `Sec ${sec.name}` }))
+                                    ]}
+                                />
 
-                                <select
+                                <Select
+                                    size="sm"
                                     value={selectedSubjectIdForSub}
-                                    onChange={(e) => setSelectedSubjectIdForSub(e.target.value)}
+                                    onChange={setSelectedSubjectIdForSub}
                                     disabled={!selectedClassIdForSub}
-                                    className="h-9 px-2 border border-light-border rounded-lg text-[11px] text-black focus:border-black focus:outline-hidden transition bg-white font-medium cursor-pointer disabled:opacity-50"
-                                >
-                                    <option value="">Subject...</option>
-                                    {classes
+                                    options={[
+                                        { value: "", label: "Subject..." },
+                                        ...classes
                                         .find((cls: any) => String(cls.id) === selectedClassIdForSub)
-                                        ?.classSubjects?.map((sub: any) => (
-                                            <option key={sub.id} value={sub.id}>
-                                                {sub.subjectName}
-                                            </option>
-                                        ))}
-                                </select>
+                                        ?.classSubjects.map((sub: any) => ({ value: sub.id, label: String(sub.subjectName) }))
+                                    ]}
+                                />
                             </div>
 
                             <button

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface DataTablePaginationProps {
     currentPage: number;
@@ -51,17 +52,19 @@ export function DataTablePagination({
                 {/* Page Size Picker */}
                 <div className="flex items-center gap-1.5">
                     <span className="text-black/45">Rows per page:</span>
-                    <select
+                    <Select
+                        size="xs"
+                        align="right"
+                        ariaLabel="Rows per page"
                         value={pageSize}
-                        onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                        className="bg-white border border-light-border rounded-md px-1.5 py-1 text-[11px] font-semibold text-black/80 outline-none focus:ring-1 focus:ring-black/20 cursor-pointer"
-                    >
-                        {pageSizeOptions.map((size) => (
-                            <option key={size} value={size}>
-                                {size}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => onPageSizeChange(Number(val))}
+                        options={pageSizeOptions.map((size) => ({
+                            value: size,
+                            label: String(size)
+                        }))}
+                        searchable={false}
+                        className="w-[62px]"
+                    />
                 </div>
 
                 {/* Page Navigation */}

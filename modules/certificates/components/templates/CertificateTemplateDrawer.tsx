@@ -12,6 +12,7 @@ import {
     CERTIFICATE_TYPE_OPTIONS
 } from "../../constants/certificatePlaceholders";
 import type { CertificateTemplate, CertificateType } from "../../types/certificates.types";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface CertificateTemplateDrawerProps {
     isOpen: boolean;
@@ -163,17 +164,15 @@ export default function CertificateTemplateDrawer({
                         <label className="block text-xs font-medium text-black mb-1">
                             Certificate Type *
                         </label>
-                        <select
+                        <Select
+                            size="sm"
                             value={certificateType}
-                            onChange={(e) => setCertificateType(e.target.value as CertificateType)}
-                            className="w-full h-9 px-3 rounded-lg border border-light-border bg-white text-xs focus:outline-none focus:ring-1 focus:ring-black"
-                        >
-                            {CERTIFICATE_TYPE_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => setCertificateType(val as CertificateType)}
+                            className="w-full"
+                            options={[
+                                ...CERTIFICATE_TYPE_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
+                            ]}
+                        />
                     </div>
                 </div>
 

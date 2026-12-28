@@ -16,6 +16,7 @@ import { BASE_URL } from "@/constants/constants";
 import { useOperationsSchoolContext } from "@/hooks/useOperationsSchoolContext";
 import type { VisitorEntry, VisitorListResponse } from "../types/visitors.types";
 import CheckInVisitorDrawer from "../components/CheckInVisitorDrawer";
+import { Select } from "@/shared_components/Commons/Select";
 
 function formatDateTime(value: string | null) {
     if (!value) return "—";
@@ -173,31 +174,30 @@ function VisitorsContent() {
                     {isSuperAdmin && (
                         <div className="flex items-center gap-2">
                             <Building2 size={14} className="text-black/50" />
-                            <select
+                            <Select
+                                size="sm"
                                 value={selectedSchoolSlug}
-                                onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[190px]"
-                            >
-                                <option value="">Select School Campus...</option>
-                                {schools.map((s) => (
-                                    <option key={s.schoolId} value={s.schoolSlug}>
-                                        {s.schoolName}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setSelectedSchoolSlug}
+                                className="min-w-[190px]"
+                                options={[
+                                    { value: "", label: "Select School Campus..." },
+                                    ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                                ]}
+                            />
                         </div>
                     )}
                     {activeSchoolId && (
                         <>
-                            <select
+                            <Select
+                                size="sm"
                                 value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value)}
-                                className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs"
-                            >
-                                <option value="">All Status</option>
-                                <option value="CHECKED_IN">Currently Inside</option>
-                                <option value="CHECKED_OUT">Checked Out</option>
-                            </select>
+                                onChange={setStatusFilter}
+                                options={[
+                                    { value: "", label: "All Status" },
+                                    { value: "CHECKED_IN", label: "Currently Inside" },
+                                    { value: "CHECKED_OUT", label: "Checked Out" }
+                                ]}
+                            />
                             <button
                                 type="button"
                                 onClick={handleDownloadCsv}

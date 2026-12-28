@@ -8,6 +8,7 @@ import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
 import { useStudentSchoolContext } from "../hooks/useStudentSchoolContext";
 import { useStudentMutations } from "../hooks/useStudents";
 import BulkImportPanel from "../components/BulkImportPanel";
+import { Select } from "@/shared_components/Commons/Select";
 
 export default function BulkImportStudentsPage() {
     const {
@@ -47,18 +48,16 @@ export default function BulkImportStudentsPage() {
                 {isSuperAdmin && (
                     <div className="p-4 bg-white border border-light-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                         <span className="text-xs font-semibold text-black/75">Select Campus</span>
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedSchoolSlug}
-                            onChange={(e) => setSelectedSchoolSlug(e.target.value)}
-                            className="border border-input-border text-xs px-3 py-2 outline-none rounded-lg bg-white font-semibold cursor-pointer min-w-60"
-                        >
-                            <option value="">Select Campus Location</option>
-                            {schools.map((s) => (
-                                <option key={s.schoolId} value={s.schoolSlug}>
-                                    {s.schoolName}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSelectedSchoolSlug}
+                            className="min-w-60"
+                            options={[
+                                { value: "", label: "Select Campus Location" },
+                                ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                            ]}
+                        />
                     </div>
                 )}
 

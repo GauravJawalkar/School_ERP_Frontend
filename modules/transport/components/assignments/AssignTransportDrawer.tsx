@@ -8,6 +8,8 @@ import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { TransportRoute } from "../../types/transport.types";
+import { Select } from "@/shared_components/Commons/Select";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface AssignTransportDrawerProps {
     isOpen: boolean;
@@ -181,7 +183,7 @@ export default function AssignTransportDrawer({
                                                 {st.firstName} {st.lastName}
                                             </span>
                                             <span className="text-[11px] text-black/45 tabular-nums">
-                                                {st.className ? `Class ${st.className}` : "—"}
+                                                {st.className ? formatClassLabel(st.className) : "—"}
                                             </span>
                                         </button>
                                     ))
@@ -193,55 +195,47 @@ export default function AssignTransportDrawer({
 
                 <div>
                     <label className="font-semibold block mb-1">Academic Year *</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={academicYearId}
-                        onChange={(e) => setAcademicYearId(e.target.value)}
-                        className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                    >
-                        {academicYears.map((y) => (
-                            <option key={y.id} value={y.id}>
-                                {y.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setAcademicYearId}
+                        className="w-full"
+                        options={[
+                            ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                        ]}
+                    />
                 </div>
 
                 <div>
                     <label className="font-semibold block mb-1">Route *</label>
-                    <select
+                    <Select
+                        size="sm"
                         value={routeId}
-                        onChange={(e) => {
-                            setRouteId(e.target.value);
+                        onChange={(val) => {
+                            setRouteId(val);
                             setStopId("");
                         }}
-                        className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                    >
-                        <option value="">Select route...</option>
-                        {routes.map((r) => (
-                            <option key={r.id} value={r.id}>
-                                {r.routeCode} · {r.routeName} (
-                                {r.assignedCount}/{r.vehicleCapacity ?? "∞"} seats)
-                            </option>
-                        ))}
-                    </select>
+                        className="w-full"
+                        options={[
+                            { value: "", label: "Select route..." },
+                            ...routes.map((r) => ({ value: r.id, label: `${r.routeCode}· ${r.routeName}( ${r.assignedCount}/${r.vehicleCapacity ?? "∞"}seats)` }))
+                        ]}
+                    />
                 </div>
 
                 {selectedRoute && selectedRoute.stops.length > 0 && (
                     <div>
                         <label className="font-semibold block mb-1">Stop (Optional)</label>
-                        <select
+                        <Select
+                            size="sm"
                             value={stopId}
-                            onChange={(e) => setStopId(e.target.value)}
-                            className="w-full h-9 px-2.5 rounded-lg border border-light-border bg-white"
-                        >
-                            <option value="">No specific stop</option>
-                            {selectedRoute.stops.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    {s.stopName} ({s.pickupTime})
-                                    {s.stopFee != null ? ` · ₹${s.stopFee}` : ""}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setStopId}
+                            className="w-full"
+                            options={[
+                                { value: "", label: "No specific stop" },
+                                ...selectedRoute.stops.map((s) => ({ value: s.id, label: `${s.stopName}(${s.pickupTime}) ${s.stopFee != null ? ` · ₹${s.stopFee}` : ""}` }))
+                            ]}
+                        />
                     </div>
                 )}
 

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Building2, Download } from "lucide-react";
+import { Select } from "@/shared_components/Commons/Select";
 
 interface ReportHeaderProps {
     title: string;
@@ -36,18 +37,16 @@ export function ReportHeader({
                 {isSuperAdmin && (
                     <div className="flex items-center gap-2">
                         <Building2 size={14} className="text-black/50" />
-                        <select
+                        <Select
+                            size="sm"
                             value={selectedSchoolSlug}
-                            onChange={(e) => onSelectSchool(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs min-w-[190px]"
-                        >
-                            <option value="">Select School Campus...</option>
-                            {schools.map((s) => (
-                                <option key={s.schoolId} value={s.schoolSlug}>
-                                    {s.schoolName}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={onSelectSchool}
+                            className="min-w-[190px]"
+                            options={[
+                                { value: "", label: "Select School Campus..." },
+                                ...schools.map((s) => ({ value: s.schoolSlug, label: String(s.schoolName) }))
+                            ]}
+                        />
                     </div>
                 )}
                 {activeSchoolId && extraFilters}
