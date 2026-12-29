@@ -6,7 +6,8 @@ import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import RouteGuard from "@/shared_components/Auth/RouteGuard";
 import ErrorFallback from "@/shared_components/Commons/Errors/ErrorFallback";
-import { Loader2, Save, Shield, CreditCard, Cloud, Server, Mail } from "lucide-react";
+import { Loader2, Save, Shield, CreditCard, Cloud, Server, Mail, ShieldCheck } from "lucide-react";
+import PlatformAdminsTab from "../components/saas-settings/PlatformAdminsTab";
 import toast from "react-hot-toast";
 import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
 import { z } from "zod";
@@ -62,7 +63,7 @@ interface SaaSConfig {
 }
 
 export function SaaSSettingsDashboard() {
-  const [activeTab, setActiveTab] = useState<"general" | "billing" | "limits" | "mailer" | "system">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "billing" | "limits" | "mailer" | "system" | "admins">("general");
 
   const [platformName, setPlatformName] = useState("");
   const [supportEmail, setSupportEmail] = useState("");
@@ -202,7 +203,8 @@ export function SaaSSettingsDashboard() {
               { id: "billing", label: "Payment Gateways", icon: <CreditCard size={13} /> },
               { id: "limits", label: "Resource Limits", icon: <Server size={13} /> },
               { id: "mailer", label: "SMTP Emailer", icon: <Mail size={13} /> },
-              { id: "system", label: "Backups & System", icon: <Cloud size={13} /> }
+              { id: "system", label: "Backups & System", icon: <Cloud size={13} /> },
+              { id: "admins", label: "Platform Admins", icon: <ShieldCheck size={13} /> }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -219,6 +221,11 @@ export function SaaSSettingsDashboard() {
             ))}
           </div>
 
+          {activeTab === "admins" ? (
+            <div className="w-full md:w-3/4">
+              <PlatformAdminsTab />
+            </div>
+          ) : (
           <form onSubmit={handleSave} className="w-full md:w-3/4 bg-white border border-light-border rounded-xl p-6 shadow-xs space-y-6">
             {activeTab === "general" && (
               <div className="space-y-4 animate-in fade-in duration-150">
@@ -500,6 +507,7 @@ export function SaaSSettingsDashboard() {
               </button>
             </div>
           </form>
+          )}
         </div>
       </div>
     </RouteGuard>

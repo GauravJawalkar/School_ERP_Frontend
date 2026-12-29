@@ -1,15 +1,16 @@
 "use client"
 import { useState } from "react"
-import { Loader2, ArrowLeft, ArrowRight, CheckIcon, Upload, Trash2 } from "lucide-react"
+import Link from "next/link"
+import { Loader2, ArrowLeft, ArrowRight, CheckIcon, Upload, Trash2, Copy, Eye, EyeOff, KeyRound, CheckCircle2 } from "lucide-react"
 import { schoolSchema, SchoolSchemaFormValues, MEDIUM_OPTIONS } from "@/validations/school.validation"
 import { useForm } from "@tanstack/react-form"
 import FormInput from "@/shared_components/Forms/FormInput"
 import TagChipInput from "@/shared_components/Forms/TagChipInput"
 import StepIndicator from "@/shared_components/Forms/StepIndicator"
 import { RequiredBadge } from "@/shared_components/Commons/RequiredBadge"
-import { ApiClient } from "@/interceptors/ApiClient"
+import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient"
 import { BASE_URL } from "@/constants/constants"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import toast from "react-hot-toast"
 import { Select } from "@/shared_components/Commons/Select";
 
@@ -23,17 +24,62 @@ export interface AddSchoolFormProps {
     defaultData?: any;
 }
 
-const STEPS = [
+const EDIT_STEPS = [
     { label: 'Basic info' },
     { label: 'Contact & location' },
     { label: 'Hours & pincode' },
     { label: 'Additional info' },
 ]
 
+const CREATE_STEPS = [
+    ...EDIT_STEPS,
+    { label: 'Plan & Admin' },
+]
+
+function generateTempPassword(): string {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
+    let body = ""
+    const buf = new Uint8Array(10)
+    crypto.getRandomValues(buf)
+    for (let i = 0; i < buf.length; i++) body += chars[buf[i]! % chars.length]
+    return `School@${body}1`
+}
+
+interface OnboardSuccessInfo {
+    schoolName: string
+    schoolSlug: string
+    adminEmail: string
+    adminPassword: string
+    emailSent: boolean
+}
+
 const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, isEditMode, onSuccess }: AddSchoolFormProps) => {
     const [step, setStep] = useState(0)
     const effectiveData = initialData || defaultData;
     const effectiveMode = isEditMode !== undefined ? (isEditMode ? 'edit' : 'create') : mode;
+    const steps = effectiveMode === 'create' ? CREATE_STEPS : EDIT_STEPS
+
+    const [planId, setPlanId] = useState("")
+    const [billingPeriod, setBillingPeriod] = useState("MONTHLY")
+    const [showAdminPassword, setShowAdminPassword] = useState(false)
+    const [onboardSuccess, setOnboardSuccess] = useState<OnboardSuccessInfo | null>(null)
+    const [adminData, setAdminData] = useState({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        gender: "OTHER",
+        password: "",
+        sendWelcomeEmail: true
+    })
+
+    const { data: plans = [] } = useQuery<Array<{ id: number; name: string }>>({
+        queryKey: ["onboardingPlans"],
+        queryFn: async () => (await ApiClient.get(`${BASE_URL}/saas/plans`)).data?.data || [],
+        enabled: effectiveMode === 'create',
+        staleTime: 60_000,
+        refetchOnWindowFocus: false
+    })
 
     const form = useForm({
         defaultValues: {
@@ -95,29 +141,119 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
         data.boardsAffiliated?.forEach(v => formData.append('boardsAffiliated[]', v))
         data.notableAlumni?.forEach(v => formData.append('notableAlumni[]', v))
 
+        if (effectiveMode === 'create') {
+            if (!adminData.firstName.trim() || !adminData.lastName.trim() || !adminData.email.trim() || !adminData.phone.trim() || adminData.password.length < 6) {
+                throw new Error("Please complete all required School Administrator fields (password min 6 chars)")
+            }
+            if (planId) formData.append('planId', planId)
+            formData.append('billingPeriod', billingPeriod)
+            formData.append('adminFirstName', adminData.firstName.trim())
+            formData.append('adminLastName', adminData.lastName.trim())
+            formData.append('adminEmail', adminData.email.trim().toLowerCase())
+            formData.append('adminPhone', adminData.phone.trim())
+            formData.append('adminGender', adminData.gender)
+            formData.append('adminPassword', adminData.password)
+            formData.append('sendWelcomeEmail', String(adminData.sendWelcomeEmail))
+        }
+
         const res = effectiveMode === 'edit'
             ? await ApiClient.patch(`${BASE_URL}/institute/update/${schoolSlug || ''}`, formData)
-            : await ApiClient.post(`${BASE_URL}/institute/createInstitute`, formData)
+            : await ApiClient.post(`${BASE_URL}/institute/onboard`, formData)
 
         return res.data?.data
     }
 
     const addNewSchoolMutation = useMutation({
         mutationFn: submitSchool,
-        onSuccess: () => {
+        onSuccess: (resData) => {
             if (effectiveMode === 'edit') {
                 toast.success("School details updated!")
             } else {
-                toast.success("School added successfully!")
+                toast.success("School and administrator onboarded!")
+                setOnboardSuccess({
+                    schoolName: resData?.institute?.schoolName || form.getFieldValue('schoolName'),
+                    schoolSlug: resData?.institute?.slug || "",
+                    adminEmail: resData?.admin?.email || adminData.email,
+                    adminPassword: adminData.password,
+                    emailSent: Boolean(resData?.emailSent)
+                })
                 form.reset()
                 setStep(0)
             }
             if (onSuccess) onSuccess();
         },
-        onError: (err: any) => toast.error(err?.response?.data?.message || "Something went wrong.")
+        onError: (err: any) => toast.error(extractApiErrorMessage(err, err?.message || "Something went wrong."))
     })
 
-    const inputClass = "border border-input-border text-sm p-2 outline-none rounded-md font-medium focus:shadow focus:ring-2 focus:ring-neutral-400/50 placeholder:text-black/40 w-full"
+    const inputClass = "border border-input-border text-xs h-9 px-3 outline-none rounded-lg font-normal focus:shadow focus:ring-2 focus:ring-neutral-400/30 focus:border-black/60 placeholder:text-black/40 w-full"
+
+    if (onboardSuccess && effectiveMode === 'create') {
+        const credsText = `School: ${onboardSuccess.schoolName}\nLogin Email: ${onboardSuccess.adminEmail}\nTemporary Password: ${onboardSuccess.adminPassword}`
+        return (
+            <section className="p-8 rounded-xl border border-light-border bg-white max-w-2xl mx-auto space-y-6">
+                <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                        <CheckCircle2 size={20} />
+                    </div>
+                    <div>
+                        <h2 className="text-base font-semibold text-black">School Onboarded Successfully</h2>
+                        <p className="text-xs text-black/55 mt-0.5">
+                            {onboardSuccess.schoolName}, its subscription, and primary administrator were created atomically.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="p-4 rounded-lg border border-light-border bg-neutral-50 space-y-2 text-xs">
+                    <div className="flex justify-between gap-4">
+                        <span className="text-black/55">Admin Email</span>
+                        <span className="font-semibold text-black">{onboardSuccess.adminEmail}</span>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                        <span className="text-black/55">Temporary Password</span>
+                        <span className="font-semibold text-black tabular-nums">{onboardSuccess.adminPassword}</span>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                        <span className="text-black/55">Welcome Email</span>
+                        <span className={onboardSuccess.emailSent ? "text-emerald-700 font-medium" : "text-amber-700 font-medium"}>
+                            {onboardSuccess.emailSent ? "Sent automatically" : "Not sent (copy & share manually)"}
+                        </span>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                        type="button"
+                        onClick={async () => {
+                            await navigator.clipboard.writeText(credsText)
+                            toast.success("Login credentials copied")
+                        }}
+                        className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-800"
+                    >
+                        <Copy size={13} /> Copy Credentials
+                    </button>
+                    {onboardSuccess.schoolSlug && (
+                        <Link
+                            href={`/schools/${onboardSuccess.schoolSlug}`}
+                            className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold inline-flex items-center hover:bg-neutral-50"
+                        >
+                            Open School Profile
+                        </Link>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setOnboardSuccess(null)
+                            setPlanId("")
+                            setAdminData({ firstName: "", lastName: "", email: "", phone: "", gender: "OTHER", password: "", sendWelcomeEmail: true })
+                        }}
+                        className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
+                    >
+                        Onboard Another School
+                    </button>
+                </div>
+            </section>
+        )
+    }
 
     return (
         <section className="p-6 rounded-md shadow-xs border border-light-border">
@@ -128,13 +264,13 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                 <p className="text-sm text-black/50">
                     {effectiveMode === 'edit'
                         ? 'Update the school information below.'
-                        : 'Register or add a new school into the system from here.'}
+                        : 'Register a school, assign a plan/trial, and create its primary administrator in one step.'}
                 </p>
             </div>
 
             {/* Step Indicator */}
             <div className="mb-12">
-                <StepIndicator steps={STEPS} current={step} />
+                <StepIndicator steps={steps} current={step} />
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); e.stopPropagation() }}>
@@ -253,7 +389,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                                         </button>
                                                     )}
                                                 </div>
-                                                <span className="text-[10px] text-black/40 font-medium">
+                                                <span className="text-[11px] text-black/40 font-medium">
                                                     PNG, JPG or JPEG. Max size 2 MB.
                                                 </span>
                                             </div>
@@ -546,34 +682,209 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                     </div>
                 )}
 
+                {/* ── STEP 5: Subscription Plan & Primary School Admin (Create mode only) ── */}
+                {effectiveMode === 'create' && step === 4 && (
+                    <div className="space-y-6">
+                        <div className="p-4 rounded-xl border border-light-border bg-neutral-50/60 space-y-4">
+                            <div>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/60">
+                                    Subscription Plan (Optional)
+                                </h3>
+                                <p className="text-[11px] text-black/50 mt-0.5">
+                                    Leave blank to automatically assign a 14-day Basic trial.
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-xs font-medium text-black/80 block mb-1">
+                                        Plan
+                                    </label>
+                                    <Select
+                                        size="sm"
+                                        value={planId}
+                                        onChange={setPlanId}
+                                        className="w-full"
+                                        placeholder="14-day Basic Trial"
+                                        options={[
+                                            { value: "", label: "14-day Basic Trial (Default)" },
+                                            ...plans.map((p) => ({ value: p.id, label: p.name }))
+                                        ]}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs font-medium text-black/80 block mb-1">
+                                        Billing Period
+                                    </label>
+                                    <Select
+                                        size="sm"
+                                        value={billingPeriod}
+                                        onChange={setBillingPeriod}
+                                        disabled={!planId}
+                                        className="w-full"
+                                        options={[
+                                            { value: "MONTHLY", label: "Monthly" },
+                                            { value: "HALF_YEARLY", label: "Half-Yearly" },
+                                            { value: "ANNUALLY", label: "Annually" }
+                                        ]}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div>
+                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/60">
+                                    Primary School Administrator
+                                </h3>
+                                <p className="text-[11px] text-black/50 mt-0.5">
+                                    Created in the same transaction as the school so credentials are ready immediately.
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-xs font-medium text-black/80 block mb-1">
+                                        First Name <RequiredBadge />
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={adminData.firstName}
+                                        onChange={(e) => setAdminData({ ...adminData, firstName: e.target.value })}
+                                        placeholder="e.g. Priya"
+                                        className={inputClass}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs font-medium text-black/80 block mb-1">
+                                        Last Name <RequiredBadge />
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={adminData.lastName}
+                                        onChange={(e) => setAdminData({ ...adminData, lastName: e.target.value })}
+                                        placeholder="e.g. Sharma"
+                                        className={inputClass}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs font-medium text-black/80 block mb-1">
+                                        Admin Login Email <RequiredBadge />
+                                    </label>
+                                    <input
+                                        type="email"
+                                        value={adminData.email}
+                                        onChange={(e) => setAdminData({ ...adminData, email: e.target.value })}
+                                        placeholder="principal@school.com"
+                                        className={inputClass}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs font-medium text-black/80 block mb-1">
+                                        Phone Number <RequiredBadge />
+                                    </label>
+                                    <input
+                                        type="tel"
+                                        maxLength={10}
+                                        value={adminData.phone}
+                                        onChange={(e) => setAdminData({ ...adminData, phone: e.target.value })}
+                                        placeholder="9876543210"
+                                        className={inputClass + " tabular-nums"}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-xs font-medium text-black/80 block mb-1">
+                                        Gender <RequiredBadge />
+                                    </label>
+                                    <Select
+                                        size="sm"
+                                        value={adminData.gender}
+                                        onChange={(val) => setAdminData({ ...adminData, gender: val })}
+                                        className="w-full"
+                                        options={[
+                                            { value: "MALE", label: "Male" },
+                                            { value: "FEMALE", label: "Female" },
+                                            { value: "OTHER", label: "Other" }
+                                        ]}
+                                    />
+                                </div>
+                                <div>
+                                    <div className="flex items-center justify-between mb-1">
+                                        <label className="text-xs font-medium text-black/80">
+                                            Temporary Password <RequiredBadge />
+                                        </label>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setAdminData({ ...adminData, password: generateTempPassword() })
+                                                setShowAdminPassword(true)
+                                            }}
+                                            className="text-[11px] font-medium text-black/65 hover:text-black inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <KeyRound size={11} /> Generate
+                                        </button>
+                                    </div>
+                                    <div className="relative">
+                                        <input
+                                            type={showAdminPassword ? "text" : "password"}
+                                            value={adminData.password}
+                                            onChange={(e) => setAdminData({ ...adminData, password: e.target.value })}
+                                            placeholder="Min 6 characters"
+                                            className={inputClass + " pr-10"}
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowAdminPassword((p) => !p)}
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black/45 hover:text-black cursor-pointer"
+                                        >
+                                            {showAdminPassword ? <Eye size={15} /> : <EyeOff size={15} />}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <label className="inline-flex items-center gap-2 text-xs text-black/80 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={adminData.sendWelcomeEmail}
+                                    onChange={(e) => setAdminData({ ...adminData, sendWelcomeEmail: e.target.checked })}
+                                />
+                                Send login credentials to administrator by email
+                            </label>
+                        </div>
+                    </div>
+                )}
+
                 {/* ── Navigation ── */}
                 <div className="flex items-center justify-between mt-8 pt-5 border-t border-neutral-100">
                     <button
                         type="button"
                         onClick={() => setStep(s => s - 1)}
                         disabled={step === 0}
-                        className="inline-flex items-center gap-2 text-sm px-4 py-2 border border-neutral-300 rounded-md hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
-                        <ArrowLeft size={15} /> Back
+                        className="inline-flex items-center gap-2 text-xs font-semibold h-9 px-4 border border-neutral-300 rounded-lg hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer">
+                        <ArrowLeft size={14} /> Back
                     </button>
 
-                    <span className="text-xs text-black/40">Step {step + 1} of {STEPS.length}</span>
+                    <span className="text-xs text-black/45 tabular-nums">Step {step + 1} of {steps.length}</span>
 
-                    {step < STEPS.length - 1 ? (
+                    {step < steps.length - 1 ? (
                         <button
                             type="button"
                             onClick={() => setStep(s => s + 1)}
-                            className="inline-flex items-center gap-2 text-sm px-4 py-2 bg-black text-white rounded-md hover:bg-black/80 transition-all">
-                            Next <ArrowRight size={15} />
+                            className="inline-flex items-center gap-2 text-xs font-semibold h-9 px-4 bg-black text-white rounded-lg hover:bg-neutral-800 transition-all cursor-pointer">
+                            Next <ArrowRight size={14} />
                         </button>
                     ) : (
                         <button
                             type="submit"
                             disabled={addNewSchoolMutation.isPending}
                             onClick={() => form.handleSubmit()}
-                            className="inline-flex items-center gap-2 text-sm px-4 py-2 bg-black text-white rounded-md hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-60 transition-all">
+                            className="inline-flex items-center gap-2 text-xs font-semibold h-9 px-4 bg-black text-white rounded-lg hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 transition-all cursor-pointer">
                             {addNewSchoolMutation.isPending
-                                ? <><Loader2 size={15} className="animate-spin" /> {effectiveMode === 'edit' ? 'Saving...' : 'Adding...'}</>
-                                : <><CheckIcon size={15} /> {effectiveMode === 'edit' ? 'Save Changes' : 'Add School'}</>
+                                ? <><Loader2 size={14} className="animate-spin" /> {effectiveMode === 'edit' ? 'Saving...' : 'Onboarding...'}</>
+                                : <><CheckIcon size={14} /> {effectiveMode === 'edit' ? 'Save Changes' : 'Onboard School'}</>
                             }
                         </button>
                     )}
