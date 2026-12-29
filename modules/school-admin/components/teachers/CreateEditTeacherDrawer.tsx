@@ -517,9 +517,9 @@ export default function CreateEditTeacherDrawer({
                                     disabled={!selectedClassIdForCT}
                                     options={[
                                         { value: "", label: "Select Section..." },
-                                        ...classes
-                                        .find((cls: any) => String(cls.id) === selectedClassIdForCT)
-                                        ?.sections.map((sec: any) => ({ value: sec.id, label: `Sec ${sec.name}` }))
+                                        ...(classes
+                                            .find((cls: any) => String(cls.id) === selectedClassIdForCT)
+                                            ?.sections?.map((sec: any) => ({ value: sec.id, label: `Sec ${sec.name}` })) ?? [])
                                     ]}
                                 />
                             </div>
@@ -609,9 +609,9 @@ export default function CreateEditTeacherDrawer({
                                     disabled={!selectedClassIdForSub}
                                     options={[
                                         { value: "", label: "Section..." },
-                                        ...classes
-                                        .find((cls: any) => String(cls.id) === selectedClassIdForSub)
-                                        ?.sections.map((sec: any) => ({ value: sec.id, label: `Sec ${sec.name}` }))
+                                        ...(classes
+                                            .find((cls: any) => String(cls.id) === selectedClassIdForSub)
+                                            ?.sections?.map((sec: any) => ({ value: sec.id, label: `Sec ${sec.name}` })) ?? [])
                                     ]}
                                 />
 
@@ -622,9 +622,9 @@ export default function CreateEditTeacherDrawer({
                                     disabled={!selectedClassIdForSub}
                                     options={[
                                         { value: "", label: "Subject..." },
-                                        ...classes
-                                        .find((cls: any) => String(cls.id) === selectedClassIdForSub)
-                                        ?.classSubjects.map((sub: any) => ({ value: sub.id, label: String(sub.subjectName) }))
+                                        ...(classes
+                                            .find((cls: any) => String(cls.id) === selectedClassIdForSub)
+                                            ?.classSubjects?.map((sub: any) => ({ value: sub.id, label: String(sub.subjectName) })) ?? [])
                                     ]}
                                 />
                             </div>
