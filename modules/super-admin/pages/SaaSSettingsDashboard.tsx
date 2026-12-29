@@ -188,49 +188,52 @@ export function SaaSSettingsDashboard() {
 
   return (
     <RouteGuard permission="saas.settings">
-      <div className="pb-10 space-y-7">
-        <div className="flex items-center justify-between border-b border-light-border pb-5">
+      <div className="pb-10 space-y-6">
+        {/* Header + Horizontal Underline Tab Bar */}
+        <div className="space-y-5">
           <div>
-            <h1 className="text-xl font-bold text-black">SaaS Core Settings</h1>
-            <p className="text-xs text-black/50 font-medium">Configure global DNS base mappings, payment gates, student capacity rules, system mailers, and node health</p>
+            <h1 className="text-xl font-bold tracking-tight text-black">SaaS Core Settings</h1>
+            <p className="text-xs text-black/55 mt-0.5">
+              Configure global DNS base mappings, payment gateways, capacity limits, SMTP mailers, backups, and platform administrators.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1 border-b border-light-border overflow-x-auto">
+            {[
+              { id: "general", label: "General Config", icon: <Shield size={14} /> },
+              { id: "billing", label: "Payment Gateways", icon: <CreditCard size={14} /> },
+              { id: "limits", label: "Resource Limits", icon: <Server size={14} /> },
+              { id: "mailer", label: "SMTP Emailer", icon: <Mail size={14} /> },
+              { id: "system", label: "Backups & System", icon: <Cloud size={14} /> },
+              { id: "admins", label: "Platform Admins", icon: <ShieldCheck size={14} /> }
+            ].map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`px-3.5 py-2.5 text-xs border-b-2 transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
+                    isActive
+                      ? "border-black text-black font-semibold"
+                      : "border-transparent text-black/50 font-medium hover:text-black hover:border-neutral-300"
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row gap-6 items-start">
-          <div className="w-full md:w-1/4 flex flex-col gap-1 text-xs">
-            {[
-              { id: "general", label: "General Config", icon: <Shield size={13} /> },
-              { id: "billing", label: "Payment Gateways", icon: <CreditCard size={13} /> },
-              { id: "limits", label: "Resource Limits", icon: <Server size={13} /> },
-              { id: "mailer", label: "SMTP Emailer", icon: <Mail size={13} /> },
-              { id: "system", label: "Backups & System", icon: <Cloud size={13} /> },
-              { id: "admins", label: "Platform Admins", icon: <ShieldCheck size={13} /> }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`w-full px-3 py-2.5 rounded-lg font-semibold text-left transition flex items-center gap-2 cursor-pointer ${activeTab === tab.id
-                    ? "bg-black text-white"
-                    : "text-black/60 bg-white border border-light-border hover:bg-neutral-50"
-                  }`}
-              >
-                {tab.icon}
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {activeTab === "admins" ? (
-            <div className="w-full md:w-3/4">
-              <PlatformAdminsTab />
-            </div>
-          ) : (
-          <form onSubmit={handleSave} className="w-full md:w-3/4 bg-white border border-light-border rounded-xl p-6 shadow-xs space-y-6">
+        {/* Full-Width Content Area */}
+        {activeTab === "admins" ? (
+          <PlatformAdminsTab />
+        ) : (
+          <form onSubmit={handleSave} className="w-full bg-white border border-light-border rounded-xl p-6 sm:p-7 shadow-xs space-y-6">
             {activeTab === "general" && (
               <div className="space-y-4 animate-in fade-in duration-150">
-                <h3 className="text-xs font-semibold text-black/80 uppercase tracking-wider mb-2">Global Platform Config</h3>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Platform Title Name</label>
@@ -294,8 +297,6 @@ export function SaaSSettingsDashboard() {
 
             {activeTab === "billing" && (
               <div className="space-y-4 animate-in fade-in duration-150">
-                <h3 className="text-xs font-semibold text-black/80 uppercase tracking-wider mb-2">Payment Gateway Credentials</h3>
-
                 <div className="flex items-center justify-between p-3 rounded-lg border border-light-border bg-gray-50/50 text-xs">
                   <div className="space-y-0.5">
                     <span className="font-bold text-black">Sandbox Testing Mode</span>
@@ -359,8 +360,6 @@ export function SaaSSettingsDashboard() {
 
             {activeTab === "limits" && (
               <div className="space-y-4 animate-in fade-in duration-150">
-                <h3 className="text-xs font-semibold text-black/80 uppercase tracking-wider mb-2">Global System Limits & Capacities</h3>
-
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Default Allowed Students Limit</label>
                   <input
@@ -398,8 +397,6 @@ export function SaaSSettingsDashboard() {
 
             {activeTab === "mailer" && (
               <div className="space-y-4 animate-in fade-in duration-150">
-                <h3 className="text-xs font-semibold text-black/80 uppercase tracking-wider mb-2">Outbound SMTP Mailer Configuration</h3>
-
                 <div className="grid grid-cols-3 gap-4">
                   <div className="col-span-2 space-y-1.5">
                     <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">SMTP Outbound Host</label>
@@ -464,8 +461,6 @@ export function SaaSSettingsDashboard() {
 
             {activeTab === "system" && (
               <div className="space-y-4 animate-in fade-in duration-150">
-                <h3 className="text-xs font-semibold text-black/80 uppercase tracking-wider mb-2">Backup & Standing Status</h3>
-
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-black/70 block uppercase tracking-wider">Automated Backup Interval</label>
                   <Select
@@ -481,34 +476,37 @@ export function SaaSSettingsDashboard() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-lg border border-red-100 bg-red-50/20 text-xs mt-4">
+                <div className="flex items-center justify-between p-3.5 rounded-lg border border-rose-100 bg-rose-50/40 text-xs mt-4">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-red-700">Platform Maintenance Mode</span>
-                    <p className="text-[10px] text-red-600/70">Locks access to all school subdomains during system updates</p>
+                    <span className="font-semibold text-rose-700">Platform Maintenance Mode</span>
+                    <p className="text-[11px] text-rose-600/80">Locks access to all school subdomains during system updates</p>
                   </div>
                   <input
                     type="checkbox"
                     checked={maintenanceMode}
                     onChange={(e) => setMaintenanceMode(e.target.checked)}
-                    className="h-4 w-4 accent-red-600 cursor-pointer"
+                    className="h-4 w-4 accent-rose-600 cursor-pointer"
                   />
                 </div>
               </div>
             )}
 
-            <div className="flex justify-end pt-4 border-t border-light-border">
+            <div className="flex justify-end pt-5 border-t border-light-border">
               <button
                 type="submit"
                 disabled={saveConfigMutation.isPending}
-                className="h-9 px-4 rounded-lg bg-black text-white text-xs font-bold hover:bg-black/90 transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 disabled:opacity-50 transition inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
-                <Save size={13} />
-                {saveConfigMutation.isPending ? "Applying Changes..." : "Save Settings"}
+                {saveConfigMutation.isPending ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Save size={14} />
+                )}
+                {saveConfigMutation.isPending ? "Saving..." : "Save Settings"}
               </button>
             </div>
           </form>
-          )}
-        </div>
+        )}
       </div>
     </RouteGuard>
   );

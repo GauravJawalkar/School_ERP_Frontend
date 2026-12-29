@@ -16,7 +16,6 @@ import {
     getDaysRemainingMeta,
     getPlanBadgeStyle,
     getSchoolStatusMeta,
-    getSubscriptionStatusMeta,
     NormalizedSaaSPlan
 } from "../../lib/subscription.utils";
 
@@ -55,7 +54,6 @@ export function SchoolSubscriptionSection({
 }: SchoolSubscriptionSectionProps) {
     const [isContractDrawerOpen, setIsContractDrawerOpen] = useState(false);
     const [contractMode, setContractMode] = useState<"assign" | "renew">("renew");
-    const subMeta = getSubscriptionStatusMeta(subscription?.status);
     const schoolMeta = getSchoolStatusMeta(schoolStatus);
     const cycle = formatBillingCycle(subscription?.billingCycle);
     const price = formatCurrencyAmount(
@@ -109,10 +107,6 @@ export function SchoolSubscriptionSection({
                     >
                         {subscription?.planName || "No Plan Assigned"}
                     </span>
-                    <DataTableStatusBadge
-                        status={subMeta.label}
-                        variant={subMeta.variant}
-                    />
                     {onAssignSubscription && schoolId && (
                         <button
                             type="button"

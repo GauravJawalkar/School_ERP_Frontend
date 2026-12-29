@@ -17,17 +17,10 @@ import {
 } from "../../lib/subscription.utils";
 
 const STATUS_CONFIG = {
-  ACTIVE: { label: 'Suspend', icon: ShieldBan, next: 'SUSPENDED', className: 'text-red-500 border-red-200 hover:bg-red-50' },
-  SUSPENDED: { label: 'Activate', icon: ShieldCheck, next: 'ACTIVE', className: 'text-green-600 border-green-200 hover:bg-green-50' },
-  INACTIVE: { label: 'Activate', icon: ShieldCheck, next: 'ACTIVE', className: 'text-green-600 border-green-200 hover:bg-green-50' },
+  ACTIVE: { label: 'Suspend', icon: ShieldBan, next: 'SUSPENDED', className: 'text-red-600 border-red-200 hover:bg-red-50' },
+  SUSPENDED: { label: 'Activate', icon: ShieldCheck, next: 'ACTIVE', className: 'text-emerald-700 border-emerald-200 hover:bg-emerald-50' },
+  INACTIVE: { label: 'Activate', icon: ShieldCheck, next: 'ACTIVE', className: 'text-emerald-700 border-emerald-200 hover:bg-emerald-50' },
 } as const
-
-const STATUS_DOT: Record<string, string> = {
-  ACTIVE: 'bg-green-500',
-  INACTIVE: 'bg-red-500',
-  SUSPENDED: 'bg-orange-500',
-  PENDING_APPROVAL: 'bg-gray-500',
-}
 
 export function SchoolHero({ data }: { data: schoolHeroProps }) {
   const queryClient = useQueryClient();
@@ -99,7 +92,7 @@ export function SchoolHero({ data }: { data: schoolHeroProps }) {
                 variant={subscriptionMeta.variant}
               />
               {data?.subscription?.endDate && (
-                <span className="text-[10px] text-black/50 pr-1.5 tabular-nums">
+                <span className="text-[11px] text-black/50 pr-1.5 tabular-nums">
                   till {formatSubscriptionDate(data.subscription.endDate)}
                 </span>
               )}
@@ -108,58 +101,74 @@ export function SchoolHero({ data }: { data: schoolHeroProps }) {
         </div>
         <div className="absolute -bottom-1/5 left-5">
           {data?.logo
-            ? <Image alt="school-logo" src={data?.logo} className="h-18 w-18 ring ring-light-border rounded-lg object-contain" height={2000} width={2000} />
-            : <h1 className="h-18 w-18 ring ring-light-border rounded-lg flex items-center justify-center text-lg font-semibold tracking-widest bg-white">{getInitials(data?.name)}</h1>
+            ? <Image alt="school-logo" src={data?.logo} className="h-18 w-18 ring ring-light-border rounded-lg object-contain bg-white" height={2000} width={2000} />
+            : <div className="h-18 w-18 ring ring-light-border rounded-lg flex items-center justify-center text-lg font-semibold tracking-widest bg-white text-black">{getInitials(data?.name)}</div>
           }
         </div>
       </div>
 
       <div className="mt-12 px-5">
-        <div>
-          <h1 className="text-xl text-black font-semibold">{data?.name}</h1>
-          <div className="flex items-center gap-1 my-0.5">
-            <p className="text-sm text-black/50">Since {data?.establishedIn},</p>
-            <p className="text-sm text-black/50">{data?.location}.</p>
-          </div>
-          <p className="text-sm text-black/50 my-0.5">Affiliation No : {data?.affiliationNo}</p>
+        <div className="space-y-1">
+          <h1 className="text-xl font-bold tracking-tight text-black">{data?.name}</h1>
+          <p className="text-xs text-black/55 tabular-nums">
+            Since {data?.establishedIn || "—"}, {data?.location}.
+          </p>
+          <p className="text-xs text-black/55 tabular-nums">
+            Affiliation No: <span className="font-medium text-black/75">{data?.affiliationNo || "—"}</span>
+          </p>
         </div>
 
         {Array.isArray(data?.tags) && data.tags.length > 0 && (
-          <div className="py-2 text-xs flex items-center gap-2">
+          <div className="pt-2.5 flex flex-wrap items-center gap-1.5">
             {data.tags.map((tag, index) => (
-              <h1 key={index} className="px-2.5 py-1 bg-gray-50 ring ring-light-border rounded-full text-black/50 flex items-center gap-2">
+              <span
+                key={index}
+                className="px-2.5 py-0.5 bg-neutral-50 border border-light-border rounded-full text-[11px] font-medium text-black/60"
+              >
                 # {tag}
-              </h1>
+              </span>
             ))}
           </div>
         )}
 
-        <div className="py-2 flex items-center gap-2">
-          <Link href={`/schools/edit/${data?.slug}`} className="text-sm rounded-md py-1.5 px-3 flex items-center gap-1 border border-light-border text-black/90 hover:bg-gray-100 transition cursor-pointer">
-            <PenTool className="h-4 w-4 text-black/70" />
+        <div className="pt-3.5 flex flex-wrap items-center gap-2">
+          <Link
+            href={`/schools/edit/${data?.slug}`}
+            className="h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border border-light-border bg-white text-black/85 hover:bg-neutral-50 transition cursor-pointer"
+          >
+            <PenTool className="h-3.5 w-3.5 text-black/65" />
             Edit Profile
           </Link>
 
           {statusConfig && (
             <button
+              type="button"
               onClick={() => updateSchoolStatusMutation.mutate(statusConfig.next)}
               disabled={updateSchoolStatusMutation.isPending}
-              className={`text-sm rounded-md py-1.5 px-3 flex items-center gap-1 border transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${statusConfig.className}`}>
+              className={`h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border bg-white transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${statusConfig.className}`}
+            >
               {updateSchoolStatusMutation.isPending
-                ? <Loader2 className="h-4 w-4 animate-spin" />
-                : <StatusIcon className="h-4 w-4" />
+                ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                : <StatusIcon className="h-3.5 w-3.5" />
               }
               {statusConfig.label}
             </button>
           )}
 
-          <button onClick={() => openAddAdminModal(data)} className="text-sm rounded-md py-1.5 px-3 flex items-center gap-1 border border-light-border text-black/90 hover:bg-gray-100 transition cursor-pointer">
-            <UserStar className="h-4 w-4 text-black/70" />
+          <button
+            type="button"
+            onClick={() => openAddAdminModal(data)}
+            className="h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border border-light-border bg-white text-black/85 hover:bg-neutral-50 transition cursor-pointer"
+          >
+            <UserStar className="h-3.5 w-3.5 text-black/65" />
             Add Admin
           </button>
 
-          <button className="text-sm rounded-md py-1.5 px-3 flex items-center gap-1 border border-light-border text-black/90 hover:bg-gray-100 transition cursor-pointer">
-            <Share2 className="h-4 w-4 text-black/70" />
+          <button
+            type="button"
+            className="h-8 px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border border-light-border bg-white text-black/85 hover:bg-neutral-50 transition cursor-pointer"
+          >
+            <Share2 className="h-3.5 w-3.5 text-black/65" />
             Share
           </button>
         </div>
