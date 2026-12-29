@@ -1,6 +1,9 @@
 import { useAuthStore } from "@/store/authStore";
 import axios from "axios";
+import toast from "react-hot-toast";
 import { BASE_URL } from "@/constants/constants";
+
+let isRedirectingForRevokedSession = false;
 
 export interface ApiFieldError {
     field: string;
@@ -54,8 +57,20 @@ ApiClient.interceptors.response.use(
         return response;
     },
     (error) => {
-        if (error.response?.status === 401 && typeof window !== "undefined") {
+        const status = error.response?.status;
+        const code = error.response?.data?.code;
+        const isRevoked =
+            code === "ACCOUNT_DEACTIVATED" || code === "ACCOUNT_REMOVED";
+
+        if ((status === 401 || isRevoked) && typeof window !== "undefined") {
             useAuthStore.getState().clearAuth();
+            if (isRevoked && !isRedirectingForRevokedSession) {
+                isRedirectingForRevokedSession = true;
+                toast.error(
+                    error.response?.data?.message ||
+                        "Your account is no longer active. Please contact your administrator."
+                );
+            }
             if (window.location.pathname !== "/login") {
                 window.location.href = "/login";
             }

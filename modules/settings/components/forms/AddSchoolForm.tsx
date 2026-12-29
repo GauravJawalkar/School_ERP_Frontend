@@ -1,7 +1,6 @@
 "use client"
 import { useState } from "react"
-import Link from "next/link"
-import { Loader2, ArrowLeft, ArrowRight, CheckIcon, Upload, Trash2, Copy, Eye, EyeOff, KeyRound, CheckCircle2 } from "lucide-react"
+import { Loader2, ArrowLeft, ArrowRight, CheckIcon, Upload, Trash2, Image as ImageIcon } from "lucide-react"
 import { schoolSchema, SchoolSchemaFormValues, MEDIUM_OPTIONS } from "@/validations/school.validation"
 import { useForm } from "@tanstack/react-form"
 import FormInput from "@/shared_components/Forms/FormInput"
@@ -13,6 +12,8 @@ import { BASE_URL } from "@/constants/constants"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import toast from "react-hot-toast"
 import { Select } from "@/shared_components/Commons/Select";
+import SchoolOnboardSuccessCard, { type OnboardSuccessInfo } from "./SchoolOnboardSuccessCard";
+import PlanAndAdminStep, { type OnboardingAdminFormData } from "./PlanAndAdminStep";
 
 export interface AddSchoolFormProps {
     initialData?: any;
@@ -36,21 +37,14 @@ const CREATE_STEPS = [
     { label: 'Plan & Admin' },
 ]
 
-function generateTempPassword(): string {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
-    let body = ""
-    const buf = new Uint8Array(10)
-    crypto.getRandomValues(buf)
-    for (let i = 0; i < buf.length; i++) body += chars[buf[i]! % chars.length]
-    return `School@${body}1`
-}
-
-interface OnboardSuccessInfo {
-    schoolName: string
-    schoolSlug: string
-    adminEmail: string
-    adminPassword: string
-    emailSent: boolean
+const INITIAL_ADMIN_DATA: OnboardingAdminFormData = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    gender: "OTHER",
+    password: "",
+    sendWelcomeEmail: true
 }
 
 const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, isEditMode, onSuccess }: AddSchoolFormProps) => {
@@ -61,17 +55,8 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
 
     const [planId, setPlanId] = useState("")
     const [billingPeriod, setBillingPeriod] = useState("MONTHLY")
-    const [showAdminPassword, setShowAdminPassword] = useState(false)
     const [onboardSuccess, setOnboardSuccess] = useState<OnboardSuccessInfo | null>(null)
-    const [adminData, setAdminData] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        phone: "",
-        gender: "OTHER",
-        password: "",
-        sendWelcomeEmail: true
-    })
+    const [adminData, setAdminData] = useState<OnboardingAdminFormData>(INITIAL_ADMIN_DATA)
 
     const { data: plans = [] } = useQuery<Array<{ id: number; name: string }>>({
         queryKey: ["onboardingPlans"],
@@ -185,95 +170,42 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
         onError: (err: any) => toast.error(extractApiErrorMessage(err, err?.message || "Something went wrong."))
     })
 
-    const inputClass = "border border-input-border text-xs h-9 px-3 outline-none rounded-lg font-normal focus:shadow focus:ring-2 focus:ring-neutral-400/30 focus:border-black/60 placeholder:text-black/40 w-full"
+    const inputClass = "border border-input-border bg-white text-xs h-9 px-3 outline-none rounded-lg font-normal focus:shadow focus:ring-2 focus:ring-neutral-400/30 focus:border-black/60 placeholder:text-black/40 w-full"
+    const textareaClass = "border border-input-border bg-white text-xs p-3 outline-none rounded-lg font-normal focus:shadow focus:ring-2 focus:ring-neutral-400/30 focus:border-black/60 placeholder:text-black/40 w-full resize-y"
 
     if (onboardSuccess && effectiveMode === 'create') {
-        const credsText = `School: ${onboardSuccess.schoolName}\nLogin Email: ${onboardSuccess.adminEmail}\nTemporary Password: ${onboardSuccess.adminPassword}`
         return (
-            <section className="p-8 rounded-xl border border-light-border bg-white max-w-2xl mx-auto space-y-6">
-                <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                        <CheckCircle2 size={20} />
-                    </div>
-                    <div>
-                        <h2 className="text-base font-semibold text-black">School Onboarded Successfully</h2>
-                        <p className="text-xs text-black/55 mt-0.5">
-                            {onboardSuccess.schoolName}, its subscription, and primary administrator were created atomically.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="p-4 rounded-lg border border-light-border bg-neutral-50 space-y-2 text-xs">
-                    <div className="flex justify-between gap-4">
-                        <span className="text-black/55">Admin Email</span>
-                        <span className="font-semibold text-black">{onboardSuccess.adminEmail}</span>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                        <span className="text-black/55">Temporary Password</span>
-                        <span className="font-semibold text-black tabular-nums">{onboardSuccess.adminPassword}</span>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                        <span className="text-black/55">Welcome Email</span>
-                        <span className={onboardSuccess.emailSent ? "text-emerald-700 font-medium" : "text-amber-700 font-medium"}>
-                            {onboardSuccess.emailSent ? "Sent automatically" : "Not sent (copy & share manually)"}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                        type="button"
-                        onClick={async () => {
-                            await navigator.clipboard.writeText(credsText)
-                            toast.success("Login credentials copied")
-                        }}
-                        className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-800"
-                    >
-                        <Copy size={13} /> Copy Credentials
-                    </button>
-                    {onboardSuccess.schoolSlug && (
-                        <Link
-                            href={`/schools/${onboardSuccess.schoolSlug}`}
-                            className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold inline-flex items-center hover:bg-neutral-50"
-                        >
-                            Open School Profile
-                        </Link>
-                    )}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setOnboardSuccess(null)
-                            setPlanId("")
-                            setAdminData({ firstName: "", lastName: "", email: "", phone: "", gender: "OTHER", password: "", sendWelcomeEmail: true })
-                        }}
-                        className="h-9 px-4 rounded-lg border border-light-border bg-white text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
-                    >
-                        Onboard Another School
-                    </button>
-                </div>
-            </section>
+            <SchoolOnboardSuccessCard
+                info={onboardSuccess}
+                onReset={() => {
+                    setOnboardSuccess(null)
+                    setPlanId("")
+                    setAdminData(INITIAL_ADMIN_DATA)
+                }}
+            />
         )
     }
 
     return (
-        <section className="p-6 rounded-md shadow-xs border border-light-border">
-            <div className="mb-8">
-                <h2 className="text-base font-medium">
+        <section className="p-6 sm:p-8 rounded-xl shadow-xs border border-light-border bg-white space-y-8">
+            {/* Header */}
+            <div className="space-y-1">
+                <h2 className="text-xl font-bold tracking-tight text-black">
                     {effectiveMode === 'edit' ? 'Edit School Details' : 'Add New School'}
                 </h2>
-                <p className="text-sm text-black/50">
+                <p className="text-xs text-black/55 leading-relaxed">
                     {effectiveMode === 'edit'
-                        ? 'Update the school information below.'
-                        : 'Register a school, assign a plan/trial, and create its primary administrator in one step.'}
+                        ? 'Update the school information below. Click any step to jump directly.'
+                        : 'Register a school, assign a plan/trial, and create its primary administrator. Click any step to jump directly.'}
                 </p>
             </div>
 
-            {/* Step Indicator */}
-            <div className="mb-12">
-                <StepIndicator steps={steps} current={step} />
+            {/* Clickable Step Indicator */}
+            <div>
+                <StepIndicator steps={steps} current={step} onStepClick={setStep} />
             </div>
 
-            <form onSubmit={(e) => { e.preventDefault(); e.stopPropagation() }}>
+            <form className="pt-1" onSubmit={(e) => { e.preventDefault(); e.stopPropagation() }}>
 
                 {/* ── STEP 1: Basic Info ── */}
                 {step === 0 && (
@@ -282,7 +214,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             name="schoolName"
                             validators={{ onChange: schoolSchema.shape.schoolName, onBlur: schoolSchema.shape.schoolName }}
                             children={(field) => (
-                                <FormInput label="School Name" field={field} type="text" placeholder="eg. Delhi Public School" required />
+                                <FormInput size="sm" label="School Name" field={field} type="text" placeholder="eg. Delhi Public School" required />
                             )}
                         />
 
@@ -290,7 +222,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             name="primaryEmail"
                             validators={{ onChange: schoolSchema.shape.primaryEmail, onBlur: schoolSchema.shape.primaryEmail }}
                             children={(field) => (
-                                <FormInput label="Primary Email" field={field} type="text" placeholder="school@email.com" required />
+                                <FormInput size="sm" label="Primary Email" field={field} type="text" placeholder="school@email.com" required />
                             )}
                         />
 
@@ -298,7 +230,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             name="affiliationNumber"
                             validators={{ onChange: schoolSchema.shape.affiliationNumber, onBlur: schoolSchema.shape.affiliationNumber }}
                             children={(field) => (
-                                <FormInput label="Affiliation Number" field={field} type="text" placeholder="eg. 1234567" required />
+                                <FormInput size="sm" label="Affiliation Number" field={field} type="text" placeholder="eg. 1234567" required />
                             )}
                         />
 
@@ -330,13 +262,13 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
 
                                 return (
                                     <div className="flex flex-col gap-1.5">
-                                        <label className="text-sm font-medium text-black">
+                                        <label className="text-xs font-medium text-black/80">
                                             Institute Logo {effectiveMode === 'create' && <RequiredBadge />}
                                         </label>
 
-                                        <div className="flex items-center gap-4 bg-gray-50/50 p-4 border border-light-border rounded-xl">
+                                        <div className="flex items-center gap-4 bg-neutral-50/70 p-3.5 border border-light-border rounded-xl">
                                             {/* Preview Image / Placeholder Box */}
-                                            <div className="relative w-16 h-16 rounded-xl border border-light-border bg-white flex items-center justify-center overflow-hidden shrink-0">
+                                            <div className="relative w-14 h-14 rounded-lg border border-light-border bg-white flex items-center justify-center overflow-hidden shrink-0">
                                                 {previewUrl ? (
                                                     <img
                                                         src={previewUrl}
@@ -344,22 +276,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                                         className="w-full h-full object-cover"
                                                     />
                                                 ) : (
-                                                    <div className="flex flex-col items-center justify-center text-black/30">
-                                                        <svg
-                                                            className="w-6 h-6"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            viewBox="0 0 24 24"
-                                                            xmlns="http://www.w3.org/2000/svg"
-                                                        >
-                                                            <path
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                                strokeWidth={2}
-                                                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                                            />
-                                                        </svg>
-                                                    </div>
+                                                    <ImageIcon size={20} className="text-black/25" />
                                                 )}
                                             </div>
 
@@ -396,7 +313,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                         </div>
 
                                         {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                                            <p className="text-xs text-red-500 font-medium">{field.state.meta.errors[0]?.message}</p>
+                                            <p className="text-[11px] text-red-500 font-medium">{field.state.meta.errors[0]?.message}</p>
                                         )}
                                     </div>
                                 );
@@ -409,11 +326,12 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             validators={{ onChange: ({ value }) => undefined }}
                             children={(field) => (
                                 <div className="flex flex-col gap-1">
-                                    <label className="text-sm">
-                                        Medium <span className="text-black/30 font-normal">(optional)</span>
+                                    <label className="text-xs font-medium text-black/80">
+                                        Medium <span className="text-black/40 font-normal">(optional)</span>
                                     </label>
                                     <Select
                                         size="sm"
+                                        className="w-full"
                                         value={(field.state.value as string) ?? ''}
                                         onChange={(val) => field.handleChange((val || undefined) as any)}
                                         options={[
@@ -442,8 +360,8 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             }}
                             children={(field) => (
                                 <div className="flex flex-col gap-1">
-                                    <label className="text-sm">
-                                        Established Year <span className="text-black/30 font-normal">(optional)</span>
+                                    <label className="text-xs font-medium text-black/80">
+                                        Established Year <span className="text-black/40 font-normal">(optional)</span>
                                     </label>
                                     <input
                                         type="number"
@@ -453,9 +371,9 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                         onChange={(e) => field.handleChange(e.target.value)}
                                         onBlur={field.handleBlur}
                                         placeholder="eg. 1995"
-                                        className={inputClass} />
+                                        className={inputClass + " tabular-nums"} />
                                     {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                                        <p className="text-xs text-red-500">{field.state.meta.errors[0] as string}</p>
+                                        <p className="text-[11px] text-red-500">{field.state.meta.errors[0] as string}</p>
                                     )}
                                 </div>
                             )}
@@ -470,7 +388,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             name="main_phone"
                             validators={{ onChange: schoolSchema.shape.main_phone, onBlur: schoolSchema.shape.main_phone }}
                             children={(field) => (
-                                <FormInput label="Contact Number" field={field} type="tel" placeholder="9292929292" required />
+                                <FormInput size="sm" label="Contact Number" field={field} type="tel" placeholder="9292929292" required />
                             )}
                         />
 
@@ -478,7 +396,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             name="website"
                             validators={{ onChange: schoolSchema.shape.website, onBlur: schoolSchema.shape.website }}
                             children={(field) => (
-                                <FormInput label="Website" field={field} type="url" placeholder="https://school.com" required />
+                                <FormInput size="sm" label="Website" field={field} type="url" placeholder="https://school.com" required />
                             )}
                         />
 
@@ -486,7 +404,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             name="city"
                             validators={{ onChange: schoolSchema.shape.city, onBlur: schoolSchema.shape.city }}
                             children={(field) => (
-                                <FormInput label="City" field={field} type="text" placeholder="Enter city" required />
+                                <FormInput size="sm" label="City" field={field} type="text" placeholder="Enter city" required />
                             )}
                         />
 
@@ -494,7 +412,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             name="state"
                             validators={{ onChange: schoolSchema.shape.state, onBlur: schoolSchema.shape.state }}
                             children={(field) => (
-                                <FormInput label="State" field={field} type="text" placeholder="Enter state" required />
+                                <FormInput size="sm" label="State" field={field} type="text" placeholder="Enter state" required />
                             )}
                         />
 
@@ -503,16 +421,16 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                             validators={{ onChange: schoolSchema.shape.address, onBlur: schoolSchema.shape.address }}
                             children={(field) => (
                                 <div className="flex flex-col gap-1">
-                                    <label className="text-sm">Address <RequiredBadge /></label>
+                                    <label className="text-xs font-medium text-black/80">Address <RequiredBadge /></label>
                                     <textarea
                                         rows={2}
                                         value={field.state.value}
                                         onChange={(e) => field.handleChange(e.target.value)}
                                         onBlur={field.handleBlur}
                                         placeholder="eg. Opposite to HP Petroleum, Near Bus Stand"
-                                        className={inputClass + " slim-scrollbar"} />
+                                        className={textareaClass + " slim-scrollbar"} />
                                     {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                                        <p className="text-xs text-red-500">{field.state.meta.errors[0]?.message}</p>
+                                        <p className="text-[11px] text-red-500">{field.state.meta.errors[0]?.message}</p>
                                     )}
                                 </div>
                             )}
@@ -521,7 +439,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                         <form.Field
                             name="landmark"
                             children={(field) => (
-                                <FormInput label="Landmark" field={field} type="text" placeholder="eg. Loni Kalbhor HP Apartments" required={false} />
+                                <FormInput size="sm" label="Landmark" field={field} type="text" placeholder="eg. Loni Kalbhor HP Apartments" required={false} />
                             )}
                         />
                     </div>
@@ -539,16 +457,16 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                     const [from = '', to = ''] = field.state.value?.split(' - ') ?? []
                                     return (
                                         <div className="flex flex-col gap-1">
-                                            <label className="text-sm">
+                                            <label className="text-xs font-medium text-black/80">
                                                 {name === 'office_hours_Mon_Fri' ? 'Monday – Friday' : 'Saturday'} <RequiredBadge />
                                             </label>
                                             <div className="flex items-center gap-2">
-                                                <input type="time" value={from} onChange={(e) => field.handleChange(`${e.target.value} - ${to}`)} onBlur={field.handleBlur} className={inputClass} />
-                                                <span className="text-sm text-black/40 shrink-0">to</span>
-                                                <input type="time" value={to} onChange={(e) => field.handleChange(`${from} - ${e.target.value}`)} onBlur={field.handleBlur} className={inputClass} />
+                                                <input type="time" value={from} onChange={(e) => field.handleChange(`${e.target.value} - ${to}`)} onBlur={field.handleBlur} className={inputClass + " tabular-nums"} />
+                                                <span className="text-xs text-black/45 shrink-0">to</span>
+                                                <input type="time" value={to} onChange={(e) => field.handleChange(`${from} - ${e.target.value}`)} onBlur={field.handleBlur} className={inputClass + " tabular-nums"} />
                                             </div>
                                             {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                                                <p className="text-xs text-red-500">{field.state.meta.errors[0]?.message}</p>
+                                                <p className="text-[11px] text-red-500">{field.state.meta.errors[0]?.message}</p>
                                             )}
                                         </div>
                                     )
@@ -558,14 +476,14 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
 
                         <div className="grid grid-cols-2 gap-5">
                             <div className="flex flex-col gap-1">
-                                <label className="text-sm">Sunday</label>
-                                <input type="text" value="Off" readOnly className={inputClass + " cursor-not-allowed text-black/40"} />
+                                <label className="text-xs font-medium text-black/80">Sunday</label>
+                                <input type="text" value="Off" readOnly className={inputClass + " cursor-not-allowed bg-neutral-50 text-black/45"} />
                             </div>
                             <form.Field
                                 name="pincode"
                                 validators={{ onChange: schoolSchema.shape.pincode, onBlur: schoolSchema.shape.pincode }}
                                 children={(field) => (
-                                    <FormInput label="Pincode" field={field} type="text" placeholder="eg. 412201" required />
+                                    <FormInput size="sm" label="Pincode" field={field} type="text" placeholder="eg. 412201" required />
                                 )}
                             />
                         </div>
@@ -578,12 +496,12 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                         <form.Field
                             name="founderName"
                             children={(field) => (
-                                <FormInput label="Founder Name" field={field} type="text" placeholder="eg. Dr. Rajesh Sharma" required={false} />
+                                <FormInput size="sm" label="Founder Name" field={field} type="text" placeholder="eg. Dr. Rajesh Sharma" required={false} />
                             )}
                         />
 
                         <div className="flex flex-col gap-1">
-                            <label className="text-sm">Boards Affiliated</label>
+                            <label className="text-xs font-medium text-black/80">Boards Affiliated</label>
                             <form.Field
                                 name="boardsAffiliated"
                                 children={(field) => (
@@ -599,7 +517,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                         </div>
 
                         <div className="md:col-span-2 flex flex-col gap-1">
-                            <label className="text-sm">Mission Statement</label>
+                            <label className="text-xs font-medium text-black/80">Mission Statement</label>
                             <form.Field
                                 name="missionStatement"
                                 children={(field) => (
@@ -609,14 +527,14 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                         onChange={(e) => field.handleChange(e.target.value)}
                                         onBlur={field.handleBlur}
                                         placeholder="eg. To nurture young minds with quality education..."
-                                        className={inputClass + " slim-scrollbar"}
+                                        className={textareaClass + " slim-scrollbar"}
                                     />
                                 )}
                             />
                         </div>
 
                         <div className="md:col-span-2 flex flex-col gap-1">
-                            <label className="text-sm">Vision Statement</label>
+                            <label className="text-xs font-medium text-black/80">Vision Statement</label>
                             <form.Field
                                 name="visionStatement"
                                 children={(field) => (
@@ -626,14 +544,14 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                                         onChange={(e) => field.handleChange(e.target.value)}
                                         onBlur={field.handleBlur}
                                         placeholder="eg. To be a centre of excellence that prepares students for a global future..."
-                                        className={inputClass + " slim-scrollbar"}
+                                        className={textareaClass + " slim-scrollbar"}
                                     />
                                 )}
                             />
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="text-sm">Core Values</label>
+                            <label className="text-xs font-medium text-black/80">Core Values</label>
                             <form.Field
                                 name="coreValues"
                                 children={(field) => (
@@ -649,7 +567,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                         </div>
 
                         <div className="flex flex-col gap-1">
-                            <label className="text-sm">Tags</label>
+                            <label className="text-xs font-medium text-black/80">Tags</label>
                             <form.Field
                                 name="tags"
                                 children={(field) => (
@@ -665,7 +583,7 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
                         </div>
 
                         <div className="md:col-span-2 flex flex-col gap-1">
-                            <label className="text-sm">Notable Alumni</label>
+                            <label className="text-xs font-medium text-black/80">Notable Alumni</label>
                             <form.Field
                                 name="notableAlumni"
                                 children={(field) => (
@@ -684,177 +602,16 @@ const AddSchoolForm = ({ mode = 'edit', schoolSlug, defaultData, initialData, is
 
                 {/* ── STEP 5: Subscription Plan & Primary School Admin (Create mode only) ── */}
                 {effectiveMode === 'create' && step === 4 && (
-                    <div className="space-y-6">
-                        <div className="p-4 rounded-xl border border-light-border bg-neutral-50/60 space-y-4">
-                            <div>
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/60">
-                                    Subscription Plan (Optional)
-                                </h3>
-                                <p className="text-[11px] text-black/50 mt-0.5">
-                                    Leave blank to automatically assign a 14-day Basic trial.
-                                </p>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="text-xs font-medium text-black/80 block mb-1">
-                                        Plan
-                                    </label>
-                                    <Select
-                                        size="sm"
-                                        value={planId}
-                                        onChange={setPlanId}
-                                        className="w-full"
-                                        placeholder="14-day Basic Trial"
-                                        options={[
-                                            { value: "", label: "14-day Basic Trial (Default)" },
-                                            ...plans.map((p) => ({ value: p.id, label: p.name }))
-                                        ]}
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-medium text-black/80 block mb-1">
-                                        Billing Period
-                                    </label>
-                                    <Select
-                                        size="sm"
-                                        value={billingPeriod}
-                                        onChange={setBillingPeriod}
-                                        disabled={!planId}
-                                        className="w-full"
-                                        options={[
-                                            { value: "MONTHLY", label: "Monthly" },
-                                            { value: "HALF_YEARLY", label: "Half-Yearly" },
-                                            { value: "ANNUALLY", label: "Annually" }
-                                        ]}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-xs font-semibold uppercase tracking-wider text-black/60">
-                                    Primary School Administrator
-                                </h3>
-                                <p className="text-[11px] text-black/50 mt-0.5">
-                                    Created in the same transaction as the school so credentials are ready immediately.
-                                </p>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="text-xs font-medium text-black/80 block mb-1">
-                                        First Name <RequiredBadge />
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={adminData.firstName}
-                                        onChange={(e) => setAdminData({ ...adminData, firstName: e.target.value })}
-                                        placeholder="e.g. Priya"
-                                        className={inputClass}
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-medium text-black/80 block mb-1">
-                                        Last Name <RequiredBadge />
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={adminData.lastName}
-                                        onChange={(e) => setAdminData({ ...adminData, lastName: e.target.value })}
-                                        placeholder="e.g. Sharma"
-                                        className={inputClass}
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-medium text-black/80 block mb-1">
-                                        Admin Login Email <RequiredBadge />
-                                    </label>
-                                    <input
-                                        type="email"
-                                        value={adminData.email}
-                                        onChange={(e) => setAdminData({ ...adminData, email: e.target.value })}
-                                        placeholder="principal@school.com"
-                                        className={inputClass}
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-medium text-black/80 block mb-1">
-                                        Phone Number <RequiredBadge />
-                                    </label>
-                                    <input
-                                        type="tel"
-                                        maxLength={10}
-                                        value={adminData.phone}
-                                        onChange={(e) => setAdminData({ ...adminData, phone: e.target.value })}
-                                        placeholder="9876543210"
-                                        className={inputClass + " tabular-nums"}
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-medium text-black/80 block mb-1">
-                                        Gender <RequiredBadge />
-                                    </label>
-                                    <Select
-                                        size="sm"
-                                        value={adminData.gender}
-                                        onChange={(val) => setAdminData({ ...adminData, gender: val })}
-                                        className="w-full"
-                                        options={[
-                                            { value: "MALE", label: "Male" },
-                                            { value: "FEMALE", label: "Female" },
-                                            { value: "OTHER", label: "Other" }
-                                        ]}
-                                    />
-                                </div>
-                                <div>
-                                    <div className="flex items-center justify-between mb-1">
-                                        <label className="text-xs font-medium text-black/80">
-                                            Temporary Password <RequiredBadge />
-                                        </label>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setAdminData({ ...adminData, password: generateTempPassword() })
-                                                setShowAdminPassword(true)
-                                            }}
-                                            className="text-[11px] font-medium text-black/65 hover:text-black inline-flex items-center gap-1 cursor-pointer"
-                                        >
-                                            <KeyRound size={11} /> Generate
-                                        </button>
-                                    </div>
-                                    <div className="relative">
-                                        <input
-                                            type={showAdminPassword ? "text" : "password"}
-                                            value={adminData.password}
-                                            onChange={(e) => setAdminData({ ...adminData, password: e.target.value })}
-                                            placeholder="Min 6 characters"
-                                            className={inputClass + " pr-10"}
-                                            required
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowAdminPassword((p) => !p)}
-                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black/45 hover:text-black cursor-pointer"
-                                        >
-                                            {showAdminPassword ? <Eye size={15} /> : <EyeOff size={15} />}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <label className="inline-flex items-center gap-2 text-xs text-black/80 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={adminData.sendWelcomeEmail}
-                                    onChange={(e) => setAdminData({ ...adminData, sendWelcomeEmail: e.target.checked })}
-                                />
-                                Send login credentials to administrator by email
-                            </label>
-                        </div>
-                    </div>
+                    <PlanAndAdminStep
+                        plans={plans}
+                        planId={planId}
+                        onPlanIdChange={setPlanId}
+                        billingPeriod={billingPeriod}
+                        onBillingPeriodChange={setBillingPeriod}
+                        adminData={adminData}
+                        onAdminDataChange={setAdminData}
+                        inputClass={inputClass}
+                    />
                 )}
 
                 {/* ── Navigation ── */}

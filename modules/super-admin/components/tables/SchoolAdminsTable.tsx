@@ -19,6 +19,7 @@ import { schoolAdminsApi } from "@/interfaces/interface";
 import { useRouter } from "next/navigation";
 import AddAdminModal from "../drawers/AddAdminModal";
 import DeleteInstituteDrawer from "../drawers/DeleteInstituteDrawer";
+import DeleteSchoolAdminDrawer from "../drawers/DeleteSchoolAdminDrawer";
 import toast from "react-hot-toast";
 import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
 
@@ -26,6 +27,13 @@ export function SchoolAdminsTable() {
     const [expandedSchool, setExpandedSchool] = useState<number | null>(null);
     const [openModal, setOpenModal] = useState(false);
     const [schoolToDelete, setSchoolToDelete] = useState<schoolAdminsApi | null>(null);
+    const [adminToDelete, setAdminToDelete] = useState<{
+        userId: string;
+        name: string;
+        email: string;
+        schoolName: string;
+        isActive: boolean;
+    } | null>(null);
     const queryClient = useQueryClient();
     const [selectedSchool, setSelectedSchool] = useState({
         schoolName: "",
@@ -90,7 +98,36 @@ export function SchoolAdminsTable() {
                 `Admin has been ${data.isActive ? "activated" : "deactivated"}!`
             );
             queryClient.invalidateQueries({ queryKey: ["getSchoolAdmis"] });
-        }
+            queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
+        },
+        onError: (err: any) =>
+            toast.error(extractApiErrorMessage(err, "Failed to update admin status."))
+    });
+
+    const softDeleteAdminMutation = useMutation({
+        mutationFn: async (userId: string) =>
+            (await ApiClient.delete(`${BASE_URL}/institute/school-admin/${userId}`)).data,
+        onSuccess: (data) => {
+            toast.success(data?.message || "School admin deactivated.");
+            setAdminToDelete(null);
+            queryClient.invalidateQueries({ queryKey: ["getSchoolAdmis"] });
+            queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
+        },
+        onError: (err: any) =>
+            toast.error(extractApiErrorMessage(err, "Failed to deactivate school admin."))
+    });
+
+    const hardDeleteAdminMutation = useMutation({
+        mutationFn: async (userId: string) =>
+            (await ApiClient.delete(`${BASE_URL}/institute/school-admin/${userId}/hard`)).data,
+        onSuccess: (data) => {
+            toast.success(data?.message || "School admin permanently deleted.");
+            setAdminToDelete(null);
+            queryClient.invalidateQueries({ queryKey: ["getSchoolAdmis"] });
+            queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
+        },
+        onError: (err: any) =>
+            toast.error(extractApiErrorMessage(err, "Failed to delete school admin."))
     });
 
     const handleUpdateUserStatus = (data: {
@@ -348,18 +385,36 @@ export function SchoolAdminsTable() {
                                         )}
                                     </td>
                                     <td className="px-3 py-2.5 text-right">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleUpdateUserStatus({
-                                                    userId: admin.userId,
-                                                    isActive: !admin.isActive
-                                                })
-                                            }
-                                            className="px-2.5 py-1 rounded-md border border-light-border bg-white text-[11px] font-semibold hover:bg-neutral-100 hover:text-black text-black/70 cursor-pointer transition-all"
-                                        >
-                                            {admin.isActive ? "Deactivate" : "Activate"}
-                                        </button>
+                                        <div className="inline-flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleUpdateUserStatus({
+                                                        userId: admin.userId,
+                                                        isActive: !admin.isActive
+                                                    })
+                                                }
+                                                className="px-2.5 py-1 rounded-md border border-light-border bg-white text-[11px] font-semibold hover:bg-neutral-100 hover:text-black text-black/70 cursor-pointer transition-all"
+                                            >
+                                                {admin.isActive ? "Deactivate" : "Activate"}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setAdminToDelete({
+                                                        userId: admin.userId,
+                                                        name: `${admin.firstName} ${admin.lastName}`.trim(),
+                                                        email: admin.email,
+                                                        schoolName: school.schoolName,
+                                                        isActive: admin.isActive
+                                                    })
+                                                }
+                                                title={admin.isActive ? "Deactivate / Remove Admin" : "Delete Permanently"}
+                                                className="p-1.5 rounded-md border border-light-border bg-white text-rose-600 hover:bg-rose-50 cursor-pointer transition-all"
+                                            >
+                                                <Trash2 size={12} />
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
@@ -442,6 +497,19 @@ export function SchoolAdminsTable() {
                     onConfirmSoftDelete={() => softDeleteSchoolMutation.mutate(schoolToDelete.schoolSlug)}
                     onConfirmHardDelete={() => hardDeleteSchoolMutation.mutate(schoolToDelete.schoolSlug)}
                     isPending={softDeleteSchoolMutation.isPending || hardDeleteSchoolMutation.isPending}
+                />
+            )}
+            {adminToDelete && (
+                <DeleteSchoolAdminDrawer
+                    isOpen={Boolean(adminToDelete)}
+                    adminName={adminToDelete.name}
+                    adminEmail={adminToDelete.email}
+                    schoolName={adminToDelete.schoolName}
+                    isActive={adminToDelete.isActive}
+                    isPending={softDeleteAdminMutation.isPending || hardDeleteAdminMutation.isPending}
+                    onClose={() => setAdminToDelete(null)}
+                    onConfirmSoftDelete={() => softDeleteAdminMutation.mutate(adminToDelete.userId)}
+                    onConfirmHardDelete={() => hardDeleteAdminMutation.mutate(adminToDelete.userId)}
                 />
             )}
         </>

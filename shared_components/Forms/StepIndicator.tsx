@@ -1,50 +1,86 @@
-import { Check } from "lucide-react"
+"use client";
 
-interface Step { label: string }
-interface StepIndicatorProps { steps: Step[]; current: number }
+import { Check } from "lucide-react";
 
-const StepIndicator = ({ steps, current }: StepIndicatorProps) => (
-    <div className="relative flex items-center justify-between">
+interface Step {
+    label: string;
+}
 
-        {/* Single full-width track line */}
-        <div
-            className="absolute h-px bg-neutral-200"
-            style={{ top: '14px', left: '14px', right: '25px' }}
-        />
+interface StepIndicatorProps {
+    steps: Step[];
+    current: number;
+    onStepClick?: (index: number) => void;
+}
 
-        {/* Progress fill line */}
-        <div
-            className="absolute h-px bg-black/30 transition-all duration-300"
-            style={{
-                top: '14px',
-                left: '14px',
-                width: current === 0
-                    ? '0%'
-                    : `calc(${(current / (steps.length - 1)) * 100}% - 40px)`,
-            }}
-        />
+const StepIndicator = ({ steps, current, onStepClick }: StepIndicatorProps) => {
+    const interactive = typeof onStepClick === "function";
 
-        {/* Circles + labels */}
-        {steps.map((step, i) => {
-            const done = i < current
-            const active = i === current
-            return (
-                <div key={i} className="relative z-10 flex flex-col items-center gap-2">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium border transition-all duration-200
-                        ${done || active
-                            ? 'bg-black border-black text-white'
-                            : 'bg-white border-neutral-300 text-neutral-400'
-                        }`}>
-                        {done ? <Check size={13} strokeWidth={2.5} /> : i + 1}
-                    </div>
-                    <span className={`text-xs whitespace-nowrap font-normal transition-colors
-                        ${i <= current ? 'text-black' : 'text-neutral-400'}`}>
-                        {step.label}
-                    </span>
-                </div>
-            )
-        })}
-    </div>
-)
+    return (
+        <nav aria-label="Form steps" className="w-full overflow-x-auto py-1.5 px-1.5">
+            <ol className="flex items-start min-w-max sm:min-w-0 w-full">
+                {steps.map((step, i) => {
+                    const done = i < current;
+                    const active = i === current;
+                    const isLast = i === steps.length - 1;
 
-export default StepIndicator
+                    return (
+                        <li
+                            key={step.label}
+                            className={`flex items-start ${isLast ? "flex-none" : "flex-1"}`}
+                        >
+                            <button
+                                type="button"
+                                disabled={!interactive}
+                                aria-current={active ? "step" : undefined}
+                                onClick={() => onStepClick?.(i)}
+                                className={`group flex flex-col items-center gap-2 shrink-0 focus:outline-none ${
+                                    interactive ? "cursor-pointer" : "cursor-default"
+                                }`}
+                            >
+                                <span
+                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold border transition-all duration-200 tabular-nums ${
+                                        active
+                                            ? "bg-black border-black text-white ring-4 ring-black/10"
+                                            : done
+                                              ? "bg-black border-black text-white group-hover:bg-neutral-800"
+                                              : `bg-white border-neutral-300 text-neutral-500 ${
+                                                    interactive
+                                                        ? "group-hover:border-black/60 group-hover:text-black"
+                                                        : ""
+                                                }`
+                                    }`}
+                                >
+                                    {done ? <Check size={13} strokeWidth={2.5} /> : i + 1}
+                                </span>
+                                <span
+                                    className={`text-xs whitespace-nowrap transition-colors ${
+                                        active
+                                            ? "font-semibold text-black"
+                                            : done
+                                              ? "font-medium text-black/80 group-hover:text-black"
+                                              : `font-normal text-black/45 ${
+                                                    interactive ? "group-hover:text-black/80" : ""
+                                                }`
+                                    }`}
+                                >
+                                    {step.label}
+                                </span>
+                            </button>
+
+                            {!isLast && (
+                                <div
+                                    aria-hidden="true"
+                                    className={`h-px flex-1 mx-2 sm:mx-3 mt-3.5 transition-colors duration-300 ${
+                                        i < current ? "bg-black" : "bg-neutral-200"
+                                    }`}
+                                />
+                            )}
+                        </li>
+                    );
+                })}
+            </ol>
+        </nav>
+    );
+};
+
+export default StepIndicator;
