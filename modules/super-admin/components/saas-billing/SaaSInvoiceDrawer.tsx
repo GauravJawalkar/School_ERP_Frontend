@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { X, FileText, Info } from "lucide-react";
 import { Select } from "@/shared_components/Commons/Select";
+import toast from "react-hot-toast";
 
 interface SaaSInvoiceDrawerProps {
     isOpen: boolean;
@@ -53,7 +54,7 @@ export default function SaaSInvoiceDrawer({
         e.preventDefault();
         
         if (!schoolName || !schoolSlug) {
-            alert("Please complete the required Client details.");
+            toast.error("Please complete the required client details.");
             return;
         }
 

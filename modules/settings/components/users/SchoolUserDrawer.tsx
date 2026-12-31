@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { X, UserPlus, Info } from "lucide-react";
 import { Select } from "@/shared_components/Commons/Select";
+import toast from "react-hot-toast";
 
 interface SchoolUserDrawerProps {
     isOpen: boolean;
@@ -81,7 +82,7 @@ export default function SchoolUserDrawer({
 
         // Safe validations
         if (!firstName || !lastName || !email || !phone || !password || !designation || !bankName || !bankAccNo || !bankIFSC) {
-            alert("Please fill all required fields in the form.");
+            toast.error("Please fill in all required fields.");
             return;
         }
 

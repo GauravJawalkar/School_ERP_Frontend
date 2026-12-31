@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { ShieldCheck, KeyRound, Plus, Lock, Loader2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { notify } from "@/shared_components/Commons/AppToaster";
 import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
 
 import RoleCard from "../components/RoleCard";
@@ -62,10 +63,11 @@ export default function RolesDashboard() {
 
     const handleTogglePermission = (permissionSlug: string) => {
         if (selectedRole.isSystemRole && !isSuperAdmin) {
-            toast.error("Default system roles are locked. Please provision a Custom Role to customize scopes.", {
-                icon: "🔒",
-                duration: 4000
-            });
+            notify.locked(
+                "System role locked",
+                "Provision a custom role to customize permission scopes.",
+                4000
+            );
             return;
         }
 
