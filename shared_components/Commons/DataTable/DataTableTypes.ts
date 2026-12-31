@@ -53,6 +53,22 @@ export interface PaginationConfig {
     initialPage?: number;
 }
 
+export interface ServerSideTableConfig {
+    enabled?: boolean;
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+    searchQuery?: string;
+    isFetching?: boolean;
+    pageSizeOptions?: number[];
+    onPageChange: (page: number) => void;
+    onPageSizeChange: (pageSize: number) => void;
+    onSearchChange?: (query: string) => void;
+    onFilterChange?: (filter: string) => void;
+    onResetFilters?: () => void;
+}
+
 export interface PrimaryActionConfig {
     label: string;
     icon?: ReactNode;
@@ -116,6 +132,9 @@ export interface DataTableProps<T> {
 
     // Pagination
     pagination?: PaginationConfig | false;
+
+    // Server-side pagination, search, and filtering (opt-in; skips client slicing/filtering)
+    serverSide?: ServerSideTableConfig;
 
     // Expandable / Nested Rows
     renderSubRow?: (row: T) => ReactNode;

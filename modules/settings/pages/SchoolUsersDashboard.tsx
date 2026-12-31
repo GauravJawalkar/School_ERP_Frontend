@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
@@ -21,6 +22,11 @@ export default function SchoolUsersDashboard() {
     const queryClient = useQueryClient();
     const { isSuperAdmin } = usePermission();
     const [selectedSchoolSlug, setSelectedSchoolSlug] = useState<string>("");
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+    const [roleFilter, setRoleFilter] = useState("ALL");
 
     // Query: Fetch All Schools (Super Admin Only)
     const { data: schools = [] } = useQuery({
@@ -39,29 +45,42 @@ export default function SchoolUsersDashboard() {
         }
     }, [schools, isSuperAdmin, selectedSchoolSlug]);
 
-    // Query: Fetch All Institute Staff & Users
-    const fetchSchoolUsers = async (): Promise<SystemUser[]> => {
-        let url = `${BASE_URL}/admin/directory`;
-        const params = new URLSearchParams();
+    // Query: Fetch Institute Users (server-side paginated & searchable)
+    const fetchSchoolUsers = async () => {
+        const params: Record<string, any> = {
+            page,
+            limit: pageSize
+        };
 
         if (isSuperAdmin && selectedSchoolSlug) {
             const currentSchool = schools.find((s: any) => s.schoolSlug === selectedSchoolSlug);
             if (currentSchool) {
-                params.append("instituteId", currentSchool.schoolId.toString());
+                params.instituteId = currentSchool.schoolId;
             }
         }
+        if (debouncedSearch) params.search = debouncedSearch;
+        if (roleFilter !== "ALL") params.role = roleFilter;
 
-        const queryString = params.toString();
-        const finalUrl = queryString ? `${url}?${queryString}` : url;
-        const response = await ApiClient.get(finalUrl);
-        return response.data?.data || [];
+        const response = await ApiClient.get(`${BASE_URL}/admin/directory`, { params });
+        return {
+            data: (response.data?.data || []) as SystemUser[],
+            pagination: response.data?.pagination || {
+                total: (response.data?.data || []).length,
+                page,
+                limit: pageSize,
+                totalPages: 1
+            }
+        };
     };
 
-    const { data: users = [], isLoading, isRefetching, refetch } = useQuery({
-        queryKey: ["getSchoolUsers", selectedSchoolSlug],
+    const { data: usersRes, isLoading, isFetching, isRefetching, refetch } = useQuery({
+        queryKey: ["getSchoolUsers", selectedSchoolSlug, page, pageSize, debouncedSearch, roleFilter],
         queryFn: fetchSchoolUsers,
-        refetchOnWindowFocus: false,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false
     });
+    const users = usersRes?.data || [];
+    const usersPagination = usersRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     // Mutation: Create New Staff Credentials
     const createStaffMutation = useMutation({
@@ -85,22 +104,10 @@ export default function SchoolUsersDashboard() {
             const response = await ApiClient.patch(`${BASE_URL}/institute/updateUserStatus`, payload);
             return response.data;
         },
-        onMutate: async (variables) => {
+        onMutate: async () => {
             await queryClient.cancelQueries({ queryKey: ["getSchoolUsers"] });
-            const previousUsers = queryClient.getQueryData<SystemUser[]>(["getSchoolUsers", selectedSchoolSlug]);
-
-            if (previousUsers) {
-                queryClient.setQueryData<SystemUser[]>(["getSchoolUsers", selectedSchoolSlug], (old) => {
-                    if (!old) return [];
-                    return old.map(u => u.userId === variables.userId ? { ...u, isActive: variables.isActive } : u);
-                });
-            }
-            return { previousUsers };
         },
-        onError: (err, variables, context: any) => {
-            if (context?.previousUsers) {
-                queryClient.setQueryData(["getSchoolUsers", selectedSchoolSlug], context.previousUsers);
-            }
+        onError: () => {
             toast.error("Failed to update user login state.");
         },
         onSettled: () => {
@@ -192,6 +199,34 @@ export default function SchoolUsersDashboard() {
                     <SchoolUsersTable
                         users={users}
                         onToggleActive={handleToggleActive}
+                        activeRole={roleFilter}
+                        serverSide={{
+                            enabled: true,
+                            page: usersPagination.page,
+                            pageSize: usersPagination.limit,
+                            totalItems: usersPagination.total,
+                            totalPages: usersPagination.totalPages,
+                            searchQuery,
+                            isFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearchQuery(val);
+                                setPage(1);
+                            },
+                            onFilterChange: (val) => {
+                                setRoleFilter(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearchQuery("");
+                                setRoleFilter("ALL");
+                                setPage(1);
+                            }
+                        }}
                     />
                 </>
             )}

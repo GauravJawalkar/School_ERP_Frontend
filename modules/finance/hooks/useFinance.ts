@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { financeService } from "../api/finance.service";
@@ -78,6 +78,7 @@ export function useInvoices(params: {
         queryFn: () => financeService.listInvoices(params),
         enabled: Boolean(params.instituteId),
         staleTime: 15_000,
+        placeholderData: keepPreviousData,
         refetchOnWindowFocus: false
     });
 }
@@ -98,12 +99,15 @@ export function useDefaulters(params: {
     academicYearId?: number;
     search?: string;
     minOverdueDays?: number;
+    page?: number;
+    limit?: number;
 }) {
     return useQuery({
         queryKey: financeKeys.defaulters(params),
         queryFn: () => financeService.getDefaulters(params),
         enabled: Boolean(params.instituteId),
         staleTime: 20_000,
+        placeholderData: keepPreviousData,
         refetchOnWindowFocus: false
     });
 }

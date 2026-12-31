@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { IndianRupee, Phone } from "lucide-react";
-import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 import { usePermission } from "@/hooks/usePermission";
 import type { Action } from "@/interfaces/interface";
 import type { DefaulterRecord } from "../types/finance.types";
@@ -13,11 +13,15 @@ import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 interface DefaultersTableProps {
     defaulters: DefaulterRecord[];
     isLoading?: boolean;
+    serverSide?: ServerSideTableConfig;
+    toolbarExtra?: React.ReactNode;
 }
 
 export default function DefaultersTable({
     defaulters,
-    isLoading = false
+    isLoading = false,
+    serverSide,
+    toolbarExtra
 }: DefaultersTableProps) {
     const router = useRouter();
     const { can } = usePermission();
@@ -145,6 +149,9 @@ export default function DefaultersTable({
             columns={columns}
             isLoading={isLoading}
             getRowId={(row) => `def-${row.studentId}`}
+            searchPlaceholder="Search student, parent, phone, or invoice..."
+            toolbarExtra={toolbarExtra}
+            serverSide={serverSide}
             actions={canCollect ? (row) => getRowActions(row) : undefined}
             emptyState={{ title: "No fee defaulters found. All invoices are cleared!" }}
         />

@@ -16,6 +16,7 @@ import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
 import { DataTableStatusBadge } from "@/shared_components/Commons/DataTable/DataTableStatusBadge";
 import { useFinanceSchoolContext } from "../hooks/useFinanceSchoolContext";
+import { useDebounce } from "@/hooks/useDebounce";
 import {
     useFinanceMutations,
     useInstallments,
@@ -64,14 +65,12 @@ function CollectFeesContent() {
         }
     }, [initialStudentId]);
 
-    // Recent invoices filter state (when no student is selected)
+    // Recent invoices server-side pagination & filter state (when no student is selected)
     const [statusFilter, setStatusFilter] = useState("ALL");
     const [searchFilter, setSearchFilter] = useState("");
-    const [debouncedSearch, setDebouncedSearch] = useState("");
-    useEffect(() => {
-        const t = setTimeout(() => setDebouncedSearch(searchFilter.trim()), 300);
-        return () => clearTimeout(t);
-    }, [searchFilter]);
+    const debouncedSearch = useDebounce(searchFilter.trim(), 300);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
 
     // Action drawers / modals
     const [collectInvoice, setCollectInvoice] = useState<InvoiceRecord | null>(null);
@@ -88,12 +87,23 @@ function CollectFeesContent() {
     const effectiveInstId = studentOverview?.student.instituteId || activeSchoolId;
 
     const { data: installments = [] } = useInstallments({ instituteId: effectiveInstId });
-    const { data: invoicesRes, isLoading: invoicesLoading } = useInvoices({
+    const {
+        data: invoicesRes,
+        isLoading: invoicesLoading,
+        isFetching: invoicesFetching
+    } = useInvoices({
         instituteId: activeSchoolId,
         status: statusFilter,
         search: debouncedSearch || undefined,
-        limit: 25
+        page,
+        limit: pageSize
     });
+    const invoicePagination = invoicesRes?.pagination || {
+        total: 0,
+        page,
+        limit: pageSize,
+        totalPages: 1
+    };
 
     const { assignFees, generateInvoice } = useFinanceMutations();
 
@@ -166,6 +176,7 @@ function CollectFeesContent() {
                     <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <StudentFeeLookup
                             instituteId={activeSchoolId}
+                            selectedStudentId={selectedStudentId}
                             onSelectStudent={(id) => setSelectedStudentId(id)}
                             disabled={!activeSchoolId}
                         />
@@ -432,33 +443,51 @@ function CollectFeesContent() {
                     ) : (
                         /* All Recent Invoices View */
                         <div className="space-y-4">
-                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h2 className="text-sm font-bold text-black">
-                                    Recent Invoices
-                                </h2>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <input
-                                        type="text"
-                                        value={searchFilter}
-                                        onChange={(e) => setSearchFilter(e.target.value)}
-                                        placeholder="Filter by invoice or student..."
-                                        className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs w-56"
-                                    />
-                                    <Select
-                                        size="sm"
-                                        value={statusFilter}
-                                        onChange={setStatusFilter}
-                                        options={[
-                                            ...INVOICE_STATUS_FILTER_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
-                                        ]}
-                                    />
-                                </div>
-                            </div>
+                            <h2 className="text-sm font-bold text-black">
+                                Recent Invoices
+                            </h2>
 
                             <InvoicesTable
                                 invoices={invoicesRes?.data || []}
                                 isLoading={invoicesLoading}
                                 showStudentColumn
+                                searchPlaceholder="Search invoice #, student, or installment..."
+                                toolbarExtra={
+                                    <Select
+                                        size="sm"
+                                        value={statusFilter}
+                                        onChange={(val) => {
+                                            setStatusFilter(val);
+                                            setPage(1);
+                                        }}
+                                        options={[
+                                            ...INVOICE_STATUS_FILTER_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
+                                        ]}
+                                    />
+                                }
+                                serverSide={{
+                                    enabled: true,
+                                    page: invoicePagination.page,
+                                    pageSize: invoicePagination.limit,
+                                    totalItems: invoicePagination.total,
+                                    totalPages: invoicePagination.totalPages,
+                                    searchQuery: searchFilter,
+                                    isFetching: invoicesFetching,
+                                    onPageChange: setPage,
+                                    onPageSizeChange: (newSize) => {
+                                        setPageSize(newSize);
+                                        setPage(1);
+                                    },
+                                    onSearchChange: (val) => {
+                                        setSearchFilter(val);
+                                        setPage(1);
+                                    },
+                                    onResetFilters: () => {
+                                        setSearchFilter("");
+                                        setStatusFilter("ALL");
+                                        setPage(1);
+                                    }
+                                }}
                                 onCollect={(inv) => setCollectInvoice(inv)}
                                 onWaive={(inv) => setWaiverInvoice(inv)}
                             />

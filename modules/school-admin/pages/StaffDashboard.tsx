@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
@@ -29,6 +30,13 @@ export default function StaffDashboard() {
     // Selected states
     const [selectedSchoolSlug, setSelectedSchoolSlug] = useState<string>("");
     const [selectedSchoolId, setSelectedSchoolId] = useState<number | undefined>(undefined);
+
+    // Server-side table state
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+    const [roleFilter, setRoleFilter] = useState("ALL");
 
     // Slide-over Drawer States
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -59,24 +67,39 @@ export default function StaffDashboard() {
         }
     });
 
-    // 3. Query: Fetch Staff Members list
+    // 3. Query: Fetch Staff Members list (server-side paginated & searchable)
     const {
-        data: staffList = [],
+        data: staffRes,
         isLoading: isStaffLoading,
+        isFetching: isStaffFetching,
         isRefetching: isStaffRefetching,
         refetch: refetchStaff
     } = useQuery({
-        queryKey: ["getStaffList", selectedSchoolId],
+        queryKey: ["getStaffList", selectedSchoolId, page, pageSize, debouncedSearch, roleFilter],
         queryFn: async () => {
-            let url = `${BASE_URL}/admin/staff`;
-            if (isSuperAdmin && selectedSchoolId) {
-                url += `?instituteId=${selectedSchoolId}`;
-            }
-            const response = await ApiClient.get(url);
-            return response.data?.data || [];
+            const params: Record<string, any> = {
+                page,
+                limit: pageSize
+            };
+            if (isSuperAdmin && selectedSchoolId) params.instituteId = selectedSchoolId;
+            if (debouncedSearch) params.search = debouncedSearch;
+            if (roleFilter !== "ALL") params.role = roleFilter;
+            const response = await ApiClient.get(`${BASE_URL}/admin/staff`, { params });
+            return {
+                data: response.data?.data || [],
+                pagination: response.data?.pagination || {
+                    total: (response.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: isSuperAdmin ? !!selectedSchoolId : true
     });
+    const staffList = staffRes?.data || [];
+    const staffPagination = staffRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     // Mutation: Create New Staff Credentials
     const createStaffMutation = useMutation({
@@ -270,6 +293,34 @@ export default function StaffDashboard() {
                         onEdit={handleOpenEdit}
                         onDelete={handleDeleteStaff}
                         onToggleStatus={handleToggleStatus}
+                        activeRole={roleFilter}
+                        serverSide={{
+                            enabled: true,
+                            page: staffPagination.page,
+                            pageSize: staffPagination.limit,
+                            totalItems: staffPagination.total,
+                            totalPages: staffPagination.totalPages,
+                            searchQuery,
+                            isFetching: isStaffFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearchQuery(val);
+                                setPage(1);
+                            },
+                            onFilterChange: (val) => {
+                                setRoleFilter(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearchQuery("");
+                                setRoleFilter("ALL");
+                                setPage(1);
+                            }
+                        }}
                     />
                 )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { studentsService } from "../api/students.service";
@@ -19,6 +19,7 @@ export function useStudentsList(filters: StudentFilters, enabled = true) {
         queryFn: () => studentsService.list(filters),
         enabled,
         staleTime: 30_000,
+        placeholderData: keepPreviousData,
         refetchOnWindowFocus: false
     });
 }

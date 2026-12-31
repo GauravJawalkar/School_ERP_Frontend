@@ -25,9 +25,31 @@ export const examsService = {
         academicYearId?: number;
         status?: ExamStatus;
         search?: string;
+        all?: "true";
     }): Promise<ExamRecord[]> {
-        const res = await ApiClient.get(EXAMS_URL, { params });
+        const res = await ApiClient.get(EXAMS_URL, {
+            params: { all: "true", ...params }
+        });
         return res.data?.data || [];
+    },
+    async listExamsPage(params: {
+        instituteId?: number;
+        academicYearId?: number;
+        status?: ExamStatus;
+        search?: string;
+        page?: number;
+        limit?: number;
+    }) {
+        const res = await ApiClient.get(EXAMS_URL, { params });
+        return {
+            data: (res.data?.data || []) as ExamRecord[],
+            pagination: res.data?.pagination || {
+                total: (res.data?.data || []).length,
+                page: params.page || 1,
+                limit: params.limit || 15,
+                totalPages: 1
+            }
+        };
     },
     async createExam(payload: {
         instituteId?: number;

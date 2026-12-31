@@ -56,7 +56,14 @@ export function Select({
     emptyText = "No options found",
     onBlur,
     allowEmptyOption = false,
-    emptyOptionLabel
+    emptyOptionLabel,
+    onSearchChange,
+    searchValue,
+    isSearching = false,
+    hasMore = false,
+    isLoadingMore = false,
+    onLoadMore,
+    selectedOption: selectedOptionOverride = null
 }: SelectProps) {
     const reactId = useId();
     const controlId = id || `select-${reactId}`;
@@ -64,7 +71,7 @@ export function Select({
 
     const [open, setOpen] = useState(false);
     const [mounted, setMounted] = useState(false);
-    const [query, setQuery] = useState("");
+    const [internalQuery, setInternalQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(-1);
     const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
 
@@ -72,6 +79,18 @@ export function Select({
     const menuRef = useRef<HTMLDivElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
+    const sentinelRef = useRef<HTMLDivElement>(null);
+
+    const isRemoteSearch = typeof onSearchChange === "function";
+    const query = isRemoteSearch ? (searchValue ?? internalQuery) : internalQuery;
+
+    const updateQuery = useCallback(
+        (next: string) => {
+            setInternalQuery(next);
+            if (isRemoteSearch) onSearchChange(next);
+        },
+        [isRemoteSearch, onSearchChange]
+    );
 
     useEffect(() => {
         setMounted(true);
@@ -98,21 +117,31 @@ export function Select({
     }, [options, allowEmptyOption, emptyOptionLabel, placeholder]);
 
     const showSearch =
-        searchable !== undefined ? searchable : options.length >= AUTO_SEARCH_THRESHOLD;
+        isRemoteSearch ||
+        (searchable !== undefined ? searchable : options.length >= AUTO_SEARCH_THRESHOLD);
 
-    const selectedOption = useMemo(
-        () => normalizedOptions.find((o) => o.value === stringValue) || null,
-        [normalizedOptions, stringValue]
-    );
+    const selectedOption = useMemo(() => {
+        const matched = normalizedOptions.find((o) => o.value === stringValue);
+        if (matched) return matched;
+        if (
+            selectedOptionOverride &&
+            String(selectedOptionOverride.value ?? "") === stringValue
+        ) {
+            return selectedOptionOverride;
+        }
+        return null;
+    }, [normalizedOptions, stringValue, selectedOptionOverride]);
 
     const filteredOptions = useMemo(() => {
+        // Remote search mode relies on the backend API for global filtering
+        if (isRemoteSearch) return normalizedOptions;
         const trimmed = query.trim().toLowerCase();
         if (!trimmed) return normalizedOptions;
         return normalizedOptions.filter((opt) => {
             const haystack = `${opt.label} ${opt.description || ""} ${opt.group || ""} ${opt.searchText || ""}`.toLowerCase();
             return haystack.includes(trimmed);
         });
-    }, [normalizedOptions, query]);
+    }, [normalizedOptions, query, isRemoteSearch]);
 
     // Group options while keeping flat index mapping for keyboard nav
     const groupedEntries = useMemo(() => {
@@ -157,12 +186,12 @@ export function Select({
     const closeMenu = useCallback(
         (restoreFocus = false) => {
             setOpen(false);
-            setQuery("");
+            updateQuery("");
             setActiveIndex(-1);
             if (restoreFocus) triggerRef.current?.focus();
             onBlur?.();
         },
-        [onBlur]
+        [onBlur, updateQuery]
     );
 
     const openMenu = useCallback(() => {
@@ -244,6 +273,36 @@ export function Select({
         const el = listRef.current.querySelector<HTMLElement>(`[data-opt-idx="${activeIndex}"]`);
         el?.scrollIntoView({ block: "nearest" });
     }, [open, activeIndex]);
+
+    // Auto-fetch next page when scrolling to the bottom of the dropdown list
+    useEffect(() => {
+        if (!open || !hasMore || !onLoadMore || isLoadingMore) return;
+        const root = listRef.current;
+        const target = sentinelRef.current;
+        if (!root || !target || typeof IntersectionObserver === "undefined") return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    onLoadMore();
+                }
+            },
+            { root, rootMargin: "48px", threshold: 0.1 }
+        );
+        observer.observe(target);
+        return () => observer.disconnect();
+    }, [open, hasMore, onLoadMore, isLoadingMore, filteredOptions.length]);
+
+    const handleListScroll = useCallback(
+        (e: React.UIEvent<HTMLDivElement>) => {
+            if (!hasMore || !onLoadMore || isLoadingMore) return;
+            const el = e.currentTarget;
+            if (el.scrollHeight - el.scrollTop - el.clientHeight < 48) {
+                onLoadMore();
+            }
+        },
+        [hasMore, onLoadMore, isLoadingMore]
+    );
 
     const moveActive = (delta: 1 | -1) => {
         if (filteredOptions.length === 0) return;
@@ -391,24 +450,29 @@ export function Select({
                                         type="text"
                                         value={query}
                                         onChange={(e) => {
-                                            setQuery(e.target.value);
+                                            updateQuery(e.target.value);
                                             setActiveIndex(0);
                                         }}
                                         placeholder={searchPlaceholder}
                                         className="w-full h-8 pl-8 pr-7 rounded-md border border-light-border bg-neutral-50/70 text-xs text-black placeholder:text-black/40 outline-none focus:bg-white focus:border-black/40"
                                     />
-                                    {query && (
+                                    {isSearching ? (
+                                        <Loader2
+                                            size={12}
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black/45 animate-spin pointer-events-none"
+                                        />
+                                    ) : query ? (
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                setQuery("");
+                                                updateQuery("");
                                                 searchInputRef.current?.focus();
                                             }}
                                             className="absolute right-2 top-1/2 -translate-y-1/2 text-black/40 hover:text-black cursor-pointer"
                                         >
                                             <X size={12} />
                                         </button>
-                                    )}
+                                    ) : null}
                                 </div>
                             </div>
                         )}
@@ -417,11 +481,12 @@ export function Select({
                             ref={listRef}
                             id={listboxId}
                             role="listbox"
+                            onScroll={handleListScroll}
                             className="p-1.5 overflow-y-auto slim-scrollbar flex-1"
                         >
                             {filteredOptions.length === 0 ? (
                                 <div className="py-6 px-3 text-center text-xs text-black/45">
-                                    {emptyText}
+                                    {isSearching ? "Searching..." : emptyText}
                                 </div>
                             ) : (
                                 groupedEntries.map(({ group, items }) => (
@@ -493,6 +558,23 @@ export function Select({
                                         })}
                                     </div>
                                 ))
+                            )}
+
+                            {/* Infinite-scroll sentinel / loading footer */}
+                            {hasMore && (
+                                <div
+                                    ref={sentinelRef}
+                                    className="py-2 px-2 text-center text-[11px] text-black/45 flex items-center justify-center gap-1.5"
+                                >
+                                    {isLoadingMore ? (
+                                        <>
+                                            <Loader2 size={12} className="animate-spin text-black/45" />
+                                            <span>Loading more...</span>
+                                        </>
+                                    ) : (
+                                        <span>Scroll for more</span>
+                                    )}
+                                </div>
                             )}
                         </div>
                     </div>,

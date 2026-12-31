@@ -16,7 +16,7 @@ import {
 import { School, Action } from "@/interfaces/interface";
 import SaaSContractDrawer from "../saas-subscriptions/SaaSContractDrawer";
 import SaaSQuotaOverrideDrawer from "../drawers/SaaSQuotaOverrideDrawer";
-import { DataTable, DataTableColumn, FilterTabOption } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, FilterTabOption, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 import {
     formatBillingCycle,
     formatCurrencyAmount,
@@ -47,6 +47,8 @@ interface SaaSInstitutesTableProps {
     }) => Promise<any>;
     isUpdatingPlanLimits?: boolean;
     onUpdateStatus: (schoolSlug: string, newStatus: string) => void;
+    activeStatus?: string;
+    serverSide?: ServerSideTableConfig;
 }
 
 const STATUS_TABS: FilterTabOption<School>[] = [
@@ -98,7 +100,9 @@ export default function SaaSInstitutesTable({
     onAssignSubscription,
     onUpdatePlanLimits,
     isUpdatingPlanLimits = false,
-    onUpdateStatus
+    onUpdateStatus,
+    activeStatus,
+    serverSide
 }: SaaSInstitutesTableProps) {
     const router = useRouter();
     const [contractTarget, setContractTarget] = useState<School | null>(null);
@@ -354,6 +358,8 @@ export default function SaaSInstitutesTable({
                 searchPlaceholder="Search schools, subdomains or plans..."
                 searchKeys={["schoolName", "schoolSlug", "planName"]}
                 filterTabs={STATUS_TABS}
+                activeFilter={activeStatus}
+                serverSide={serverSide}
                 filterFn={(row, activeFilter) => {
                     const status = (row.schoolStatus || row.status || "").toUpperCase();
                     if (activeFilter === "ACTIVE") return status === "ACTIVE";

@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { Edit, CheckCircle2, XCircle, ShieldAlert } from "lucide-react";
 import { Action } from "@/interfaces/interface";
 import { usePermission } from "@/hooks/usePermission";
-import { DataTable, DataTableColumn, FilterTabOption } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, FilterTabOption, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 
 interface Teacher {
     userId: string;
@@ -33,6 +33,8 @@ interface TeachersTableProps {
     teachers: Teacher[];
     onEdit: (teacher: Teacher) => void;
     onToggleStatus: (userId: string) => void;
+    activeType?: string;
+    serverSide?: ServerSideTableConfig;
 }
 
 const TEACHER_FILTERS: FilterTabOption<Teacher>[] = [
@@ -52,7 +54,9 @@ const TEACHER_FILTERS: FilterTabOption<Teacher>[] = [
 export default function TeachersTable({
     teachers = [],
     onEdit,
-    onToggleStatus
+    onToggleStatus,
+    activeType,
+    serverSide
 }: TeachersTableProps) {
     const { can } = usePermission();
     const canUpdate = can("teacher.update");
@@ -250,6 +254,8 @@ export default function TeachersTable({
                 )
             }
             filterTabs={TEACHER_FILTERS}
+            activeFilter={activeType}
+            serverSide={serverSide}
             actions={canUpdate ? getRowActions : undefined}
             footerText="Institute HR Office"
             emptyState={{

@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { Building2, Bus, Plus, Pencil, Trash2, UserPlus, Download } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import toast from "react-hot-toast";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
@@ -52,6 +53,10 @@ function TransportContent() {
     const [showRouteDrawer, setShowRouteDrawer] = useState(false);
     const [editingRoute, setEditingRoute] = useState<TransportRoute | null>(null);
     const [showAssignDrawer, setShowAssignDrawer] = useState(false);
+    const [assignPage, setAssignPage] = useState(1);
+    const [assignPageSize, setAssignPageSize] = useState(15);
+    const [assignSearch, setAssignSearch] = useState("");
+    const debouncedAssignSearch = useDebounce(assignSearch.trim(), 300);
 
     const params = isSuperAdmin && activeSchoolId ? { instituteId: activeSchoolId } : {};
 
@@ -71,16 +76,38 @@ function TransportContent() {
         refetchOnWindowFocus: false
     });
 
-    const { data: assignments = [], isLoading: assignmentsLoading } = useQuery<
-        TransportAssignment[]
-    >({
-        queryKey: ["transport", "assignments", activeSchoolId],
-        queryFn: async () =>
-            (await ApiClient.get(`${BASE_URL}/transport/assignments`, { params })).data?.data || [],
+    const {
+        data: assignmentsRes,
+        isLoading: assignmentsLoading,
+        isFetching: assignmentsFetching
+    } = useQuery({
+        queryKey: ["transport", "assignments", activeSchoolId, assignPage, assignPageSize, debouncedAssignSearch],
+        queryFn: async () => {
+            const res = await ApiClient.get(`${BASE_URL}/transport/assignments`, {
+                params: {
+                    ...params,
+                    page: assignPage,
+                    limit: assignPageSize,
+                    ...(debouncedAssignSearch ? { search: debouncedAssignSearch } : {})
+                }
+            });
+            return {
+                data: (res.data?.data || []) as TransportAssignment[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page: assignPage,
+                    limit: assignPageSize,
+                    totalPages: 1
+                }
+            };
+        },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 25_000,
         refetchOnWindowFocus: false
     });
+    const assignments = assignmentsRes?.data || [];
+    const assignPagination = assignmentsRes?.pagination || { total: 0, page: assignPage, limit: assignPageSize, totalPages: 1 };
 
     const deleteVehicle = useMutation({
         mutationFn: (id: number) => ApiClient.delete(`${BASE_URL}/transport/vehicles/${id}`),
@@ -526,7 +553,29 @@ function TransportContent() {
                             columns={assignmentColumns}
                             isLoading={assignmentsLoading}
                             getRowId={(r) => r.id}
-                            searchKeys={["studentName", "routeName", "routeCode", "stopName"]}
+                            searchPlaceholder="Search student, route name, or code..."
+                            serverSide={{
+                                enabled: true,
+                                page: assignPagination.page,
+                                pageSize: assignPagination.limit,
+                                totalItems: assignPagination.total,
+                                totalPages: assignPagination.totalPages,
+                                searchQuery: assignSearch,
+                                isFetching: assignmentsFetching,
+                                onPageChange: setAssignPage,
+                                onPageSizeChange: (newSize) => {
+                                    setAssignPageSize(newSize);
+                                    setAssignPage(1);
+                                },
+                                onSearchChange: (val) => {
+                                    setAssignSearch(val);
+                                    setAssignPage(1);
+                                },
+                                onResetFilters: () => {
+                                    setAssignSearch("");
+                                    setAssignPage(1);
+                                }
+                            }}
                             actions={
                                 canAssign
                                     ? (row) => [

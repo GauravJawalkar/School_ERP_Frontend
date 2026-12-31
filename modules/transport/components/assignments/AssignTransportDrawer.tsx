@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { UserPlus, Loader2, Search, X } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { UserPlus, Loader2 } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { TransportRoute } from "../../types/transport.types";
-import { Select } from "@/shared_components/Commons/Select";
+import { Select, SelectOption } from "@/shared_components/Commons/Select";
+import { useInfiniteSelectOptions } from "@/hooks/useInfiniteSelectOptions";
 import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface AssignTransportDrawerProps {
@@ -31,23 +32,17 @@ export default function AssignTransportDrawer({
         academicYears.find((y) => y.isActive)?.id || academicYears[0]?.id || ""
     );
 
-    const [searchText, setSearchText] = useState("");
-    const [debounced, setDebounced] = useState("");
-    const [student, setStudent] = useState<{ id: number; name: string } | null>(null);
+    const [studentId, setStudentId] = useState("");
+    const [pinnedStudent, setPinnedStudent] = useState<SelectOption | null>(null);
     const [academicYearId, setAcademicYearId] = useState(defaultYear);
     const [routeId, setRouteId] = useState("");
     const [stopId, setStopId] = useState("");
     const [monthlyFeeOverride, setMonthlyFeeOverride] = useState("");
 
     useEffect(() => {
-        const t = setTimeout(() => setDebounced(searchText.trim()), 250);
-        return () => clearTimeout(t);
-    }, [searchText]);
-
-    useEffect(() => {
         if (!isOpen) return;
-        setSearchText("");
-        setStudent(null);
+        setStudentId("");
+        setPinnedStudent(null);
         setAcademicYearId(defaultYear);
         setRouteId(routes[0]?.id ? String(routes[0].id) : "");
         setStopId("");
@@ -59,22 +54,52 @@ export default function AssignTransportDrawer({
         [routes, routeId]
     );
 
-    const { data: students = [], isFetching } = useQuery<any[]>({
-        queryKey: ["transportStudentSearch", instituteId, debounced],
-        queryFn: async () => {
+    const fetchStudentsPage = useCallback(
+        async ({ search, page, limit }: { search: string; page: number; limit: number }) => {
             const res = await ApiClient.get(`${BASE_URL}/student`, {
                 params: {
                     instituteId,
                     status: "ACTIVE",
-                    limit: 12,
-                    ...(debounced ? { search: debounced } : {})
+                    page,
+                    limit,
+                    ...(search ? { search } : {})
                 }
             });
-            return res.data?.data || [];
+            return {
+                data: res.data?.data || [],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit,
+                    totalPages: 1
+                }
+            };
         },
-        enabled: isOpen && Boolean(instituteId) && !student,
-        staleTime: 15_000,
-        refetchOnWindowFocus: false
+        [instituteId]
+    );
+
+    const mapStudentOption = useCallback(
+        (st: any): SelectOption => ({
+            value: st.id,
+            label: `${st.firstName} ${st.lastName}`,
+            description: [
+                st.className ? formatClassLabel(st.className) : null,
+                st.sectionName ? `Sec ${st.sectionName}` : null,
+                st.admissionNo ? `Adm #${st.admissionNo}` : null
+            ]
+                .filter(Boolean)
+                .join(" • ")
+        }),
+        []
+    );
+
+    const studentSelect = useInfiniteSelectOptions<any>({
+        queryKey: ["transportStudentSearch", instituteId],
+        fetchPage: fetchStudentsPage,
+        mapOption: mapStudentOption,
+        limit: 20,
+        enabled: isOpen && Boolean(instituteId),
+        pinnedOption: pinnedStudent
     });
 
     const assignMutation = useMutation({
@@ -82,7 +107,7 @@ export default function AssignTransportDrawer({
             ApiClient.post(`${BASE_URL}/transport/assignments`, {
                 instituteId,
                 academicYearId: Number(academicYearId),
-                studentId: student!.id,
+                studentId: Number(studentId),
                 routeId: Number(routeId),
                 stopId: stopId ? Number(stopId) : null,
                 monthlyFeeOverride: monthlyFeeOverride ? Number(monthlyFeeOverride) : null
@@ -105,7 +130,7 @@ export default function AssignTransportDrawer({
             size="md"
             onSubmit={(e) => {
                 e.preventDefault();
-                if (!student || !routeId || !academicYearId) {
+                if (!studentId || !routeId || !academicYearId) {
                     return toast.error("Select student, academic year, and route");
                 }
                 assignMutation.mutate();
@@ -121,7 +146,7 @@ export default function AssignTransportDrawer({
                     </button>
                     <button
                         type="submit"
-                        disabled={assignMutation.isPending || !student || !routeId}
+                        disabled={assignMutation.isPending || !studentId || !routeId}
                         className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                         {assignMutation.isPending && <Loader2 size={13} className="animate-spin" />}
@@ -133,64 +158,30 @@ export default function AssignTransportDrawer({
             <div className="space-y-4 text-xs">
                 <div>
                     <label className="font-semibold block mb-1">Student *</label>
-                    {student ? (
-                        <div className="flex items-center justify-between p-2.5 rounded-lg border border-black/15 bg-neutral-50">
-                            <span className="font-semibold text-black">{student.name}</span>
-                            <button
-                                type="button"
-                                onClick={() => setStudent(null)}
-                                className="p-1 rounded hover:bg-neutral-200 cursor-pointer"
-                            >
-                                <X size={13} />
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="space-y-2">
-                            <div className="relative">
-                                <Search
-                                    size={13}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40"
-                                />
-                                <input
-                                    type="text"
-                                    value={searchText}
-                                    onChange={(e) => setSearchText(e.target.value)}
-                                    placeholder="Search student..."
-                                    className="w-full h-9 pl-8 pr-3 rounded-lg border border-light-border"
-                                />
-                            </div>
-                            <div className="max-h-40 overflow-y-auto rounded-lg border border-light-border divide-y divide-light-border bg-white">
-                                {isFetching ? (
-                                    <div className="p-3 text-black/50 flex items-center gap-2">
-                                        <Loader2 size={12} className="animate-spin" /> Loading...
-                                    </div>
-                                ) : students.length === 0 ? (
-                                    <div className="p-3 text-black/45">No students found.</div>
-                                ) : (
-                                    students.map((st) => (
-                                        <button
-                                            key={st.id}
-                                            type="button"
-                                            onClick={() =>
-                                                setStudent({
-                                                    id: st.id,
-                                                    name: `${st.firstName} ${st.lastName}`
-                                                })
-                                            }
-                                            className="w-full px-3 py-2 text-left hover:bg-neutral-50 flex items-center justify-between cursor-pointer"
-                                        >
-                                            <span className="font-medium text-black">
-                                                {st.firstName} {st.lastName}
-                                            </span>
-                                            <span className="text-[11px] text-black/45 tabular-nums">
-                                                {st.className ? formatClassLabel(st.className) : "—"}
-                                            </span>
-                                        </button>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <Select
+                        size="sm"
+                        value={studentId}
+                        required
+                        className="w-full"
+                        placeholder="Select student..."
+                        searchPlaceholder="Search student by name, email, or phone..."
+                        options={studentSelect.options}
+                        selectedOption={studentSelect.selectedOption}
+                        searchValue={studentSelect.searchQuery}
+                        onSearchChange={studentSelect.onSearchChange}
+                        isSearching={studentSelect.isFetching && !studentSelect.isLoadingMore}
+                        hasMore={studentSelect.hasMore}
+                        isLoadingMore={studentSelect.isLoadingMore}
+                        onLoadMore={studentSelect.onLoadMore}
+                        emptyText="No active students found"
+                        onChange={(val) => {
+                            setStudentId(val);
+                            const found = studentSelect.options.find(
+                                (o) => String(o.value) === val
+                            );
+                            setPinnedStudent(found || null);
+                        }}
+                    />
                 </div>
 
                 <div>
@@ -200,9 +191,7 @@ export default function AssignTransportDrawer({
                         value={academicYearId}
                         onChange={setAcademicYearId}
                         className="w-full"
-                        options={[
-                            ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
-                        ]}
+                        options={academicYears.map((y) => ({ value: y.id, label: String(y.name) }))}
                     />
                 </div>
 
@@ -218,7 +207,10 @@ export default function AssignTransportDrawer({
                         className="w-full"
                         options={[
                             { value: "", label: "Select route..." },
-                            ...routes.map((r) => ({ value: r.id, label: `${r.routeCode}· ${r.routeName}( ${r.assignedCount}/${r.vehicleCapacity ?? "∞"}seats)` }))
+                            ...routes.map((r) => ({
+                                value: r.id,
+                                label: `${r.routeCode} · ${r.routeName} (${r.assignedCount}/${r.vehicleCapacity ?? "∞"} seats)`
+                            }))
                         ]}
                     />
                 </div>
@@ -233,7 +225,10 @@ export default function AssignTransportDrawer({
                             className="w-full"
                             options={[
                                 { value: "", label: "No specific stop" },
-                                ...selectedRoute.stops.map((s) => ({ value: s.id, label: `${s.stopName}(${s.pickupTime}) ${s.stopFee != null ? ` · ₹${s.stopFee}` : ""}` }))
+                                ...selectedRoute.stops.map((s) => ({
+                                    value: s.id,
+                                    label: `${s.stopName} (${s.pickupTime})${s.stopFee != null ? ` · ₹${s.stopFee}` : ""}`
+                                }))
                             ]}
                         />
                     </div>

@@ -8,7 +8,8 @@ import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTabl
 import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { usePermission } from "@/hooks/usePermission";
 import { useOperationsSchoolContext } from "@/hooks/useOperationsSchoolContext";
-import { usePayrollMutations, usePayrollRuns, useSalaryStructures } from "../hooks/usePayroll";
+import { usePayrollMutations, usePayrollRunsPage, useSalaryStructuresPage } from "../hooks/usePayroll";
+import { useDebounce } from "@/hooks/useDebounce";
 import type { PayrollRunRow, SalaryStructureRow } from "../types/payroll.types";
 import EditSalaryStructureDrawer from "../components/structures/EditSalaryStructureDrawer";
 import PayrollRunDetailDrawer from "../components/runs/PayrollRunDetailDrawer";
@@ -38,10 +39,34 @@ function PayrollContent() {
     const [editingStaff, setEditingStaff] = useState<SalaryStructureRow | null>(null);
     const [selectedRunId, setSelectedRunId] = useState<number | undefined>();
     const [printPayslipId, setPrintPayslipId] = useState<number | undefined>();
+    const [runsPage, setRunsPage] = useState(1);
+    const [runsPageSize, setRunsPageSize] = useState(15);
+    const [runsSearch, setRunsSearch] = useState("");
+    const debouncedRunsSearch = useDebounce(runsSearch.trim(), 300);
 
-    const { data: runs = [], isLoading: runsLoading } = usePayrollRuns(activeSchoolId);
-    const { data: structures = [], isLoading: structuresLoading } =
-        useSalaryStructures(activeSchoolId);
+    const [structPage, setStructPage] = useState(1);
+    const [structPageSize, setStructPageSize] = useState(15);
+    const [structSearch, setStructSearch] = useState("");
+    const debouncedStructSearch = useDebounce(structSearch.trim(), 300);
+
+    const { data: runsRes, isLoading: runsLoading, isFetching: runsFetching } = usePayrollRunsPage({
+        instituteId: activeSchoolId,
+        page: runsPage,
+        limit: runsPageSize,
+        search: debouncedRunsSearch || undefined
+    });
+    const runs = runsRes?.data || [];
+    const runsPagination = runsRes?.pagination || { total: 0, page: runsPage, limit: runsPageSize, totalPages: 1 };
+
+    const { data: structuresRes, isLoading: structuresLoading, isFetching: structuresFetching } =
+        useSalaryStructuresPage({
+            instituteId: activeSchoolId,
+            page: structPage,
+            limit: structPageSize,
+            search: debouncedStructSearch || undefined
+        });
+    const structures = structuresRes?.data || [];
+    const structPagination = structuresRes?.pagination || { total: 0, page: structPage, limit: structPageSize, totalPages: 1 };
     const { generateRun } = usePayrollMutations();
 
     const runColumns: DataTableColumn<PayrollRunRow>[] = useMemo(
@@ -264,6 +289,29 @@ function PayrollContent() {
                             columns={runColumns}
                             isLoading={runsLoading}
                             getRowId={(r) => `pr-${r.id}`}
+                            searchPlaceholder="Search month (YYYY-MM) or notes..."
+                            serverSide={{
+                                enabled: true,
+                                page: runsPagination.page,
+                                pageSize: runsPagination.limit,
+                                totalItems: runsPagination.total,
+                                totalPages: runsPagination.totalPages,
+                                searchQuery: runsSearch,
+                                isFetching: runsFetching,
+                                onPageChange: setRunsPage,
+                                onPageSizeChange: (newSize) => {
+                                    setRunsPageSize(newSize);
+                                    setRunsPage(1);
+                                },
+                                onSearchChange: (val) => {
+                                    setRunsSearch(val);
+                                    setRunsPage(1);
+                                },
+                                onResetFilters: () => {
+                                    setRunsSearch("");
+                                    setRunsPage(1);
+                                }
+                            }}
                             actions={(row) => [
                                 {
                                     label: "View Payslips",
@@ -283,6 +331,29 @@ function PayrollContent() {
                             columns={structureColumns}
                             isLoading={structuresLoading}
                             getRowId={(r) => `ss-${r.staffId}`}
+                            searchPlaceholder="Search staff name, code, dept..."
+                            serverSide={{
+                                enabled: true,
+                                page: structPagination.page,
+                                pageSize: structPagination.limit,
+                                totalItems: structPagination.total,
+                                totalPages: structPagination.totalPages,
+                                searchQuery: structSearch,
+                                isFetching: structuresFetching,
+                                onPageChange: setStructPage,
+                                onPageSizeChange: (newSize) => {
+                                    setStructPageSize(newSize);
+                                    setStructPage(1);
+                                },
+                                onSearchChange: (val) => {
+                                    setStructSearch(val);
+                                    setStructPage(1);
+                                },
+                                onResetFilters: () => {
+                                    setStructSearch("");
+                                    setStructPage(1);
+                                }
+                            }}
                             actions={
                                 canProcess
                                     ? (row) => [

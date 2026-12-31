@@ -43,6 +43,7 @@ export function DataTable<T>({
     batchActions,
     defaultSort,
     pagination = { enabled: true, pageSize: 15, pageSizeOptions: [10, 15, 25, 50, 100] },
+    serverSide,
     renderSubRow,
     emptyState,
     className = "",
@@ -97,6 +98,7 @@ export function DataTable<T>({
         initialFilter: controlledActiveFilter || "ALL",
         defaultSort,
         pagination,
+        serverSide,
         selectable
     });
 
@@ -149,11 +151,12 @@ export function DataTable<T>({
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 searchPlaceholder={searchPlaceholder}
+                isSearching={Boolean(serverSide?.isFetching)}
                 filterTabs={resolvedFilterTabs}
-                activeFilter={activeFilter}
+                activeFilter={controlledActiveFilter ?? activeFilter}
                 onFilterChange={(val) => {
                     setActiveFilter(val);
-                    if (onFilterChange) onFilterChange(val);
+                    if (onFilterChange && !serverSide?.onFilterChange) onFilterChange(val);
                 }}
                 primaryAction={primaryAction}
                 toolbarExtra={toolbarExtra}
@@ -398,6 +401,7 @@ export function DataTable<T>({
                     totalItems={totalItems}
                     pageSize={pageSize}
                     pageSizeOptions={
+                        serverSide?.pageSizeOptions ||
                         (pagination && typeof pagination === "object" && pagination.pageSizeOptions) || [
                             10, 15, 25, 50, 100
                         ]

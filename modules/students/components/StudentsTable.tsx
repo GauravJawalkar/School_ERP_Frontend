@@ -12,7 +12,7 @@ import {
     UserCheck,
     GraduationCap
 } from "lucide-react";
-import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 import { usePermission } from "@/hooks/usePermission";
 import { Action } from "@/interfaces/interface";
 import type { StudentListItem } from "../types/students.types";
@@ -26,6 +26,8 @@ interface StudentsTableProps {
     onTransfer: (student: StudentListItem) => void;
     onPromote: (student: StudentListItem) => void;
     onToggleStatus: (student: StudentListItem) => void;
+    serverSide?: ServerSideTableConfig;
+    toolbarExtra?: React.ReactNode;
 }
 
 export default function StudentsTable({
@@ -34,7 +36,9 @@ export default function StudentsTable({
     onEdit,
     onTransfer,
     onPromote,
-    onToggleStatus
+    onToggleStatus,
+    serverSide,
+    toolbarExtra
 }: StudentsTableProps) {
     const router = useRouter();
     const { can } = usePermission();
@@ -196,8 +200,11 @@ export default function StudentsTable({
             tableId="students-registry-table"
             getRowId={(row) => row.id}
             isLoading={isLoading}
-            searchable={false}
-            pagination={false}
+            searchable={Boolean(serverSide)}
+            searchPlaceholder="Search name, email, phone, roll or adm #..."
+            toolbarExtra={toolbarExtra}
+            pagination={serverSide ? undefined : false}
+            serverSide={serverSide}
             actions={getRowActions}
             footerText="Student Registry"
             emptyState={{

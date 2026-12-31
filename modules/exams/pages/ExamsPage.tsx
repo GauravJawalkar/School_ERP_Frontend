@@ -5,7 +5,8 @@ import { Award, Building2, Plus } from "lucide-react";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
 import { useExamsSchoolContext } from "../hooks/useExamsSchoolContext";
-import { useExamMutations, useExams } from "../hooks/useExams";
+import { useExamMutations, useExamsPage } from "../hooks/useExams";
+import { useDebounce } from "@/hooks/useDebounce";
 import type { ExamRecord } from "../types/exams.types";
 import ExamsTable from "../components/exams/ExamsTable";
 import CreateEditExamDrawer from "../components/exams/CreateEditExamDrawer";
@@ -25,7 +26,19 @@ function ExamsContent() {
         needsSchoolSelection
     } = useExamsSchoolContext();
 
-    const { data: exams = [], isLoading } = useExams({ instituteId: activeSchoolId });
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+
+    const { data: examsRes, isLoading, isFetching } = useExamsPage({
+        instituteId: activeSchoolId,
+        page,
+        limit: pageSize,
+        search: debouncedSearch || undefined
+    });
+    const exams = examsRes?.data || [];
+    const examsPagination = examsRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
     const { deleteExam } = useExamMutations();
 
     const [showCreateEdit, setShowCreateEdit] = useState(false);
@@ -109,6 +122,28 @@ function ExamsContent() {
                         onDelete={(exam) => {
                             if (window.confirm(`Delete exam "${exam.name}"?`)) {
                                 deleteExam.mutate(exam.id);
+                            }
+                        }}
+                        serverSide={{
+                            enabled: true,
+                            page: examsPagination.page,
+                            pageSize: examsPagination.limit,
+                            totalItems: examsPagination.total,
+                            totalPages: examsPagination.totalPages,
+                            searchQuery,
+                            isFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearchQuery(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearchQuery("");
+                                setPage(1);
                             }
                         }}
                     />

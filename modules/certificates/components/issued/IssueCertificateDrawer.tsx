@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { Award, Loader2, Search, X } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Award, Loader2 } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
@@ -13,7 +13,9 @@ import type {
     CertificateType,
     StudentSearchOption
 } from "../../types/certificates.types";
-import { Select } from "@/shared_components/Commons/Select";
+import { Select, SelectOption } from "@/shared_components/Commons/Select";
+import { useInfiniteSelectOptions } from "@/hooks/useInfiniteSelectOptions";
+import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface IssueCertificateDrawerProps {
     isOpen: boolean;
@@ -32,9 +34,8 @@ export default function IssueCertificateDrawer({
 }: IssueCertificateDrawerProps) {
     const qc = useQueryClient();
 
-    const [searchText, setSearchText] = useState("");
-    const [debouncedSearch, setDebouncedSearch] = useState("");
-    const [selectedStudent, setSelectedStudent] = useState<StudentSearchOption | null>(null);
+    const [selectedStudentId, setSelectedStudentId] = useState("");
+    const [pinnedStudent, setPinnedStudent] = useState<SelectOption | null>(null);
     const [certificateType, setCertificateType] = useState<CertificateType>("BONAFIDE");
     const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
     const [title, setTitle] = useState("");
@@ -44,15 +45,9 @@ export default function IssueCertificateDrawer({
     const [remarks, setRemarks] = useState("");
 
     useEffect(() => {
-        const timer = setTimeout(() => setDebouncedSearch(searchText.trim()), 300);
-        return () => clearTimeout(timer);
-    }, [searchText]);
-
-    useEffect(() => {
         if (!isOpen) return;
-        setSearchText("");
-        setDebouncedSearch("");
-        setSelectedStudent(null);
+        setSelectedStudentId("");
+        setPinnedStudent(null);
         setCertificateType("BONAFIDE");
         setSelectedTemplateId("");
         setTitle("");
@@ -78,24 +73,52 @@ export default function IssueCertificateDrawer({
         }
     }, [matchingTemplates]);
 
-    const { data: studentResults = [], isFetching: searchingStudents } = useQuery<
-        StudentSearchOption[]
-    >({
-        queryKey: ["certificateStudentSearch", instituteId, debouncedSearch],
-        queryFn: async () => {
+    const fetchStudentsPage = useCallback(
+        async ({ search, page, limit }: { search: string; page: number; limit: number }) => {
             const res = await ApiClient.get(`${BASE_URL}/student`, {
                 params: {
                     instituteId,
                     status: "ALL",
-                    limit: 12,
-                    ...(debouncedSearch ? { search: debouncedSearch } : {})
+                    page,
+                    limit,
+                    ...(search ? { search } : {})
                 }
             });
-            return res.data?.data || [];
+            return {
+                data: (res.data?.data || []) as StudentSearchOption[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit,
+                    totalPages: 1
+                }
+            };
         },
-        enabled: isOpen && Boolean(instituteId) && !selectedStudent,
-        staleTime: 15_000,
-        refetchOnWindowFocus: false
+        [instituteId]
+    );
+
+    const mapStudentOption = useCallback(
+        (st: StudentSearchOption): SelectOption => ({
+            value: st.id,
+            label: `${st.firstName} ${st.lastName}`,
+            description: [
+                st.className ? formatClassLabel(st.className) : null,
+                st.sectionName ? `Sec ${st.sectionName}` : null,
+                st.admissionNo ? `Adm #${st.admissionNo}` : null
+            ]
+                .filter(Boolean)
+                .join(" • ")
+        }),
+        []
+    );
+
+    const studentSelect = useInfiniteSelectOptions<StudentSearchOption>({
+        queryKey: ["certificateStudentSearch", instituteId],
+        fetchPage: fetchStudentsPage,
+        mapOption: mapStudentOption,
+        limit: 20,
+        enabled: isOpen && Boolean(instituteId),
+        pinnedOption: pinnedStudent
     });
 
     const handleTemplateChange = (value: string) => {
@@ -112,7 +135,7 @@ export default function IssueCertificateDrawer({
             const numericTemplateId = Number(selectedTemplateId);
             const res = await ApiClient.post(`${BASE_URL}/certificates/issue`, {
                 instituteId,
-                studentId: selectedStudent!.id,
+                studentId: Number(selectedStudentId),
                 templateId: numericTemplateId > 0 ? numericTemplateId : undefined,
                 certificateType,
                 title: title.trim() || undefined,
@@ -137,7 +160,7 @@ export default function IssueCertificateDrawer({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!selectedStudent) return toast.error("Please select a student");
+        if (!selectedStudentId) return toast.error("Please select a student");
         issueMutation.mutate();
     };
 
@@ -161,7 +184,7 @@ export default function IssueCertificateDrawer({
                     </button>
                     <button
                         type="submit"
-                        disabled={issueMutation.isPending || !selectedStudent}
+                        disabled={issueMutation.isPending || !selectedStudentId}
                         className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
                     >
                         {issueMutation.isPending && <Loader2 size={14} className="animate-spin" />}
@@ -174,76 +197,30 @@ export default function IssueCertificateDrawer({
                 {/* Student Picker */}
                 <div>
                     <label className="block text-xs font-medium text-black mb-1">Student *</label>
-                    {selectedStudent ? (
-                        <div className="flex items-center justify-between p-3 rounded-lg border border-black/15 bg-neutral-50">
-                            <div className="min-w-0">
-                                <p className="text-xs font-semibold text-black truncate">
-                                    {selectedStudent.firstName} {selectedStudent.lastName}
-                                </p>
-                                <p className="text-[11px] text-black/55 tabular-nums mt-0.5">
-                                    {selectedStudent.className
-                                        ? `${selectedStudent.className}${selectedStudent.sectionName ? ` - ${selectedStudent.sectionName}` : ""}`
-                                        : "No Class"}
-                                    {selectedStudent.admissionNo
-                                        ? ` · Adm #${selectedStudent.admissionNo}`
-                                        : ""}
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setSelectedStudent(null)}
-                                className="p-1 rounded hover:bg-neutral-200 text-black/60 cursor-pointer"
-                                aria-label="Change student"
-                            >
-                                <X size={14} />
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="space-y-2">
-                            <div className="relative">
-                                <Search
-                                    size={14}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40"
-                                />
-                                <input
-                                    type="text"
-                                    value={searchText}
-                                    onChange={(e) => setSearchText(e.target.value)}
-                                    placeholder="Search student by name, admission no..."
-                                    className="w-full h-9 pl-9 pr-3 rounded-lg border border-light-border bg-white text-xs focus:outline-none focus:ring-1 focus:ring-black"
-                                />
-                            </div>
-                            <div className="max-h-44 overflow-y-auto rounded-lg border border-light-border divide-y divide-light-border bg-white">
-                                {searchingStudents ? (
-                                    <div className="p-3 text-xs text-black/50 flex items-center gap-2">
-                                        <Loader2 size={13} className="animate-spin" /> Searching
-                                        students...
-                                    </div>
-                                ) : studentResults.length === 0 ? (
-                                    <div className="p-3 text-xs text-black/45">
-                                        No matching students found.
-                                    </div>
-                                ) : (
-                                    studentResults.map((st) => (
-                                        <button
-                                            key={st.id}
-                                            type="button"
-                                            onClick={() => setSelectedStudent(st)}
-                                            className="w-full px-3 py-2 text-left hover:bg-neutral-50 flex items-center justify-between gap-2 cursor-pointer"
-                                        >
-                                            <span className="text-xs font-medium text-black truncate">
-                                                {st.firstName} {st.lastName}
-                                            </span>
-                                            <span className="text-[11px] text-black/50 tabular-nums shrink-0">
-                                                {st.className || "—"}
-                                                {st.admissionNo ? ` · #${st.admissionNo}` : ""}
-                                            </span>
-                                        </button>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <Select
+                        size="sm"
+                        value={selectedStudentId}
+                        required
+                        className="w-full"
+                        placeholder="Select student..."
+                        searchPlaceholder="Search student by name, admission no..."
+                        options={studentSelect.options}
+                        selectedOption={studentSelect.selectedOption}
+                        searchValue={studentSelect.searchQuery}
+                        onSearchChange={studentSelect.onSearchChange}
+                        isSearching={studentSelect.isFetching && !studentSelect.isLoadingMore}
+                        hasMore={studentSelect.hasMore}
+                        isLoadingMore={studentSelect.isLoadingMore}
+                        onLoadMore={studentSelect.onLoadMore}
+                        emptyText="No matching students found"
+                        onChange={(val) => {
+                            setSelectedStudentId(val);
+                            const found = studentSelect.options.find(
+                                (o) => String(o.value) === val
+                            );
+                            setPinnedStudent(found || null);
+                        }}
+                    />
                 </div>
 
                 {/* Type & Template */}

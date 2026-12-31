@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { IndianRupee, Receipt, Percent } from "lucide-react";
-import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 import { usePermission } from "@/hooks/usePermission";
 import type { Action } from "@/interfaces/interface";
 import type { InvoiceRecord } from "../types/finance.types";
@@ -15,6 +15,9 @@ interface InvoicesTableProps {
     onCollect: (invoice: InvoiceRecord) => void;
     onWaive: (invoice: InvoiceRecord) => void;
     showStudentColumn?: boolean;
+    serverSide?: ServerSideTableConfig;
+    searchPlaceholder?: string;
+    toolbarExtra?: React.ReactNode;
 }
 
 export default function InvoicesTable({
@@ -22,7 +25,10 @@ export default function InvoicesTable({
     isLoading = false,
     onCollect,
     onWaive,
-    showStudentColumn = false
+    showStudentColumn = false,
+    serverSide,
+    searchPlaceholder = "Search invoice, student, or installment...",
+    toolbarExtra
 }: InvoicesTableProps) {
     const { can } = usePermission();
     const canCollect = can("fees.collect");
@@ -202,8 +208,11 @@ export default function InvoicesTable({
             columns={columns}
             isLoading={isLoading}
             getRowId={(row) => `inv-${row.id}`}
+            searchPlaceholder={searchPlaceholder}
+            toolbarExtra={toolbarExtra}
+            serverSide={serverSide}
             actions={(row) => getRowActions(row)}
-            emptyState={{ title: "No invoices generated yet." }}
+            emptyState={{ title: "No invoices match your filters." }}
         />
     );
 }

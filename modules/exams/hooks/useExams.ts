@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { examsService } from "../api/exams.service";
@@ -12,6 +12,24 @@ export const examKeys = {
     schedules: (params: Record<string, any>) => ["exams", "schedules", params] as const,
     gradingScale: (instituteId?: number) => ["exams", "gradingScale", instituteId] as const
 };
+
+export function useExamsPage(params: {
+    instituteId?: number;
+    academicYearId?: number;
+    status?: ExamStatus;
+    search?: string;
+    page?: number;
+    limit?: number;
+}) {
+    return useQuery({
+        queryKey: ["exams", "list", "paged", params],
+        queryFn: () => examsService.listExamsPage(params),
+        enabled: Boolean(params.instituteId),
+        staleTime: 30_000,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false
+    });
+}
 
 export function useExams(params: {
     instituteId?: number;

@@ -223,6 +223,8 @@ export const financeService = {
         academicYearId?: number;
         search?: string;
         minOverdueDays?: number;
+        page?: number;
+        limit?: number;
     }): Promise<DefaultersResponse> {
         const res = await ApiClient.get(`${FINANCE_URL}/defaulters`, { params });
         return {
@@ -231,7 +233,8 @@ export const financeService = {
                 totalDefaulters: 0,
                 totalOverdueAmount: 0,
                 totalSuggestedFines: 0
-            }
+            },
+            pagination: res.data?.pagination
         };
     },
     async getReports(params: {

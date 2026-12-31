@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { ArrowUpRight, Loader2, Search, X } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React, { useCallback, useEffect, useState } from "react";
+import { ArrowUpRight, Loader2 } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { LibraryBook, LibraryBorrowerType } from "../../types/library.types";
-import { Select } from "@/shared_components/Commons/Select";
+import { Select, SelectOption } from "@/shared_components/Commons/Select";
+import { useInfiniteSelectOptions } from "@/hooks/useInfiniteSelectOptions";
 import { formatClassLabel } from "@/lib/utils/formatClassLabel";
 
 interface IssueBookDrawerProps {
@@ -38,79 +39,156 @@ export default function IssueBookDrawer({
     const today = new Date().toISOString().split("T")[0]!;
 
     const [bookId, setBookId] = useState("");
+    const [pinnedBook, setPinnedBook] = useState<SelectOption | null>(null);
     const [borrowerType, setBorrowerType] = useState<LibraryBorrowerType>("STUDENT");
-    const [searchText, setSearchText] = useState("");
-    const [debouncedSearch, setDebouncedSearch] = useState("");
-    const [selectedBorrower, setSelectedBorrower] = useState<{ id: number; label: string } | null>(
-        null
-    );
+    const [borrowerId, setBorrowerId] = useState("");
+    const [pinnedBorrower, setPinnedBorrower] = useState<SelectOption | null>(null);
     const [issueDate, setIssueDate] = useState(today);
     const [dueDate, setDueDate] = useState(addDaysISO(today, defaultLoanDays));
     const [remarks, setRemarks] = useState("");
 
     useEffect(() => {
-        const t = setTimeout(() => setDebouncedSearch(searchText.trim()), 250);
-        return () => clearTimeout(t);
-    }, [searchText]);
-
-    useEffect(() => {
         if (!isOpen) return;
-        const available = books.filter((b) => b.isActive && b.availableCopies > 0);
-        setBookId(
-            preselectedBookId
-                ? String(preselectedBookId)
-                : available[0]?.id
-                  ? String(available[0].id)
-                  : ""
-        );
+        if (preselectedBookId) {
+            const match = books.find((b) => b.id === preselectedBookId);
+            setBookId(String(preselectedBookId));
+            setPinnedBook(
+                match
+                    ? {
+                          value: match.id,
+                          label: match.title,
+                          description: `${match.availableCopies} available${match.isbn ? ` • ${match.isbn}` : ""}`
+                      }
+                    : null
+            );
+        } else {
+            setBookId("");
+            setPinnedBook(null);
+        }
         setBorrowerType("STUDENT");
-        setSearchText("");
-        setSelectedBorrower(null);
+        setBorrowerId("");
+        setPinnedBorrower(null);
         setIssueDate(today);
         setDueDate(addDaysISO(today, defaultLoanDays));
         setRemarks("");
     }, [isOpen, books, defaultLoanDays, preselectedBookId, today]);
 
-    const { data: borrowerResults = [], isFetching } = useQuery<
-        Array<{ id: number; label: string; sub: string }>
-    >({
-        queryKey: ["libraryBorrowerSearch", instituteId, borrowerType, debouncedSearch],
-        queryFn: async () => {
+    const fetchBooksPage = useCallback(
+        async ({ search, page, limit }: { search: string; page: number; limit: number }) => {
+            const res = await ApiClient.get(`${BASE_URL}/library/books`, {
+                params: {
+                    instituteId,
+                    activeOnly: "true",
+                    page,
+                    limit,
+                    ...(search ? { search } : {})
+                }
+            });
+            return {
+                data: (res.data?.data || []) as LibraryBook[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit,
+                    totalPages: 1
+                }
+            };
+        },
+        [instituteId]
+    );
+
+    const mapBookOption = useCallback(
+        (b: LibraryBook): SelectOption => ({
+            value: b.id,
+            label: b.title,
+            description: `${b.availableCopies} of ${b.totalCopies} available${b.author ? ` • ${b.author}` : ""}`,
+            disabled: b.availableCopies <= 0
+        }),
+        []
+    );
+
+    const bookSelect = useInfiniteSelectOptions<LibraryBook>({
+        queryKey: ["library", "bookSelect", instituteId],
+        fetchPage: fetchBooksPage,
+        mapOption: mapBookOption,
+        limit: 20,
+        enabled: isOpen && Boolean(instituteId),
+        pinnedOption: pinnedBook
+    });
+
+    const fetchBorrowersPage = useCallback(
+        async ({ search, page, limit }: { search: string; page: number; limit: number }) => {
             if (borrowerType === "STUDENT") {
                 const res = await ApiClient.get(`${BASE_URL}/student`, {
                     params: {
                         instituteId,
                         status: "ACTIVE",
-                        limit: 12,
-                        ...(debouncedSearch ? { search: debouncedSearch } : {})
+                        page,
+                        limit,
+                        ...(search ? { search } : {})
                     }
                 });
-                return (res.data?.data || []).map((s: any) => ({
-                    id: Number(s.id),
-                    label: `${s.firstName} ${s.lastName}`,
-                    sub: s.className ? formatClassLabel(s.className) : "Student"
-                }));
+                return {
+                    data: (res.data?.data || []).map((s: any) => ({
+                        id: Number(s.id),
+                        label: `${s.firstName} ${s.lastName}`,
+                        sub: s.className ? formatClassLabel(s.className) : "Student"
+                    })),
+                    pagination: res.data?.pagination || {
+                        total: (res.data?.data || []).length,
+                        page,
+                        limit,
+                        totalPages: 1
+                    }
+                };
             }
-            const res = await ApiClient.get(`${BASE_URL}/admin/getStaff`, {
-                params: { instituteId }
+            const res = await ApiClient.get(`${BASE_URL}/admin/staff`, {
+                params: {
+                    instituteId,
+                    status: "ACTIVE",
+                    page,
+                    limit,
+                    ...(search ? { search } : {})
+                }
             });
-            const list = res.data?.data || [];
-            const filtered = debouncedSearch
-                ? list.filter((m: any) =>
-                      `${m.firstName || ""} ${m.lastName || ""} ${m.name || ""}`
-                          .toLowerCase()
-                          .includes(debouncedSearch.toLowerCase())
-                  )
-                : list;
-            return filtered.slice(0, 12).map((m: any) => ({
-                id: Number(m.id || m.staffId),
-                label: m.name || `${m.firstName || ""} ${m.lastName || ""}`.trim() || "Staff",
-                sub: m.designation || m.roleName || "Staff"
-            })).filter((x: any) => x.id > 0);
+            return {
+                data: (res.data?.data || [])
+                    .filter((m: any) => Number(m.id || m.staffId) > 0)
+                    .map((m: any) => ({
+                        id: Number(m.id || m.staffId),
+                        label:
+                            m.name ||
+                            `${m.firstName || ""} ${m.lastName || ""}`.trim() ||
+                            "Staff",
+                        sub: m.designation || m.roleName || "Staff"
+                    })),
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit,
+                    totalPages: 1
+                }
+            };
         },
-        enabled: isOpen && Boolean(instituteId) && !selectedBorrower,
-        staleTime: 15_000,
-        refetchOnWindowFocus: false
+        [instituteId, borrowerType]
+    );
+
+    const mapBorrowerOption = useCallback(
+        (b: { id: number; label: string; sub: string }): SelectOption => ({
+            value: b.id,
+            label: b.label,
+            description: b.sub
+        }),
+        []
+    );
+
+    const borrowerSelect = useInfiniteSelectOptions<{ id: number; label: string; sub: string }>({
+        queryKey: ["libraryBorrowerSearch", instituteId, borrowerType],
+        fetchPage: fetchBorrowersPage,
+        mapOption: mapBorrowerOption,
+        limit: 20,
+        enabled: isOpen && Boolean(instituteId),
+        pinnedOption: pinnedBorrower
     });
 
     const issueMutation = useMutation({
@@ -119,8 +197,8 @@ export default function IssueBookDrawer({
                 instituteId,
                 bookId: Number(bookId),
                 borrowerType,
-                studentId: borrowerType === "STUDENT" ? selectedBorrower!.id : null,
-                staffId: borrowerType === "STAFF" ? selectedBorrower!.id : null,
+                studentId: borrowerType === "STUDENT" ? Number(borrowerId) : null,
+                staffId: borrowerType === "STAFF" ? Number(borrowerId) : null,
                 issueDate,
                 dueDate,
                 remarks: remarks.trim() || null
@@ -136,12 +214,10 @@ export default function IssueBookDrawer({
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!bookId) return toast.error("Select a book");
-        if (!selectedBorrower) return toast.error("Select a borrower");
+        if (!borrowerId) return toast.error("Select a borrower");
         if (dueDate < issueDate) return toast.error("Due date must be on or after issue date");
         issueMutation.mutate();
     };
-
-    const availableBooks = books.filter((b) => b.isActive && b.availableCopies > 0);
 
     return (
         <SlideOverDrawer
@@ -163,7 +239,7 @@ export default function IssueBookDrawer({
                     </button>
                     <button
                         type="submit"
-                        disabled={issueMutation.isPending || !bookId || !selectedBorrower}
+                        disabled={issueMutation.isPending || !bookId || !borrowerId}
                         className="h-9 px-4 rounded-lg bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                         {issueMutation.isPending && <Loader2 size={13} className="animate-spin" />}
@@ -178,13 +254,24 @@ export default function IssueBookDrawer({
                     <Select
                         size="sm"
                         value={bookId}
-                        onChange={setBookId}
-                        required={true}
+                        required
                         className="w-full"
-                        options={[
-                            { value: "", label: "Select available book..." },
-                            ...availableBooks.map((b) => ({ value: b.id, label: `${b.title}(${b.availableCopies}avail)` }))
-                        ]}
+                        placeholder="Select available book..."
+                        searchPlaceholder="Search by title, author, ISBN..."
+                        options={bookSelect.options}
+                        selectedOption={bookSelect.selectedOption}
+                        searchValue={bookSelect.searchQuery}
+                        onSearchChange={bookSelect.onSearchChange}
+                        isSearching={bookSelect.isFetching && !bookSelect.isLoadingMore}
+                        hasMore={bookSelect.hasMore}
+                        isLoadingMore={bookSelect.isLoadingMore}
+                        onLoadMore={bookSelect.onLoadMore}
+                        emptyText="No matching books found"
+                        onChange={(val) => {
+                            setBookId(val);
+                            const found = bookSelect.options.find((o) => String(o.value) === val);
+                            setPinnedBook(found || null);
+                        }}
                     />
                 </div>
 
@@ -197,7 +284,8 @@ export default function IssueBookDrawer({
                                 type="button"
                                 onClick={() => {
                                     setBorrowerType(t);
-                                    setSelectedBorrower(null);
+                                    setBorrowerId("");
+                                    setPinnedBorrower(null);
                                 }}
                                 className={`h-9 rounded-lg border text-xs font-semibold cursor-pointer ${
                                     borrowerType === t
@@ -215,61 +303,30 @@ export default function IssueBookDrawer({
                     <label className="font-semibold block mb-1">
                         Select {borrowerType === "STUDENT" ? "Student" : "Staff"} *
                     </label>
-                    {selectedBorrower ? (
-                        <div className="flex items-center justify-between p-2.5 rounded-lg border border-black/15 bg-neutral-50">
-                            <span className="font-semibold text-black">
-                                {selectedBorrower.label}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => setSelectedBorrower(null)}
-                                className="p-1 rounded hover:bg-neutral-200 cursor-pointer"
-                            >
-                                <X size={13} />
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="space-y-2">
-                            <div className="relative">
-                                <Search
-                                    size={13}
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40"
-                                />
-                                <input
-                                    type="text"
-                                    value={searchText}
-                                    onChange={(e) => setSearchText(e.target.value)}
-                                    placeholder={`Search ${borrowerType.toLowerCase()}...`}
-                                    className="w-full h-9 pl-8 pr-3 rounded-lg border border-light-border"
-                                />
-                            </div>
-                            <div className="max-h-40 overflow-y-auto rounded-lg border border-light-border divide-y divide-light-border bg-white">
-                                {isFetching ? (
-                                    <div className="p-3 text-black/50 flex items-center gap-2">
-                                        <Loader2 size={12} className="animate-spin" /> Loading...
-                                    </div>
-                                ) : borrowerResults.length === 0 ? (
-                                    <div className="p-3 text-black/45">No matches found.</div>
-                                ) : (
-                                    borrowerResults.map((b) => (
-                                        <button
-                                            key={b.id}
-                                            type="button"
-                                            onClick={() =>
-                                                setSelectedBorrower({ id: b.id, label: b.label })
-                                            }
-                                            className="w-full px-3 py-2 text-left hover:bg-neutral-50 flex items-center justify-between cursor-pointer"
-                                        >
-                                            <span className="font-medium text-black">{b.label}</span>
-                                            <span className="text-[11px] text-black/45">
-                                                {b.sub}
-                                            </span>
-                                        </button>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    <Select
+                        size="sm"
+                        value={borrowerId}
+                        required
+                        className="w-full"
+                        placeholder={`Search ${borrowerType.toLowerCase()}...`}
+                        searchPlaceholder={`Type ${borrowerType.toLowerCase()} name, email, or phone...`}
+                        options={borrowerSelect.options}
+                        selectedOption={borrowerSelect.selectedOption}
+                        searchValue={borrowerSelect.searchQuery}
+                        onSearchChange={borrowerSelect.onSearchChange}
+                        isSearching={borrowerSelect.isFetching && !borrowerSelect.isLoadingMore}
+                        hasMore={borrowerSelect.hasMore}
+                        isLoadingMore={borrowerSelect.isLoadingMore}
+                        onLoadMore={borrowerSelect.onLoadMore}
+                        emptyText={`No matching ${borrowerType.toLowerCase()} found`}
+                        onChange={(val) => {
+                            setBorrowerId(val);
+                            const found = borrowerSelect.options.find(
+                                (o) => String(o.value) === val
+                            );
+                            setPinnedBorrower(found || null);
+                        }}
+                    />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

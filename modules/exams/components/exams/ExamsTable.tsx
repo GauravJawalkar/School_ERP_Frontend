@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { CalendarClock, Pencil, Trash2 } from "lucide-react";
-import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 import { usePermission } from "@/hooks/usePermission";
 import type { Action } from "@/interfaces/interface";
 import type { ExamRecord } from "../../types/exams.types";
@@ -18,6 +18,7 @@ interface ExamsTableProps {
     onEdit: (exam: ExamRecord) => void;
     onManageSchedules: (exam: ExamRecord) => void;
     onDelete: (exam: ExamRecord) => void;
+    serverSide?: ServerSideTableConfig;
 }
 
 export default function ExamsTable({
@@ -25,7 +26,8 @@ export default function ExamsTable({
     isLoading = false,
     onEdit,
     onManageSchedules,
-    onDelete
+    onDelete,
+    serverSide
 }: ExamsTableProps) {
     const { can } = usePermission();
     const canUpdate = can("exam.update");
@@ -133,6 +135,7 @@ export default function ExamsTable({
             getRowId={(r) => `exam-${r.id}`}
             actions={getRowActions}
             searchPlaceholder="Search exams..."
+            serverSide={serverSide}
             emptyState={{
                 title: "No exams created yet.",
                 description: "Create an exam such as Unit Test, Mid-Term, or Final Exam."

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import {
     Plus,
@@ -8,15 +8,13 @@ import {
     TrendingUp,
     Download,
     RefreshCw,
-    Search,
-    Landmark,
-    ChevronLeft,
-    ChevronRight
+    Landmark
 } from "lucide-react";
 import toast from "react-hot-toast";
 import RouteGuard from "@/shared_components/Auth/RouteGuard";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
 import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useStudentSchoolContext } from "../hooks/useStudentSchoolContext";
 import { useStudentsList, useStudentMutations } from "../hooks/useStudents";
 import { studentsService } from "../api/students.service";
@@ -43,25 +41,17 @@ export default function StudentsDashboard() {
     } = useStudentSchoolContext();
 
     const [searchInput, setSearchInput] = useState("");
-    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const debouncedSearch = useDebounce(searchInput.trim(), 300);
     const [classId, setClassId] = useState<number | "">("");
     const [sectionId, setSectionId] = useState<number | "">("");
     const [status, setStatus] = useState<"ALL" | StudentStatus>("ACTIVE");
     const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
 
     const [editTarget, setEditTarget] = useState<StudentListItem | null>(null);
     const [transferTarget, setTransferTarget] = useState<StudentListItem | null>(null);
     const [promoteTarget, setPromoteTarget] = useState<StudentListItem | null>(null);
     const [isExporting, setIsExporting] = useState(false);
-
-    // Debounce server-side search by 300ms
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setDebouncedSearch(searchInput.trim());
-            setPage(1);
-        }, 300);
-        return () => clearTimeout(timer);
-    }, [searchInput]);
 
     const availableSections = useMemo(() => {
         const cls = classes.find((c) => c.id === Number(classId));
@@ -76,12 +66,12 @@ export default function StudentsDashboard() {
             status,
             search: debouncedSearch || undefined,
             page,
-            limit: 15
+            limit: pageSize
         }),
-        [isSuperAdmin, activeSchoolId, classId, sectionId, status, debouncedSearch, page]
+        [isSuperAdmin, activeSchoolId, classId, sectionId, status, debouncedSearch, page, pageSize]
     );
 
-    const { data, isLoading, isRefetching, refetch } = useStudentsList(
+    const { data, isLoading, isFetching, isRefetching, refetch } = useStudentsList(
         filters,
         !needsSchoolSelection
     );
@@ -94,7 +84,7 @@ export default function StudentsDashboard() {
     } = useStudentMutations();
 
     const students = data?.data || [];
-    const pagination = data?.pagination || { total: 0, page: 1, limit: 15, totalPages: 1 };
+    const pagination = data?.pagination || { total: 0, page: 1, limit: pageSize, totalPages: 1 };
 
     const handleExport = async () => {
         try {
@@ -238,110 +228,82 @@ export default function StudentsDashboard() {
                         </p>
                     </div>
                 ) : (
-                    <>
-                        {/* Server-Side Filter Bar */}
-                        <div className="bg-white border border-light-border rounded-xl p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                            <div className="relative">
-                                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40" />
-                                <input
-                                    type="text"
-                                    value={searchInput}
-                                    onChange={(e) => setSearchInput(e.target.value)}
-                                    placeholder="Search name, email, roll or adm no..."
-                                    className="w-full border border-input-border text-xs pl-9 pr-3 py-2 rounded-lg outline-none focus:ring-2 focus:ring-black/10"
+                    <StudentsTable
+                        students={students}
+                        isLoading={isLoading}
+                        onEdit={setEditTarget}
+                        onTransfer={setTransferTarget}
+                        onPromote={setPromoteTarget}
+                        onToggleStatus={handleToggleStatus}
+                        toolbarExtra={
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Select
+                                    size="sm"
+                                    value={classId}
+                                    onChange={(val) => {
+                                        setClassId(val ? Number(val) : "");
+                                        setSectionId("");
+                                        setPage(1);
+                                    }}
+                                    options={[
+                                        { value: "", label: "All Classes" },
+                                        ...classes.map((cls) => ({ value: cls.id, label: formatClassLabel(cls.className) }))
+                                    ]}
+                                />
+
+                                <Select
+                                    size="sm"
+                                    value={sectionId}
+                                    onChange={(val) => {
+                                        setSectionId(val ? Number(val) : "");
+                                        setPage(1);
+                                    }}
+                                    disabled={!classId}
+                                    options={[
+                                        { value: "", label: "All Sections" },
+                                        ...availableSections.map((sec) => ({ value: sec.id, label: `Section ${sec.name}` }))
+                                    ]}
+                                />
+
+                                <Select
+                                    size="sm"
+                                    value={status}
+                                    onChange={(val) => {
+                                        setStatus(val as "ALL" | StudentStatus);
+                                        setPage(1);
+                                    }}
+                                    options={[
+                                        ...STUDENT_STATUS_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
+                                    ]}
                                 />
                             </div>
-
-                            <Select
-                                size="sm"
-                                value={classId}
-                                onChange={(val) => {
-                                    setClassId(val ? Number(val) : "");
-                                    setSectionId("");
-                                    setPage(1);
-                                }}
-                                options={[
-                                    { value: "", label: "All Classes" },
-                                    ...classes.map((cls) => ({ value: cls.id, label: formatClassLabel(cls.className) }))
-                                ]}
-                            />
-
-                            <Select
-                                size="sm"
-                                value={sectionId}
-                                onChange={(val) => {
-                                    setSectionId(val ? Number(val) : "");
-                                    setPage(1);
-                                }}
-                                disabled={!classId}
-                                options={[
-                                    { value: "", label: "All Sections" },
-                                    ...availableSections.map((sec) => ({ value: sec.id, label: `Section ${sec.name}` }))
-                                ]}
-                            />
-
-                            <Select
-                                size="sm"
-                                value={status}
-                                onChange={(val) => {
-                                    setStatus(val as "ALL" | StudentStatus);
-                                    setPage(1);
-                                }}
-                                options={[
-                                    ...STUDENT_STATUS_OPTIONS.map((opt) => ({ value: opt.value, label: String(opt.label) }))
-                                ]}
-                            />
-                        </div>
-
-                        <StudentsTable
-                            students={students}
-                            isLoading={isLoading}
-                            onEdit={setEditTarget}
-                            onTransfer={setTransferTarget}
-                            onPromote={setPromoteTarget}
-                            onToggleStatus={handleToggleStatus}
-                        />
-
-                        {/* Server-Side Pagination Bar */}
-                        {pagination.total > 0 && (
-                            <div className="bg-white border border-light-border rounded-xl px-4 py-3 flex items-center justify-between text-[11px] font-medium text-black/60 shadow-xs">
-                                <span className="tabular-nums">
-                                    Showing{" "}
-                                    <strong className="text-black">
-                                        {(pagination.page - 1) * pagination.limit + 1}
-                                    </strong>{" "}
-                                    to{" "}
-                                    <strong className="text-black">
-                                        {Math.min(pagination.page * pagination.limit, pagination.total)}
-                                    </strong>{" "}
-                                    of <strong className="text-black">{pagination.total}</strong> students
-                                </span>
-                                <div className="flex items-center gap-1.5">
-                                    <button
-                                        type="button"
-                                        disabled={pagination.page <= 1}
-                                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                        className="p-1.5 rounded-md border border-light-border bg-white hover:bg-neutral-50 disabled:opacity-40 cursor-pointer"
-                                    >
-                                        <ChevronLeft size={14} />
-                                    </button>
-                                    <span className="px-2 font-semibold text-black tabular-nums">
-                                        {pagination.page} / {pagination.totalPages}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        disabled={pagination.page >= pagination.totalPages}
-                                        onClick={() =>
-                                            setPage((p) => Math.min(pagination.totalPages, p + 1))
-                                        }
-                                        className="p-1.5 rounded-md border border-light-border bg-white hover:bg-neutral-50 disabled:opacity-40 cursor-pointer"
-                                    >
-                                        <ChevronRight size={14} />
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </>
+                        }
+                        serverSide={{
+                            enabled: true,
+                            page: pagination.page,
+                            pageSize: pagination.limit,
+                            totalItems: pagination.total,
+                            totalPages: pagination.totalPages,
+                            searchQuery: searchInput,
+                            isFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearchInput(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearchInput("");
+                                setClassId("");
+                                setSectionId("");
+                                setStatus("ACTIVE");
+                                setPage(1);
+                            }
+                        }}
+                    />
                 )}
 
                 <EditStudentDrawer

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Building2, MessageSquare, Plus, RefreshCw, Send, Loader2 } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, MessageSquare, Plus, RefreshCw, Send, Loader2, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import toast from "react-hot-toast";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { usePermission } from "@/hooks/usePermission";
@@ -66,26 +67,43 @@ function MessagesContent() {
     } = useOperationsSchoolContext();
 
     const [filter, setFilter] = useState<"" | "DIRECT" | "BROADCAST">("");
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+    const [page, setPage] = useState(1);
     const [activeThreadId, setActiveThreadId] = useState<number | null>(null);
     const [replyText, setReplyText] = useState("");
     const [showNewDrawer, setShowNewDrawer] = useState(false);
 
-    const { data: threads = [], isFetching: refreshing, refetch } = useQuery<MessageThread[]>({
-        queryKey: ["messages", "threads", activeSchoolId, filter],
+    const { data: threadsRes, isFetching: refreshing, refetch } = useQuery({
+        queryKey: ["messages", "threads", activeSchoolId, filter, page, debouncedSearch],
         queryFn: async () => {
             const res = await ApiClient.get(`${BASE_URL}/messages/threads`, {
                 params: {
                     ...(isSuperAdmin && activeSchoolId ? { instituteId: activeSchoolId } : {}),
-                    ...(filter ? { threadType: filter } : {})
+                    ...(filter ? { threadType: filter } : {}),
+                    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+                    page,
+                    limit: 20
                 }
             });
-            return res.data?.data || [];
+            return {
+                data: (res.data?.data || []) as MessageThread[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit: 20,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 15_000,
         refetchInterval: 30_000,
         refetchOnWindowFocus: false
     });
+    const threads = threadsRes?.data || [];
+    const threadsPagination = threadsRes?.pagination || { total: 0, page, limit: 20, totalPages: 1 };
 
     const { data: activeDetail, isLoading: detailLoading } = useQuery<{
         thread: MessageThread;
@@ -177,25 +195,43 @@ function MessagesContent() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 rounded-xl border border-light-border bg-white overflow-hidden min-h-[540px]">
                     {/* Left Pane: Thread List */}
                     <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-light-border flex flex-col">
-                        <div className="p-3 border-b border-light-border flex items-center gap-1">
-                            {[
-                                { label: "All", value: "" },
-                                { label: "Direct", value: "DIRECT" },
-                                { label: "Broadcast", value: "BROADCAST" }
-                            ].map((t) => (
-                                <button
-                                    key={t.label}
-                                    type="button"
-                                    onClick={() => setFilter(t.value as any)}
-                                    className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                                        filter === t.value
-                                            ? "bg-black text-white"
-                                            : "text-black/60 hover:bg-neutral-100"
-                                    }`}
-                                >
-                                    {t.label}
-                                </button>
-                            ))}
+                        <div className="p-3 border-b border-light-border space-y-2">
+                            <div className="relative">
+                                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-black/40 pointer-events-none" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => {
+                                        setSearchQuery(e.target.value);
+                                        setPage(1);
+                                    }}
+                                    placeholder="Search conversations..."
+                                    className="w-full h-8 pl-8 pr-3 rounded-md border border-light-border bg-neutral-50/60 text-xs text-black placeholder:text-black/40 outline-none focus:bg-white focus:border-black/40"
+                                />
+                            </div>
+                            <div className="flex items-center gap-1">
+                                {[
+                                    { label: "All", value: "" },
+                                    { label: "Direct", value: "DIRECT" },
+                                    { label: "Broadcast", value: "BROADCAST" }
+                                ].map((t) => (
+                                    <button
+                                        key={t.label}
+                                        type="button"
+                                        onClick={() => {
+                                            setFilter(t.value as any);
+                                            setPage(1);
+                                        }}
+                                        className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                                            filter === t.value
+                                                ? "bg-black text-white"
+                                                : "text-black/60 hover:bg-neutral-100"
+                                        }`}
+                                    >
+                                        {t.label}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                         <div className="flex-1 overflow-y-auto divide-y divide-light-border">
                             {threads.length === 0 ? (
@@ -238,6 +274,33 @@ function MessagesContent() {
                                 ))
                             )}
                         </div>
+                        {threadsPagination.totalPages > 1 && (
+                            <div className="p-2.5 border-t border-light-border flex items-center justify-between text-[11px] text-black/55 bg-neutral-50/40">
+                                <span className="tabular-nums">
+                                    Page {threadsPagination.page} of {threadsPagination.totalPages}
+                                </span>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        type="button"
+                                        disabled={threadsPagination.page <= 1}
+                                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                        className="p-1 rounded border border-light-border bg-white disabled:opacity-40 cursor-pointer"
+                                    >
+                                        <ChevronLeft size={13} />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={threadsPagination.page >= threadsPagination.totalPages}
+                                        onClick={() =>
+                                            setPage((p) => Math.min(threadsPagination.totalPages, p + 1))
+                                        }
+                                        className="p-1 rounded border border-light-border bg-white disabled:opacity-40 cursor-pointer"
+                                    >
+                                        <ChevronRight size={13} />
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Right Pane: Conversation */}

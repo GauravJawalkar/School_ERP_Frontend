@@ -6,7 +6,8 @@ import { Ban, Pencil, Trash2, UserCog, CirclePlus, Eye, CheckCircle2 } from "luc
 import Link from "next/link";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { schoolDataApi } from "@/interfaces/interface";
 import { formatDate } from "@/lib/helpers/formatDate";
 import { useRouter } from "next/navigation";
@@ -26,17 +27,32 @@ export function InstituteTable() {
     const router = useRouter();
     const queryClient = useQueryClient();
     const [schoolToDelete, setSchoolToDelete] = useState<schoolDataApi | null>(null);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
 
-    const getAllSchools = async () => {
-        const response = await ApiClient.get(`${BASE_URL}/institute/allSchools`);
-        return response.data.data;
-    };
-
-    const { data: allSchools = [], isFetching, isError, error, refetch } = useQuery({
-        queryKey: ["getAllSchools"],
-        queryFn: getAllSchools,
+    const { data: schoolsRes, isLoading, isFetching, isError, error, refetch } = useQuery({
+        queryKey: ["getAllSchools", "directory", page, pageSize, debouncedSearch],
+        queryFn: async () => {
+            const params: Record<string, any> = { page, limit: pageSize };
+            if (debouncedSearch) params.search = debouncedSearch;
+            const response = await ApiClient.get(`${BASE_URL}/institute/allSchools`, { params });
+            return {
+                data: (response.data?.data || []) as schoolDataApi[],
+                pagination: response.data?.pagination || {
+                    total: (response.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
+        },
+        placeholderData: keepPreviousData,
         refetchOnWindowFocus: false
     });
+    const allSchools = schoolsRes?.data || [];
+    const schoolsPagination = schoolsRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     const invalidateAll = () => {
         queryClient.invalidateQueries({ queryKey: ["getAllSchools"] });
@@ -276,21 +292,33 @@ export function InstituteTable() {
                 data={allSchools}
                 columns={columns}
                 tableId="enrolled-schools"
-                isLoading={isFetching}
+                isLoading={isLoading}
                 error={isError ? (error as Error) : null}
                 onRetry={refetch}
                 getRowId={(row) => row.schoolId}
                 searchPlaceholder="Filter schools by name, city or plan..."
-                searchKeys={["schoolName", "schoolSlug", "planName"]}
-                searchFn={(row, query) =>
-                    row.schoolName.toLowerCase().includes(query) ||
-                    (row.planName || "").toLowerCase().includes(query) ||
-                    (row.schoolInfo?.address_details?.city || "")
-                        .toLowerCase()
-                        .includes(query) ||
-                    (row.schoolInfo?.emails?.primary || "").toLowerCase().includes(query) ||
-                    (row.schoolInfo?.main_phone || "").includes(query)
-                }
+                serverSide={{
+                    enabled: true,
+                    page: schoolsPagination.page,
+                    pageSize: schoolsPagination.limit,
+                    totalItems: schoolsPagination.total,
+                    totalPages: schoolsPagination.totalPages,
+                    searchQuery,
+                    isFetching,
+                    onPageChange: setPage,
+                    onPageSizeChange: (newSize) => {
+                        setPageSize(newSize);
+                        setPage(1);
+                    },
+                    onSearchChange: (val) => {
+                        setSearchQuery(val);
+                        setPage(1);
+                    },
+                    onResetFilters: () => {
+                        setSearchQuery("");
+                        setPage(1);
+                    }
+                }}
                 primaryAction={{
                     label: "Add School",
                     icon: <CirclePlus size={15} />,

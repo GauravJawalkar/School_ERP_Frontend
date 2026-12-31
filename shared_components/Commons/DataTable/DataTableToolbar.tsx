@@ -1,7 +1,7 @@
 "use client";
 
 import React, { ReactNode } from "react";
-import { Search, X, CirclePlus } from "lucide-react";
+import { Search, X, CirclePlus, Loader2 } from "lucide-react";
 import TableColumnVisibility from "@/shared_components/Commons/TableColumnVisibility";
 import { TableColumnOption } from "@/hooks/useTableColumns";
 import { FilterTabOption, PrimaryActionConfig } from "./DataTableTypes";
@@ -14,6 +14,7 @@ interface DataTableToolbarProps<T> {
     searchQuery: string;
     onSearchChange: (query: string) => void;
     searchPlaceholder?: string;
+    isSearching?: boolean;
 
     // Filter Tabs
     filterTabs?: FilterTabOption<T>[];
@@ -45,6 +46,7 @@ export function DataTableToolbar<T>({
     searchQuery,
     onSearchChange,
     searchPlaceholder = "Search records...",
+    isSearching = false,
     filterTabs,
     activeFilter,
     onFilterChange,
@@ -132,10 +134,16 @@ export function DataTableToolbar<T>({
                             onChange={(e) => onSearchChange(e.target.value)}
                             className="w-full border border-input-border text-xs pl-9 pr-8 py-2 outline-none rounded-lg focus:ring-2 focus:ring-black/10 transition bg-white"
                         />
-                        {searchQuery ? (
+                        {isSearching ? (
+                            <Loader2
+                                size={13}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black/45 animate-spin pointer-events-none"
+                            />
+                        ) : searchQuery ? (
                             <button
                                 type="button"
                                 onClick={() => onSearchChange("")}
+                                aria-label="Clear search"
                                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black/40 hover:text-black transition cursor-pointer"
                             >
                                 <X size={13} />

@@ -5,7 +5,8 @@ import { Ban, Plus, Printer } from "lucide-react";
 import {
     DataTable,
     DataTableColumn,
-    DataTableStatusBadge
+    DataTableStatusBadge,
+    ServerSideTableConfig
 } from "@/shared_components/Commons/DataTable";
 import type { Action } from "@/interfaces/interface";
 import { CERTIFICATE_TYPE_LABELS } from "../../constants/certificatePlaceholders";
@@ -18,6 +19,7 @@ interface IssuedCertificatesTableProps {
     onViewPrint: (id: number) => void;
     onRevoke: (row: IssuedCertificateRow) => void;
     onIssueNew: () => void;
+    serverSide?: ServerSideTableConfig;
 }
 
 export default function IssuedCertificatesTable({
@@ -26,7 +28,8 @@ export default function IssuedCertificatesTable({
     canGenerate,
     onViewPrint,
     onRevoke,
-    onIssueNew
+    onIssueNew,
+    serverSide
 }: IssuedCertificatesTableProps) {
     const columns: DataTableColumn<IssuedCertificateRow>[] = useMemo(
         () => [
@@ -144,8 +147,8 @@ export default function IssuedCertificatesTable({
             getRowId={(row) => row.id}
             isLoading={isLoading}
             searchable
-            searchPlaceholder="Search certificate no, student..."
-            searchKeys={["certificateNo", "studentName", "title", "purpose"]}
+            searchPlaceholder="Search certificate no, student, title..."
+            serverSide={serverSide}
             actions={getActions}
             primaryAction={
                 canGenerate

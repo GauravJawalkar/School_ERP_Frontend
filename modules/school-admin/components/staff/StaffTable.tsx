@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { Edit, Trash2, CheckCircle2, XCircle, Award, ShieldAlert } from "lucide-react";
 import { Action } from "@/interfaces/interface";
 import { usePermission } from "@/hooks/usePermission";
-import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 
 interface StaffMember {
     id: number;
@@ -29,13 +29,17 @@ interface StaffTableProps {
     onEdit: (staff: StaffMember) => void;
     onDelete: (staffId: number | string) => void;
     onToggleStatus: (userId: string, isActive: boolean) => void;
+    activeRole?: string;
+    serverSide?: ServerSideTableConfig;
 }
 
 export default function StaffTable({
     staff = [],
     onEdit,
     onDelete,
-    onToggleStatus
+    onToggleStatus,
+    activeRole,
+    serverSide
 }: StaffTableProps) {
     const { can } = usePermission();
     const canUpdate = can("staff.update");
@@ -211,7 +215,9 @@ export default function StaffTable({
             searchPlaceholder="Search staff by name, code, dept..."
             searchKeys={["firstName", "lastName", "employeeCode", "email", "phone", "designation", "department", "roleName"]}
             filterTabs={filterTabs}
+            activeFilter={activeRole}
             filterKey="roleName"
+            serverSide={serverSide}
             actions={getRowActions}
             footerText="Campus Registry & Security"
             emptyState={{

@@ -10,7 +10,8 @@ import {
     Eye,
     FileText
 } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import toast from "react-hot-toast";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
@@ -45,22 +46,40 @@ function HomeworkContent() {
     const [classFilter, setClassFilter] = useState("");
     const [showDrawer, setShowDrawer] = useState(false);
     const [previewItem, setPreviewItem] = useState<HomeworkRecord | null>(null);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
 
-    const { data: items = [], isLoading } = useQuery<HomeworkRecord[]>({
-        queryKey: ["homework", activeSchoolId, classFilter],
+    const { data: hwRes, isLoading, isFetching } = useQuery({
+        queryKey: ["homework", activeSchoolId, classFilter, page, pageSize, debouncedSearch],
         queryFn: async () => {
             const res = await ApiClient.get(`${BASE_URL}/homework`, {
                 params: {
                     instituteId: activeSchoolId,
-                    ...(classFilter ? { classId: Number(classFilter) } : {})
+                    ...(classFilter ? { classId: Number(classFilter) } : {}),
+                    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+                    page,
+                    limit: pageSize
                 }
             });
-            return res.data?.data || [];
+            return {
+                data: (res.data?.data || []) as HomeworkRecord[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 20_000,
         refetchOnWindowFocus: false
     });
+    const items = hwRes?.data || [];
+    const hwPagination = hwRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     const deleteMutation = useMutation({
         mutationFn: async (id: number) => ApiClient.delete(`${BASE_URL}/homework/${id}`),
@@ -250,6 +269,30 @@ function HomeworkContent() {
                         columns={columns}
                         isLoading={isLoading}
                         getRowId={(r) => `hw-${r.id}`}
+                        searchPlaceholder="Search title, description, or subject..."
+                        serverSide={{
+                            enabled: true,
+                            page: hwPagination.page,
+                            pageSize: hwPagination.limit,
+                            totalItems: hwPagination.total,
+                            totalPages: hwPagination.totalPages,
+                            searchQuery,
+                            isFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearchQuery(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearchQuery("");
+                                setClassFilter("");
+                                setPage(1);
+                            }
+                        }}
                         actions={(row) => [
                             {
                                 label: "View Details",

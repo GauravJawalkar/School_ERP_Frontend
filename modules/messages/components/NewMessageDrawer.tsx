@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Send, Loader2 } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { SlideOverDrawer } from "@/shared_components/Commons/SlideOverDrawer";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import type { MessageRecipient, MessageThreadType } from "../types/messages.types";
-import { Select } from "@/shared_components/Commons/Select";
+import { Select, SelectOption } from "@/shared_components/Commons/Select";
+import { useInfiniteSelectOptions } from "@/hooks/useInfiniteSelectOptions";
 
 interface NewMessageDrawerProps {
     isOpen: boolean;
@@ -28,6 +29,7 @@ export default function NewMessageDrawer({
     const qc = useQueryClient();
     const [threadType, setThreadType] = useState<MessageThreadType>("DIRECT");
     const [recipientUserId, setRecipientUserId] = useState("");
+    const [pinnedRecipient, setPinnedRecipient] = useState<SelectOption | null>(null);
     const [targetAudience, setTargetAudience] = useState("TEACHERS");
     const [subject, setSubject] = useState("");
     const [body, setBody] = useState("");
@@ -36,22 +38,51 @@ export default function NewMessageDrawer({
         if (!isOpen) return;
         setThreadType("DIRECT");
         setRecipientUserId("");
+        setPinnedRecipient(null);
         setTargetAudience("TEACHERS");
         setSubject("");
         setBody("");
     }, [isOpen]);
 
-    const { data: recipients = [] } = useQuery<MessageRecipient[]>({
-        queryKey: ["messageRecipients", instituteId],
-        queryFn: async () => {
+    const fetchRecipientsPage = useCallback(
+        async ({ search, page, limit }: { search: string; page: number; limit: number }) => {
             const res = await ApiClient.get(`${BASE_URL}/messages/recipients`, {
-                params: instituteId ? { instituteId } : {}
+                params: {
+                    ...(instituteId ? { instituteId } : {}),
+                    page,
+                    limit,
+                    ...(search ? { search } : {})
+                }
             });
-            return res.data?.data || [];
+            return {
+                data: (res.data?.data || []) as MessageRecipient[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit,
+                    totalPages: 1
+                }
+            };
         },
+        [instituteId]
+    );
+
+    const mapRecipientOption = useCallback(
+        (r: MessageRecipient): SelectOption => ({
+            value: r.id,
+            label: r.name,
+            description: `${r.role} • ${r.email}`
+        }),
+        []
+    );
+
+    const recipientSelect = useInfiniteSelectOptions<MessageRecipient>({
+        queryKey: ["messageRecipients", instituteId],
+        fetchPage: fetchRecipientsPage,
+        mapOption: mapRecipientOption,
+        limit: 20,
         enabled: isOpen && Boolean(instituteId) && threadType === "DIRECT",
-        staleTime: 30_000,
-        refetchOnWindowFocus: false
+        pinnedOption: pinnedRecipient
     });
 
     const sendMutation = useMutation({
@@ -136,13 +167,26 @@ export default function NewMessageDrawer({
                         <Select
                             size="sm"
                             value={recipientUserId}
-                            onChange={setRecipientUserId}
-                            required={true}
+                            required
                             className="w-full"
-                            options={[
-                                { value: "", label: "Select user..." },
-                                ...recipients.map((r) => ({ value: r.id, label: `${r.name}(${r.role})` }))
-                            ]}
+                            placeholder="Select recipient..."
+                            searchPlaceholder="Search by name or email..."
+                            options={recipientSelect.options}
+                            selectedOption={recipientSelect.selectedOption}
+                            searchValue={recipientSelect.searchQuery}
+                            onSearchChange={recipientSelect.onSearchChange}
+                            isSearching={recipientSelect.isFetching && !recipientSelect.isLoadingMore}
+                            hasMore={recipientSelect.hasMore}
+                            isLoadingMore={recipientSelect.isLoadingMore}
+                            onLoadMore={recipientSelect.onLoadMore}
+                            emptyText="No matching users found"
+                            onChange={(val) => {
+                                setRecipientUserId(val);
+                                const found = recipientSelect.options.find(
+                                    (o) => String(o.value) === val
+                                );
+                                setPinnedRecipient(found || null);
+                            }}
                         />
                     </div>
                 ) : (

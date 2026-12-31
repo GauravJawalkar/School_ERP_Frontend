@@ -1,6 +1,8 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
@@ -15,21 +17,57 @@ import { normalizeSaaSPlans, NormalizedSaaSPlan } from "../lib/subscription.util
 export function SaaSInstitutesDashboard() {
     const queryClient = useQueryClient();
 
-    const getAllSchools = async () => {
-        const response = await ApiClient.get(`${BASE_URL}/institute/allSchools`);
-        return response.data.data;
-    };
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+    const [statusFilter, setStatusFilter] = useState("ALL");
 
-    const {
-        data: allSchools = [],
-        isLoading,
-        isRefetching,
-        refetch
-    } = useQuery({
+    const { data: allSchools = [], isLoading: isStatsLoading, refetch: refetchStats } = useQuery({
         queryKey: ["getAllSchools"],
-        queryFn: getAllSchools,
+        queryFn: async () => {
+            const response = await ApiClient.get(`${BASE_URL}/institute/allSchools`);
+            return response.data.data || [];
+        },
         refetchOnWindowFocus: false
     });
+
+    const {
+        data: schoolsRes,
+        isLoading: isTableLoading,
+        isFetching: isTableFetching,
+        isRefetching,
+        refetch: refetchTable
+    } = useQuery({
+        queryKey: ["getAllSchools", "table", page, pageSize, debouncedSearch, statusFilter],
+        queryFn: async () => {
+            const params: Record<string, any> = { page, limit: pageSize };
+            if (debouncedSearch) params.search = debouncedSearch;
+            if (statusFilter === "ACTIVE" || statusFilter === "SUSPENDED" || statusFilter === "SUB_ATTENTION") {
+                params.status = statusFilter;
+            }
+            const response = await ApiClient.get(`${BASE_URL}/institute/allSchools`, { params });
+            return {
+                data: response.data?.data || [],
+                pagination: response.data?.pagination || {
+                    total: (response.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
+        },
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false
+    });
+
+    const isLoading = isStatsLoading && isTableLoading;
+    const pagedSchools = schoolsRes?.data || [];
+    const schoolsPagination = schoolsRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
+    const refetch = () => {
+        refetchStats();
+        refetchTable();
+    };
 
     const { data: plans = [] } = useQuery<NormalizedSaaSPlan[]>({
         queryKey: ["getSaaSPlans"],
@@ -165,8 +203,9 @@ export function SaaSInstitutesDashboard() {
                 <SaaSStatsGrid schools={allSchools} />
 
                 <SaaSInstitutesTable
-                    schools={allSchools}
+                    schools={pagedSchools}
                     plans={plans}
+                    activeStatus={statusFilter}
                     onAssignSubscription={(payload) =>
                         assignSubscriptionMutation.mutateAsync(payload)
                     }
@@ -177,6 +216,33 @@ export function SaaSInstitutesDashboard() {
                     onUpdateStatus={(schoolSlug, newStatus) =>
                         updateStatusMutation.mutate({ schoolSlug, newStatus })
                     }
+                    serverSide={{
+                        enabled: true,
+                        page: schoolsPagination.page,
+                        pageSize: schoolsPagination.limit,
+                        totalItems: schoolsPagination.total,
+                        totalPages: schoolsPagination.totalPages,
+                        searchQuery,
+                        isFetching: isTableFetching,
+                        onPageChange: setPage,
+                        onPageSizeChange: (newSize) => {
+                            setPageSize(newSize);
+                            setPage(1);
+                        },
+                        onSearchChange: (val) => {
+                            setSearchQuery(val);
+                            setPage(1);
+                        },
+                        onFilterChange: (val) => {
+                            setStatusFilter(val);
+                            setPage(1);
+                        },
+                        onResetFilters: () => {
+                            setSearchQuery("");
+                            setStatusFilter("ALL");
+                            setPage(1);
+                        }
+                    }}
                 />
             </div>
         </CanAccess>

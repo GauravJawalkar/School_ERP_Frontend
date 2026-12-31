@@ -14,7 +14,8 @@ import {
 import Link from "next/link";
 import { ApiClient, extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { schoolAdminsApi } from "@/interfaces/interface";
 import { useRouter } from "next/navigation";
 import AddAdminModal from "../drawers/AddAdminModal";
@@ -40,28 +41,44 @@ export function SchoolAdminsTable() {
         schoolId: 0,
         schoolEmail: ""
     });
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
     const router = useRouter();
 
     const toggleAdminDrawer = (schoolId: number) => {
         setExpandedSchool((prev) => (prev === schoolId ? null : schoolId));
     };
 
-    const getSchoolAdmins = async () => {
-        const response = await ApiClient.get(`${BASE_URL}/admin/allAdmins`);
-        return response.data?.data;
-    };
-
     const {
-        data: schoolAdmins = [],
+        data: adminsRes,
+        isLoading,
         isFetching,
         isError,
         refetch,
         error
-    } = useQuery<schoolAdminsApi[]>({
-        queryKey: ["getSchoolAdmis"],
-        queryFn: getSchoolAdmins,
+    } = useQuery({
+        queryKey: ["getSchoolAdmis", page, pageSize, debouncedSearch],
+        queryFn: async () => {
+            const params: Record<string, any> = { page, limit: pageSize };
+            if (debouncedSearch) params.search = debouncedSearch;
+            const response = await ApiClient.get(`${BASE_URL}/admin/allAdmins`, { params });
+            return {
+                data: (response.data?.data || []) as schoolAdminsApi[],
+                pagination: response.data?.pagination || {
+                    total: (response.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
+        },
+        placeholderData: keepPreviousData,
         refetchOnWindowFocus: false
     });
+    const schoolAdmins = adminsRes?.data || [];
+    const adminsPagination = adminsRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     const openAddAdminModal = (school: schoolAdminsApi) => {
         setSelectedSchool({
@@ -434,24 +451,33 @@ export function SchoolAdminsTable() {
                     data={schoolAdmins}
                     columns={columns}
                     tableId="school-admins-table"
-                    isLoading={isFetching}
+                    isLoading={isLoading}
                     error={isError ? (error as Error) : null}
                     onRetry={refetch}
                     getRowId={(row) => row.schoolId}
-                    searchPlaceholder="Filter schools by name, city or email..."
-                    searchFn={(row, query) =>
-                        row.schoolName.toLowerCase().includes(query) ||
-                        (row.schoolInfo?.emails?.primary || "")
-                            .toLowerCase()
-                            .includes(query) ||
-                        (row.schoolInfo?.main_phone || "").includes(query) ||
-                        (row.schoolInfo?.address_details?.city || "")
-                            .toLowerCase()
-                            .includes(query) ||
-                        String(row.affiliationNumber || "")
-                            .toLowerCase()
-                            .includes(query)
-                    }
+                    searchPlaceholder="Filter schools or admins by name, email, phone..."
+                    serverSide={{
+                        enabled: true,
+                        page: adminsPagination.page,
+                        pageSize: adminsPagination.limit,
+                        totalItems: adminsPagination.total,
+                        totalPages: adminsPagination.totalPages,
+                        searchQuery,
+                        isFetching,
+                        onPageChange: setPage,
+                        onPageSizeChange: (newSize) => {
+                            setPageSize(newSize);
+                            setPage(1);
+                        },
+                        onSearchChange: (val) => {
+                            setSearchQuery(val);
+                            setPage(1);
+                        },
+                        onResetFilters: () => {
+                            setSearchQuery("");
+                            setPage(1);
+                        }
+                    }}
                     primaryAction={{
                         label: "Add School",
                         icon: <CirclePlus size={15} />,

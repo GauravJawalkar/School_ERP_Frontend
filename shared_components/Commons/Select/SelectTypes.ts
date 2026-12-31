@@ -39,4 +39,18 @@ export interface SelectProps {
     /** Show a clear/placeholder row at the top of the list when an empty value is valid */
     allowEmptyOption?: boolean;
     emptyOptionLabel?: string;
+    /** Remote server-side search callback (disables local filtering & always shows search bar) */
+    onSearchChange?: (query: string) => void;
+    /** Optional controlled search input value for remote search */
+    searchValue?: string;
+    /** True while fetching initial/searched remote options */
+    isSearching?: boolean;
+    /** True when additional paginated options exist on the server */
+    hasMore?: boolean;
+    /** True while loading the next page of options */
+    isLoadingMore?: boolean;
+    /** Called automatically when the user scrolls to the bottom of the dropdown list */
+    onLoadMore?: () => void;
+    /** Optional pinned option metadata so the selected label remains visible when not in current page */
+    selectedOption?: SelectOption | null;
 }

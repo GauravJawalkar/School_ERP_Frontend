@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { useAuthStore } from "@/store/authStore";
@@ -33,6 +34,13 @@ export default function TeachersDashboard() {
     const [selectedSchoolSlug, setSelectedSchoolSlug] = useState<string>("");
     const [selectedSchoolId, setSelectedSchoolId] = useState<number | undefined>(undefined);
 
+    // Server-side table state
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+    const [teacherType, setTeacherType] = useState("ALL");
+
     // Slide-over Drawer States
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [selectedTeacher, setSelectedTeacher] = useState<any | null>(null);
@@ -61,22 +69,39 @@ export default function TeachersDashboard() {
 
     const classes = schoolDetails?.classes || [];
 
-    // 3. Query: Fetch Teachers Directory
+    // 3. Query: Fetch Teachers Directory (server-side paginated & searchable)
     const {
-        data: teachersList = [],
+        data: teachersRes,
         isLoading: isTeachersLoading,
+        isFetching: isTeachersFetching,
         isRefetching: isTeachersRefetching,
         refetch: refetchTeachers
     } = useQuery({
-        queryKey: ["getTeachersList", currentSchoolSlug],
+        queryKey: ["getTeachersList", currentSchoolSlug, page, pageSize, debouncedSearch, teacherType],
         queryFn: async () => {
-            const response = await ApiClient.get(`${BASE_URL}/teacher/allTeachers`, {
-                params: currentSchoolSlug ? { schoolSlug: currentSchoolSlug } : {}
-            });
-            return response.data?.data || [];
+            const params: Record<string, any> = {
+                page,
+                limit: pageSize
+            };
+            if (currentSchoolSlug) params.schoolSlug = currentSchoolSlug;
+            if (debouncedSearch) params.search = debouncedSearch;
+            if (teacherType !== "ALL") params.type = teacherType;
+            const response = await ApiClient.get(`${BASE_URL}/teacher/allTeachers`, { params });
+            return {
+                data: response.data?.data || [],
+                pagination: response.data?.pagination || {
+                    total: (response.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: isSuperAdmin ? !!currentSchoolSlug : true
     });
+    const teachersList = teachersRes?.data || [];
+    const teachersPagination = teachersRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     // Mutation: Create Teacher
     const createTeacherMutation = useMutation({
@@ -242,6 +267,34 @@ export default function TeachersDashboard() {
                         teachers={teachersList}
                         onEdit={handleOpenEdit}
                         onToggleStatus={handleToggleStatus}
+                        activeType={teacherType}
+                        serverSide={{
+                            enabled: true,
+                            page: teachersPagination.page,
+                            pageSize: teachersPagination.limit,
+                            totalItems: teachersPagination.total,
+                            totalPages: teachersPagination.totalPages,
+                            searchQuery,
+                            isFetching: isTeachersFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearchQuery(val);
+                                setPage(1);
+                            },
+                            onFilterChange: (val) => {
+                                setTeacherType(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearchQuery("");
+                                setTeacherType("ALL");
+                                setPage(1);
+                            }
+                        }}
                     />
                 )}
 

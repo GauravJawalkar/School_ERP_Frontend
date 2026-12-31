@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Building2, Users, AlertTriangle, IndianRupee } from "lucide-react";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useFinanceSchoolContext } from "../hooks/useFinanceSchoolContext";
 import { useDefaulters } from "../hooks/useFinance";
 import { formatINR } from "../lib/finance.utils";
@@ -26,20 +27,25 @@ function DefaultersContent() {
     const [academicYearId, setAcademicYearId] = useState("");
     const [minOverdueDays, setMinOverdueDays] = useState("");
     const [search, setSearch] = useState("");
-    const [debouncedSearch, setDebouncedSearch] = useState("");
+    const debouncedSearch = useDebounce(search.trim(), 300);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
 
-    useEffect(() => {
-        const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
-        return () => clearTimeout(t);
-    }, [search]);
-
-    const { data, isLoading } = useDefaulters({
+    const { data, isLoading, isFetching } = useDefaulters({
         instituteId: activeSchoolId,
         classId: classId ? Number(classId) : undefined,
         academicYearId: academicYearId ? Number(academicYearId) : undefined,
         search: debouncedSearch || undefined,
-        minOverdueDays: minOverdueDays !== "" ? Number(minOverdueDays) : undefined
+        minOverdueDays: minOverdueDays !== "" ? Number(minOverdueDays) : undefined,
+        page,
+        limit: pageSize
     });
+    const pagination = data?.pagination || {
+        total: data?.summary.totalDefaulters ?? 0,
+        page,
+        limit: pageSize,
+        totalPages: 1
+    };
 
     return (
         <div className="space-y-6">
@@ -106,47 +112,77 @@ function DefaultersContent() {
                         </div>
                     </div>
 
-                    {/* Filters */}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search student, parent, phone..."
-                            className="h-9 px-3 rounded-lg border border-light-border bg-white text-xs w-60"
-                        />
-                        <Select
-                            size="sm"
-                            value={academicYearId}
-                            onChange={setAcademicYearId}
-                            options={[
-                                { value: "", label: "All Academic Years" },
-                                ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
-                            ]}
-                        />
-                        <Select
-                            size="sm"
-                            value={classId}
-                            onChange={setClassId}
-                            options={[
-                                { value: "", label: "All Classes" },
-                                ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
-                            ]}
-                        />
-                        <Select
-                            size="sm"
-                            value={minOverdueDays}
-                            onChange={setMinOverdueDays}
-                            options={[
-                                { value: "", label: "Any Days Pending" },
-                                { value: "1", label: "Overdue 1+ days" },
-                                { value: "7", label: "Overdue 7+ days" },
-                                { value: "30", label: "Overdue 30+ days" }
-                            ]}
-                        />
-                    </div>
-
-                    <DefaultersTable defaulters={data?.data || []} isLoading={isLoading} />
+                    <DefaultersTable
+                        defaulters={data?.data || []}
+                        isLoading={isLoading}
+                        toolbarExtra={
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Select
+                                    size="sm"
+                                    value={academicYearId}
+                                    onChange={(val) => {
+                                        setAcademicYearId(val);
+                                        setPage(1);
+                                    }}
+                                    options={[
+                                        { value: "", label: "All Years" },
+                                        ...academicYears.map((y) => ({ value: y.id, label: String(y.name) }))
+                                    ]}
+                                />
+                                <Select
+                                    size="sm"
+                                    value={classId}
+                                    onChange={(val) => {
+                                        setClassId(val);
+                                        setPage(1);
+                                    }}
+                                    options={[
+                                        { value: "", label: "All Classes" },
+                                        ...classes.map((c) => ({ value: c.id, label: formatClassLabel(c.className) }))
+                                    ]}
+                                />
+                                <Select
+                                    size="sm"
+                                    value={minOverdueDays}
+                                    onChange={(val) => {
+                                        setMinOverdueDays(val);
+                                        setPage(1);
+                                    }}
+                                    options={[
+                                        { value: "", label: "Any Days" },
+                                        { value: "1", label: "1+ days" },
+                                        { value: "7", label: "7+ days" },
+                                        { value: "30", label: "30+ days" }
+                                    ]}
+                                />
+                            </div>
+                        }
+                        serverSide={{
+                            enabled: true,
+                            page: pagination.page,
+                            pageSize: pagination.limit,
+                            totalItems: pagination.total,
+                            totalPages: pagination.totalPages,
+                            searchQuery: search,
+                            isFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearch(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearch("");
+                                setClassId("");
+                                setAcademicYearId("");
+                                setMinOverdueDays("");
+                                setPage(1);
+                            }
+                        }}
+                    />
                 </>
             )}
         </div>

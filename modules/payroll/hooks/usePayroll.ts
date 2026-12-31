@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { extractApiErrorMessage } from "@/interceptors/ApiClient";
 import { payrollService } from "../api/payroll.service";
@@ -12,6 +12,38 @@ export const payrollKeys = {
     runDetails: (id?: number) => ["payroll", "runDetails", id] as const,
     payslip: (id?: number) => ["payroll", "payslip", id] as const
 };
+
+export function useSalaryStructuresPage(params: {
+    instituteId?: number;
+    page?: number;
+    limit?: number;
+    search?: string;
+}) {
+    return useQuery({
+        queryKey: ["payroll", "structures", "paged", params],
+        queryFn: () => payrollService.listStructuresPage(params),
+        enabled: Boolean(params.instituteId),
+        staleTime: 30_000,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false
+    });
+}
+
+export function usePayrollRunsPage(params: {
+    instituteId?: number;
+    page?: number;
+    limit?: number;
+    search?: string;
+}) {
+    return useQuery({
+        queryKey: ["payroll", "runs", "paged", params],
+        queryFn: () => payrollService.listRunsPage(params),
+        enabled: Boolean(params.instituteId),
+        staleTime: 20_000,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false
+    });
+}
 
 export function useSalaryStructures(instituteId?: number) {
     return useQuery({

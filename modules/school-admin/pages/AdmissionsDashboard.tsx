@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { useAuthStore } from "@/store/authStore";
@@ -35,6 +36,13 @@ export default function AdmissionsDashboard() {
     const [selectedSchoolSlug, setSelectedSchoolSlug] = useState<string>("");
     const [selectedSchoolId, setSelectedSchoolId] = useState<number | undefined>(undefined);
     const [selectedYearId, setSelectedYearId] = useState<number | "">("");
+
+    // Server-side table state
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+    const [statusFilter, setStatusFilter] = useState("ALL");
 
     // Drawers states
     const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -82,22 +90,39 @@ export default function AdmissionsDashboard() {
     // Extract classes
     const classes = schoolDetails?.classes || [];
 
-    // 4. Query: Fetch Admissions list
+    // 4. Query: Fetch Admissions list (server-side paginated & searchable)
     const {
-        data: admissions = [],
+        data: admissionsRes,
         isLoading: isAdmissionsLoading,
+        isFetching: isAdmissionsFetching,
         isRefetching: isAdmissionsRefetching,
         refetch: refetchAdmissions
     } = useQuery({
-        queryKey: ["getAdmissionsList", currentYearId, currentSchoolId],
+        queryKey: ["getAdmissionsList", currentYearId, currentSchoolId, page, pageSize, debouncedSearch, statusFilter],
         queryFn: async () => {
-            const response = await ApiClient.get(`${BASE_URL}/addmission/${currentYearId}`, {
-                params: currentSchoolId ? { instituteId: currentSchoolId } : {}
-            });
-            return response.data?.data || [];
+            const params: Record<string, any> = {
+                page,
+                limit: pageSize
+            };
+            if (currentSchoolId) params.instituteId = currentSchoolId;
+            if (debouncedSearch) params.search = debouncedSearch;
+            if (statusFilter !== "ALL") params.status = statusFilter;
+            const response = await ApiClient.get(`${BASE_URL}/addmission/${currentYearId}`, { params });
+            return {
+                data: response.data?.data || [],
+                pagination: response.data?.pagination || {
+                    total: (response.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: !!currentYearId && (isSuperAdmin ? !!currentSchoolId : true)
     });
+    const admissions = admissionsRes?.data || [];
+    const admissionsPagination = admissionsRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     // Mutation: Create Admission Application
     const createAdmissionMutation = useMutation({
@@ -320,6 +345,34 @@ export default function AdmissionsDashboard() {
                     onApproveClick={handleApproveClick}
                     onDelete={handleDelete}
                     onStatusChange={handleStatusChange}
+                    activeStatus={statusFilter}
+                    serverSide={{
+                        enabled: true,
+                        page: admissionsPagination.page,
+                        pageSize: admissionsPagination.limit,
+                        totalItems: admissionsPagination.total,
+                        totalPages: admissionsPagination.totalPages,
+                        searchQuery,
+                        isFetching: isAdmissionsFetching,
+                        onPageChange: setPage,
+                        onPageSizeChange: (newSize) => {
+                            setPageSize(newSize);
+                            setPage(1);
+                        },
+                        onSearchChange: (val) => {
+                            setSearchQuery(val);
+                            setPage(1);
+                        },
+                        onFilterChange: (val) => {
+                            setStatusFilter(val);
+                            setPage(1);
+                        },
+                        onResetFilters: () => {
+                            setSearchQuery("");
+                            setStatusFilter("ALL");
+                            setPage(1);
+                        }
+                    }}
                 />
             )}
 

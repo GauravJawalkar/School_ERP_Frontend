@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { Globe, FileText, Mail, RotateCw } from "lucide-react";
-import { DataTable, DataTableColumn, FilterTabOption } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, FilterTabOption, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 import { Action } from "@/interfaces/interface";
 
 interface Transaction {
@@ -20,6 +20,8 @@ interface SaaSTransactionsTableProps {
     transactions: Transaction[];
     onReconcile: (invoiceId: string) => void;
     onResendInvoice: (invoiceId: string, schoolName: string) => void;
+    activeStatus?: string;
+    serverSide?: ServerSideTableConfig;
 }
 
 const TX_FILTER_TABS: FilterTabOption<Transaction>[] = [
@@ -44,7 +46,9 @@ const TX_FILTER_TABS: FilterTabOption<Transaction>[] = [
 export default function SaaSTransactionsTable({
     transactions = [],
     onReconcile,
-    onResendInvoice
+    onResendInvoice,
+    activeStatus,
+    serverSide
 }: SaaSTransactionsTableProps) {
     const safeTransactions = Array.isArray(transactions) ? transactions : [];
 
@@ -182,6 +186,8 @@ export default function SaaSTransactionsTable({
             searchPlaceholder="Search invoice ID or school..."
             searchKeys={["schoolName", "invoiceId", "schoolSlug"]}
             filterTabs={TX_FILTER_TABS}
+            activeFilter={activeStatus}
+            serverSide={serverSide}
             filterFn={(row, activeFilter) => {
                 if (activeFilter === "PENDING") {
                     return row.status === "UNPAID" || row.status === "PENDING";

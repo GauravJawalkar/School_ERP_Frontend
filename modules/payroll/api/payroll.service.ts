@@ -13,9 +13,26 @@ const URL = `${BASE_URL}/payroll`;
 export const payrollService = {
     async listStructures(instituteId?: number): Promise<SalaryStructureRow[]> {
         const res = await ApiClient.get(`${URL}/structures`, {
-            params: instituteId ? { instituteId } : {}
+            params: instituteId ? { instituteId, all: "true" } : { all: "true" }
         });
         return res.data?.data || [];
+    },
+    async listStructuresPage(params: {
+        instituteId?: number;
+        page?: number;
+        limit?: number;
+        search?: string;
+    }) {
+        const res = await ApiClient.get(`${URL}/structures`, { params });
+        return {
+            data: (res.data?.data || []) as SalaryStructureRow[],
+            pagination: res.data?.pagination || {
+                total: (res.data?.data || []).length,
+                page: params.page || 1,
+                limit: params.limit || 15,
+                totalPages: 1
+            }
+        };
     },
     async upsertStructure(
         staffId: number,
@@ -39,6 +56,23 @@ export const payrollService = {
             params: instituteId ? { instituteId } : {}
         });
         return res.data?.data || [];
+    },
+    async listRunsPage(params: {
+        instituteId?: number;
+        page?: number;
+        limit?: number;
+        search?: string;
+    }) {
+        const res = await ApiClient.get(`${URL}/runs`, { params });
+        return {
+            data: (res.data?.data || []) as PayrollRunRow[],
+            pagination: res.data?.pagination || {
+                total: (res.data?.data || []).length,
+                page: params.page || 1,
+                limit: params.limit || 15,
+                totalPages: 1
+            }
+        };
     },
     async getRunDetails(runId: number): Promise<{ run: PayrollRunRow; payslips: PayslipRow[] }> {
         const res = await ApiClient.get(`${URL}/runs/${runId}`);

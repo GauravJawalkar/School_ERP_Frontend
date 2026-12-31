@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { ApiClient } from "@/interceptors/ApiClient";
 import { BASE_URL } from "@/constants/constants";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
@@ -52,35 +53,85 @@ export function SaaSSubscriptionsPage() {
     const [isCreatePlanOpen, setIsCreatePlanOpen] = useState(false);
     const [planToDelete, setPlanToDelete] = useState<SaaSPlan | null>(null);
     const [billingCycleFilter, setBillingCycleFilter] = useState<"MONTHLY" | "HALF_YEARLY" | "ANNUALLY">("MONTHLY");
+    const [contractsPage, setContractsPage] = useState(1);
+    const [contractsPageSize, setContractsPageSize] = useState(15);
+    const [contractsSearch, setContractsSearch] = useState("");
+    const debouncedContractsSearch = useDebounce(contractsSearch.trim(), 300);
+    const [contractsStatus, setContractsStatus] = useState("ALL");
 
     const queryClient = useQueryClient();
 
-    // ── DATA FETCHING 1: CONTRACTS ──
-    const getAllContracts = async (): Promise<Contract[]> => {
-        const response = await ApiClient.get(`${BASE_URL}/saas/subscriptions`);
-        const rawData = response.data?.data ?? response.data;
-        const list = Array.isArray(rawData) ? rawData : rawData?.subscriptions ?? [];
-
-        return list.map((item: any) => ({
-            contractId: item.contractId || String(item.id),
-            instituteId: item.instituteId,
-            schoolName: item.schoolName || item.instituteName || `School #${item.instituteId}`,
-            schoolSlug: item.schoolSlug || "school",
-            tierName: item.tierName || item.planName || "Standard Plan",
-            billingCycle: item.billingCycle || item.billingPeriod || "MONTHLY",
-            price: Number(item.price || item.amount || 0),
-            billingStatus: item.billingStatus || item.status || "ACTIVE",
-            startDate: item.startDate || new Date().toISOString(),
-            renewalDate: item.renewalDate || item.endDate || new Date().toISOString(),
-            lastPaymentTxId: item.lastPaymentTxId
-        }));
-    };
-
-    const { data: contracts = [], isLoading: isContractsLoading, refetch: refetchContracts } = useQuery({
-        queryKey: ["getAllContracts"],
-        queryFn: getAllContracts,
-        refetchOnWindowFocus: false,
+    const mapContract = (item: any): Contract => ({
+        contractId: item.contractId || String(item.id),
+        instituteId: item.instituteId,
+        schoolName: item.schoolName || item.instituteName || `School #${item.instituteId}`,
+        schoolSlug: item.schoolSlug || "school",
+        tierName: item.tierName || item.planName || "Standard Plan",
+        billingCycle: item.billingCycle || item.billingPeriod || "MONTHLY",
+        price: Number(item.price || item.amount || 0),
+        billingStatus: item.billingStatus || item.status || "ACTIVE",
+        startDate: item.startDate || new Date().toISOString(),
+        renewalDate: item.renewalDate || item.endDate || new Date().toISOString(),
+        lastPaymentTxId: item.lastPaymentTxId
     });
+
+    // Full capped dataset for accurate stats & distribution donut
+    const { data: contracts = [], isLoading: isContractsStatsLoading, refetch: refetchContractsStats } = useQuery<Contract[]>({
+        queryKey: ["getAllContracts", "stats"],
+        queryFn: async () => {
+            const response = await ApiClient.get(`${BASE_URL}/saas/subscriptions`, {
+                params: { all: "true" }
+            });
+            const rawData = response.data?.data ?? response.data;
+            const list = Array.isArray(rawData) ? rawData : rawData?.subscriptions ?? [];
+            return list.map(mapContract);
+        },
+        refetchOnWindowFocus: false
+    });
+
+    // Paginated & globally searched table dataset
+    const {
+        data: contractsRes,
+        isLoading: isContractsTableLoading,
+        isFetching: isContractsTableFetching,
+        refetch: refetchContractsTable
+    } = useQuery({
+        queryKey: ["getAllContracts", contractsPage, contractsPageSize, debouncedContractsSearch, contractsStatus],
+        queryFn: async () => {
+            const params: Record<string, any> = {
+                page: contractsPage,
+                limit: contractsPageSize
+            };
+            if (debouncedContractsSearch) params.search = debouncedContractsSearch;
+            if (contractsStatus !== "ALL") params.status = contractsStatus;
+            const response = await ApiClient.get(`${BASE_URL}/saas/subscriptions`, { params });
+            const rawData = response.data?.data ?? response.data;
+            const list = Array.isArray(rawData) ? rawData : rawData?.subscriptions ?? [];
+            return {
+                data: list.map(mapContract),
+                pagination: response.data?.pagination || {
+                    total: list.length,
+                    page: contractsPage,
+                    limit: contractsPageSize,
+                    totalPages: 1
+                }
+            };
+        },
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false
+    });
+    const isContractsLoading = isContractsStatsLoading && isContractsTableLoading;
+    const pagedContracts = contractsRes?.data || [];
+    const contractsPagination = contractsRes?.pagination || {
+        total: 0,
+        page: contractsPage,
+        limit: contractsPageSize,
+        totalPages: 1
+    };
+    const refetchContracts = () => {
+        refetchContractsStats();
+        refetchContractsTable();
+    };
 
     // ── DATA FETCHING 2: SAAS PLANS ──
     const getSaaSPlans = async (): Promise<SaaSPlan[]> => {
@@ -319,12 +370,40 @@ export function SaaSSubscriptionsPage() {
 
                         {/* Active contract listings registry */}
                         <SaaSActiveContractsTable
-                            contracts={contracts}
+                            contracts={pagedContracts}
                             plans={plans}
+                            activeStatus={contractsStatus}
                             onUpdateContract={(payload) => updateContractMutation.mutateAsync(payload)}
                             onTriggerEmailAlert={(instituteId, name) =>
                                 triggerEmailAlertMutation.mutate({ instituteId, schoolName: name })
                             }
+                            serverSide={{
+                                enabled: true,
+                                page: contractsPagination.page,
+                                pageSize: contractsPagination.limit,
+                                totalItems: contractsPagination.total,
+                                totalPages: contractsPagination.totalPages,
+                                searchQuery: contractsSearch,
+                                isFetching: isContractsTableFetching,
+                                onPageChange: setContractsPage,
+                                onPageSizeChange: (newSize) => {
+                                    setContractsPageSize(newSize);
+                                    setContractsPage(1);
+                                },
+                                onSearchChange: (val) => {
+                                    setContractsSearch(val);
+                                    setContractsPage(1);
+                                },
+                                onFilterChange: (val) => {
+                                    setContractsStatus(val);
+                                    setContractsPage(1);
+                                },
+                                onResetFilters: () => {
+                                    setContractsSearch("");
+                                    setContractsStatus("ALL");
+                                    setContractsPage(1);
+                                }
+                            }}
                         />
                     </div>
                 )}

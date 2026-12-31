@@ -4,29 +4,29 @@ import React, { useMemo } from "react";
 import { Mail, Shield } from "lucide-react";
 import Link from "next/link";
 import { SystemUser } from "../../types/settings.types";
-import { DataTable, DataTableColumn } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 
 interface SchoolUsersTableProps {
     users: SystemUser[];
     onToggleActive: (userId: string, currentStatus: boolean) => void;
+    activeRole?: string;
+    serverSide?: ServerSideTableConfig;
 }
+
+const ROLE_FILTER_TABS = [
+    { label: "All Roles", value: "ALL" },
+    { label: "School Admin", value: "SCHOOL_ADMIN" },
+    { label: "Teacher", value: "TEACHER" },
+    { label: "Staff", value: "STAFF" },
+    { label: "Student", value: "STUDENT" }
+];
 
 export default function SchoolUsersTable({
     users = [],
-    onToggleActive
+    onToggleActive,
+    activeRole,
+    serverSide
 }: SchoolUsersTableProps) {
-    // Dynamic list of unique roles present in current dataset
-    const availableRoles = useMemo(() => {
-        const unique = Array.from(new Set(users.map((u) => u.roleName).filter(Boolean))) as string[];
-        return [
-            { label: "All Roles", value: "ALL" },
-            ...unique.map((role) => ({
-                label: role.replace(/_/g, " "),
-                value: role,
-                countFilter: (u: SystemUser) => u.roleName === role
-            }))
-        ];
-    }, [users]);
 
     const getRoleBadge = (role?: string) => {
         const normalizedRole = (role || "").toUpperCase();
@@ -172,8 +172,10 @@ export default function SchoolUsersTable({
             tableId="settings-school-users-table"
             searchPlaceholder="Search by name, email or ID..."
             searchKeys={["firstName", "lastName", "email", "employeeCode", "phone"]}
-            filterTabs={availableRoles}
+            filterTabs={ROLE_FILTER_TABS}
+            activeFilter={activeRole}
             filterKey="roleName"
+            serverSide={serverSide}
             footerText="System Directory Active"
             emptyState={{
                 icon: <Shield size={24} className="text-black/20" />,

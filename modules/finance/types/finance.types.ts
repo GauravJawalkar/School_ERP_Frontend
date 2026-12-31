@@ -223,6 +223,12 @@ export interface DefaultersResponse {
         totalOverdueAmount: number;
         totalSuggestedFines: number;
     };
+    pagination?: {
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    };
 }
 
 export interface FinanceReportData {

@@ -2,7 +2,8 @@
 
 import React, { useCallback, useState } from "react";
 import { Award, Building2, FileText } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { usePermission } from "@/hooks/usePermission";
 import { ApiClient } from "@/interceptors/ApiClient";
@@ -37,6 +38,10 @@ function CertificatesContent() {
     const [activeTab, setActiveTab] = useState<"issued" | "templates">("issued");
     const [typeFilter, setTypeFilter] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
 
     const [showIssueDrawer, setShowIssueDrawer] = useState(false);
     const [printCertId, setPrintCertId] = useState<number | undefined>();
@@ -59,24 +64,40 @@ function CertificatesContent() {
         refetchOnWindowFocus: false
     });
 
-    const { data: issuedCertificates = [], isLoading: issuedLoading } = useQuery<
-        IssuedCertificateRow[]
-    >({
-        queryKey: ["issuedCertificates", activeSchoolId, typeFilter, statusFilter],
+    const {
+        data: issuedRes,
+        isLoading: issuedLoading,
+        isFetching: issuedFetching
+    } = useQuery({
+        queryKey: ["issuedCertificates", activeSchoolId, typeFilter, statusFilter, page, pageSize, debouncedSearch],
         queryFn: async () => {
             const res = await ApiClient.get(`${BASE_URL}/certificates/issued`, {
                 params: {
                     ...(isSuperAdmin && activeSchoolId ? { instituteId: activeSchoolId } : {}),
                     ...(typeFilter ? { certificateType: typeFilter } : {}),
-                    ...(statusFilter ? { status: statusFilter } : {})
+                    ...(statusFilter ? { status: statusFilter } : {}),
+                    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+                    page,
+                    limit: pageSize
                 }
             });
-            return res.data?.data || [];
+            return {
+                data: (res.data?.data || []) as IssuedCertificateRow[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 20_000,
         refetchOnWindowFocus: false
     });
+    const issuedCertificates = issuedRes?.data || [];
+    const issuedPagination = issuedRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     const handleCreateTemplate = useCallback(() => {
         setEditingTemplate(null);
@@ -174,7 +195,7 @@ function CertificatesContent() {
                         >
                             <Award size={14} /> Issued Certificates
                             <span className="ml-1 px-1.5 py-0.5 rounded-full bg-neutral-100 text-[10px] tabular-nums">
-                                {issuedCertificates.length}
+                                {issuedPagination.total}
                             </span>
                         </button>
                         {canGenerate && (
@@ -203,6 +224,30 @@ function CertificatesContent() {
                             onViewPrint={(id) => setPrintCertId(id)}
                             onRevoke={(row) => setRevokeTarget(row)}
                             onIssueNew={() => setShowIssueDrawer(true)}
+                            serverSide={{
+                                enabled: true,
+                                page: issuedPagination.page,
+                                pageSize: issuedPagination.limit,
+                                totalItems: issuedPagination.total,
+                                totalPages: issuedPagination.totalPages,
+                                searchQuery,
+                                isFetching: issuedFetching,
+                                onPageChange: setPage,
+                                onPageSizeChange: (newSize) => {
+                                    setPageSize(newSize);
+                                    setPage(1);
+                                },
+                                onSearchChange: (val) => {
+                                    setSearchQuery(val);
+                                    setPage(1);
+                                },
+                                onResetFilters: () => {
+                                    setSearchQuery("");
+                                    setTypeFilter("");
+                                    setStatusFilter("");
+                                    setPage(1);
+                                }
+                            }}
                         />
                     ) : (
                         <CertificateTemplatesTable

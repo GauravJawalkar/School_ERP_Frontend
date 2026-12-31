@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { Trash2, AlertTriangle, ArrowUpRight, Check, Eye, BookOpen } from "lucide-react";
 import { Action } from "@/interfaces/interface";
-import { DataTable, DataTableColumn, FilterTabOption } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, FilterTabOption, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 
 interface AdmissionApplication {
     id: number;
@@ -27,6 +27,8 @@ interface AdmissionsTableProps {
     onApproveClick: (app: AdmissionApplication) => void;
     onDelete: (app: AdmissionApplication) => void;
     onStatusChange: (id: number, status: string) => void;
+    activeStatus?: string;
+    serverSide?: ServerSideTableConfig;
 }
 
 const STATUS_FILTERS: FilterTabOption<AdmissionApplication>[] = [
@@ -42,7 +44,9 @@ export default function AdmissionsTable({
     onView,
     onApproveClick,
     onDelete,
-    onStatusChange
+    onStatusChange,
+    activeStatus,
+    serverSide
 }: AdmissionsTableProps) {
     const formatDate = (dateStr: string) => {
         try {
@@ -187,7 +191,9 @@ export default function AdmissionsTable({
             searchPlaceholder="Search by student name, class or phone..."
             searchKeys={["name", "parentPhoneNo", "className", "board"]}
             filterTabs={STATUS_FILTERS}
+            activeFilter={activeStatus}
             filterKey="applicationStatus"
+            serverSide={serverSide}
             actions={getRowActions}
             footerText="Institute Admission Office"
             emptyState={{

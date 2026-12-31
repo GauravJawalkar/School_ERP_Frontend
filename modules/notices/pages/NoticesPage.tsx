@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { Building2, Plus, Pin, Pencil, Trash2, Loader2 } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, Plus, Pin, Pencil, Trash2, Loader2, Search } from "lucide-react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
+import { DataTablePagination } from "@/shared_components/Commons/DataTable/DataTablePagination";
 import toast from "react-hot-toast";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import { CanAccess } from "@/shared_components/Auth/CanAccess";
@@ -32,24 +34,42 @@ function NoticesContent() {
     } = useOperationsSchoolContext();
 
     const [audienceFilter, setAudienceFilter] = useState("");
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
     const [showDrawer, setShowDrawer] = useState(false);
     const [editing, setEditing] = useState<NoticeRecord | null>(null);
 
-    const { data: notices = [], isLoading } = useQuery<NoticeRecord[]>({
-        queryKey: ["notices", activeSchoolId, audienceFilter],
+    const { data: noticesRes, isLoading } = useQuery({
+        queryKey: ["notices", activeSchoolId, audienceFilter, page, pageSize, debouncedSearch],
         queryFn: async () => {
             const res = await ApiClient.get(`${BASE_URL}/notices`, {
                 params: {
                     instituteId: activeSchoolId,
-                    ...(audienceFilter ? { audience: audienceFilter } : {})
+                    ...(audienceFilter ? { audience: audienceFilter } : {}),
+                    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+                    page,
+                    limit: pageSize
                 }
             });
-            return res.data?.data || [];
+            return {
+                data: (res.data?.data || []) as NoticeRecord[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 20_000,
         refetchOnWindowFocus: false
     });
+    const notices = noticesRes?.data || [];
+    const noticesPagination = noticesRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     const deleteMutation = useMutation({
         mutationFn: async (id: number) => ApiClient.delete(`${BASE_URL}/notices/${id}`),
@@ -88,10 +108,26 @@ function NoticesContent() {
                     )}
                     {activeSchoolId && (
                         <>
+                            <div className="relative">
+                                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-black/40 pointer-events-none" />
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => {
+                                        setSearchQuery(e.target.value);
+                                        setPage(1);
+                                    }}
+                                    placeholder="Search notices..."
+                                    className="h-9 pl-8 pr-3 w-48 rounded-lg border border-light-border bg-white text-xs text-black placeholder:text-black/40 outline-none focus:ring-2 focus:ring-black/10"
+                                />
+                            </div>
                             <Select
                                 size="sm"
                                 value={audienceFilter}
-                                onChange={setAudienceFilter}
+                                onChange={(val) => {
+                                    setAudienceFilter(val);
+                                    setPage(1);
+                                }}
                                 options={[
                                     { value: "", label: "All Audiences" },
                                     { value: "ALL", label: "Everyone" },
@@ -207,6 +243,19 @@ function NoticesContent() {
                             </p>
                         </div>
                     ))}
+                    <div className="bg-white border border-light-border rounded-xl overflow-hidden">
+                        <DataTablePagination
+                            currentPage={noticesPagination.page}
+                            totalPages={noticesPagination.totalPages}
+                            totalItems={noticesPagination.total}
+                            pageSize={noticesPagination.limit}
+                            onPageChange={setPage}
+                            onPageSizeChange={(newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            }}
+                        />
+                    </div>
                 </div>
             )}
 

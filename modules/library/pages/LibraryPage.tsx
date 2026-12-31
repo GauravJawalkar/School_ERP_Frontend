@@ -12,7 +12,8 @@ import {
     RotateCcw,
     Settings2
 } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import toast from "react-hot-toast";
 import {
     BarChart,
@@ -80,6 +81,17 @@ function LibraryContent() {
         defaultLoanDays: 14
     });
 
+    // Server-side pagination & search states for Books & Issues
+    const [booksPage, setBooksPage] = useState(1);
+    const [booksPageSize, setBooksPageSize] = useState(15);
+    const [booksSearch, setBooksSearch] = useState("");
+    const debouncedBooksSearch = useDebounce(booksSearch.trim(), 300);
+
+    const [issuesPage, setIssuesPage] = useState(1);
+    const [issuesPageSize, setIssuesPageSize] = useState(15);
+    const [issuesSearch, setIssuesSearch] = useState("");
+    const debouncedIssuesSearch = useDebounce(issuesSearch.trim(), 300);
+
     const params = isSuperAdmin && activeSchoolId ? { instituteId: activeSchoolId } : {};
 
     const { data: settings = { finePerDay: 5, maxFine: 500, defaultLoanDays: 14 } } =
@@ -94,27 +106,71 @@ function LibraryContent() {
             refetchOnWindowFocus: false
         });
 
-    const { data: books = [], isLoading: booksLoading } = useQuery<LibraryBook[]>({
-        queryKey: ["library", "books", activeSchoolId],
+    const {
+        data: booksRes,
+        isLoading: booksLoading,
+        isFetching: booksFetching
+    } = useQuery({
+        queryKey: ["library", "books", activeSchoolId, booksPage, booksPageSize, debouncedBooksSearch],
         queryFn: async () => {
-            const res = await ApiClient.get(`${BASE_URL}/library/books`, { params });
-            return res.data?.data || [];
+            const res = await ApiClient.get(`${BASE_URL}/library/books`, {
+                params: {
+                    ...params,
+                    page: booksPage,
+                    limit: booksPageSize,
+                    ...(debouncedBooksSearch ? { search: debouncedBooksSearch } : {})
+                }
+            });
+            return {
+                data: (res.data?.data || []) as LibraryBook[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page: booksPage,
+                    limit: booksPageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 20_000,
         refetchOnWindowFocus: false
     });
+    const books = booksRes?.data || [];
+    const booksPagination = booksRes?.pagination || { total: 0, page: booksPage, limit: booksPageSize, totalPages: 1 };
 
-    const { data: issues = [], isLoading: issuesLoading } = useQuery<LibraryIssue[]>({
-        queryKey: ["library", "issues", activeSchoolId],
+    const {
+        data: issuesRes,
+        isLoading: issuesLoading,
+        isFetching: issuesFetching
+    } = useQuery({
+        queryKey: ["library", "issues", activeSchoolId, issuesPage, issuesPageSize, debouncedIssuesSearch],
         queryFn: async () => {
-            const res = await ApiClient.get(`${BASE_URL}/library/issues`, { params });
-            return res.data?.data || [];
+            const res = await ApiClient.get(`${BASE_URL}/library/issues`, {
+                params: {
+                    ...params,
+                    page: issuesPage,
+                    limit: issuesPageSize,
+                    ...(debouncedIssuesSearch ? { search: debouncedIssuesSearch } : {})
+                }
+            });
+            return {
+                data: (res.data?.data || []) as LibraryIssue[],
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data || []).length,
+                    page: issuesPage,
+                    limit: issuesPageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 20_000,
         refetchOnWindowFocus: false
     });
+    const issues = issuesRes?.data || [];
+    const issuesPagination = issuesRes?.pagination || { total: 0, page: issuesPage, limit: issuesPageSize, totalPages: 1 };
 
     const { data: report } = useQuery<LibraryReportData>({
         queryKey: ["library", "report", activeSchoolId],
@@ -450,7 +506,29 @@ function LibraryContent() {
                             columns={bookColumns}
                             isLoading={booksLoading}
                             getRowId={(r) => r.id}
-                            searchKeys={["title", "author", "isbn", "category"]}
+                            searchPlaceholder="Search title, author, ISBN, category..."
+                            serverSide={{
+                                enabled: true,
+                                page: booksPagination.page,
+                                pageSize: booksPagination.limit,
+                                totalItems: booksPagination.total,
+                                totalPages: booksPagination.totalPages,
+                                searchQuery: booksSearch,
+                                isFetching: booksFetching,
+                                onPageChange: setBooksPage,
+                                onPageSizeChange: (newSize) => {
+                                    setBooksPageSize(newSize);
+                                    setBooksPage(1);
+                                },
+                                onSearchChange: (val) => {
+                                    setBooksSearch(val);
+                                    setBooksPage(1);
+                                },
+                                onResetFilters: () => {
+                                    setBooksSearch("");
+                                    setBooksPage(1);
+                                }
+                            }}
                             primaryAction={
                                 canAddBook
                                     ? {
@@ -517,7 +595,29 @@ function LibraryContent() {
                             columns={issueColumns}
                             isLoading={issuesLoading}
                             getRowId={(r) => r.id}
-                            searchKeys={["bookTitle", "borrowerName", "isbn"]}
+                            searchPlaceholder="Search book, ISBN, student, or staff..."
+                            serverSide={{
+                                enabled: true,
+                                page: issuesPagination.page,
+                                pageSize: issuesPagination.limit,
+                                totalItems: issuesPagination.total,
+                                totalPages: issuesPagination.totalPages,
+                                searchQuery: issuesSearch,
+                                isFetching: issuesFetching,
+                                onPageChange: setIssuesPage,
+                                onPageSizeChange: (newSize) => {
+                                    setIssuesPageSize(newSize);
+                                    setIssuesPage(1);
+                                },
+                                onSearchChange: (val) => {
+                                    setIssuesSearch(val);
+                                    setIssuesPage(1);
+                                },
+                                onResetFilters: () => {
+                                    setIssuesSearch("");
+                                    setIssuesPage(1);
+                                }
+                            }}
                             actions={(row) => [
                                 ...(canReturn && row.status === "ISSUED"
                                     ? [

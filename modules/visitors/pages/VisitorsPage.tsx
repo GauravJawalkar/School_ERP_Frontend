@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { Building2, Download, LogOut, Plus, Trash2, UserCheck } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import toast from "react-hot-toast";
 import { RouteGuard } from "@/shared_components/Auth/RouteGuard";
 import {
@@ -45,22 +46,40 @@ function VisitorsContent() {
 
     const [statusFilter, setStatusFilter] = useState("");
     const [showDrawer, setShowDrawer] = useState(false);
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
+    const [searchQuery, setSearchQuery] = useState("");
+    const debouncedSearch = useDebounce(searchQuery.trim(), 300);
 
-    const { data, isLoading } = useQuery<VisitorListResponse>({
-        queryKey: ["visitors", activeSchoolId, statusFilter],
+    const { data: visitorsRes, isLoading, isFetching } = useQuery({
+        queryKey: ["visitors", activeSchoolId, statusFilter, page, pageSize, debouncedSearch],
         queryFn: async () => {
             const res = await ApiClient.get(`${BASE_URL}/visitors`, {
                 params: {
                     ...(isSuperAdmin && activeSchoolId ? { instituteId: activeSchoolId } : {}),
-                    ...(statusFilter ? { status: statusFilter } : {})
+                    ...(statusFilter ? { status: statusFilter } : {}),
+                    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+                    page,
+                    limit: pageSize
                 }
             });
-            return res.data?.data;
+            return {
+                data: (res.data?.data || { kpis: { todayTotal: 0, currentlyInside: 0, checkedOutToday: 0 }, items: [] }) as VisitorListResponse,
+                pagination: res.data?.pagination || {
+                    total: (res.data?.data?.items || []).length,
+                    page,
+                    limit: pageSize,
+                    totalPages: 1
+                }
+            };
         },
+        placeholderData: keepPreviousData,
         enabled: Boolean(activeSchoolId),
         staleTime: 15_000,
         refetchOnWindowFocus: false
     });
+    const data = visitorsRes?.data;
+    const pagination = visitorsRes?.pagination || { total: 0, page, limit: pageSize, totalPages: 1 };
 
     const checkoutMutation = useMutation({
         mutationFn: (id: number) => ApiClient.patch(`${BASE_URL}/visitors/${id}/checkout`, {}),
@@ -241,7 +260,30 @@ function VisitorsContent() {
                         columns={columns}
                         isLoading={isLoading}
                         getRowId={(r) => r.id}
-                        searchKeys={["visitorName", "phone", "hostName", "badgeNo"]}
+                        searchPlaceholder="Search visitor, phone, host, or badge..."
+                        serverSide={{
+                            enabled: true,
+                            page: pagination.page,
+                            pageSize: pagination.limit,
+                            totalItems: pagination.total,
+                            totalPages: pagination.totalPages,
+                            searchQuery,
+                            isFetching,
+                            onPageChange: setPage,
+                            onPageSizeChange: (newSize) => {
+                                setPageSize(newSize);
+                                setPage(1);
+                            },
+                            onSearchChange: (val) => {
+                                setSearchQuery(val);
+                                setPage(1);
+                            },
+                            onResetFilters: () => {
+                                setSearchQuery("");
+                                setStatusFilter("");
+                                setPage(1);
+                            }
+                        }}
                         primaryAction={
                             canLog
                                 ? {

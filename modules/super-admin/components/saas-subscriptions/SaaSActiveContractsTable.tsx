@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Globe, Mail, Sliders, FileText } from "lucide-react";
 import SaaSContractDrawer from "./SaaSContractDrawer";
-import { DataTable, DataTableColumn, FilterTabOption } from "@/shared_components/Commons/DataTable";
+import { DataTable, DataTableColumn, FilterTabOption, ServerSideTableConfig } from "@/shared_components/Commons/DataTable";
 import { Action } from "@/interfaces/interface";
 
 interface Contract {
@@ -25,6 +25,8 @@ interface SaaSActiveContractsTableProps {
     plans: any[];
     onUpdateContract: (payload: any) => Promise<any> | void;
     onTriggerEmailAlert: (instituteId: number, schoolName: string) => void;
+    activeStatus?: string;
+    serverSide?: ServerSideTableConfig;
 }
 
 const getPlanStyles = (tier: string = "") => {
@@ -51,7 +53,9 @@ export default function SaaSActiveContractsTable({
     contracts = [],
     plans = [],
     onUpdateContract,
-    onTriggerEmailAlert
+    onTriggerEmailAlert,
+    activeStatus,
+    serverSide
 }: SaaSActiveContractsTableProps) {
     const [selectedContract, setSelectedContract] = useState<Contract | null>(null);
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -199,7 +203,9 @@ export default function SaaSActiveContractsTable({
                 searchPlaceholder="Search active client contracts..."
                 searchKeys={["schoolName", "tierName", "schoolSlug"]}
                 filterTabs={CONTRACT_FILTERS}
+                activeFilter={activeStatus}
                 filterKey="billingStatus"
+                serverSide={serverSide}
                 actions={getRowActions}
                 actionColumnHeader="Action"
                 footerText="SaaS Contracts Registry"

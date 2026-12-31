@@ -6,7 +6,8 @@ import {
     SortConfig,
     SortDirection,
     FilterTabOption,
-    PaginationConfig
+    PaginationConfig,
+    ServerSideTableConfig
 } from "./DataTableTypes";
 import { useTableColumns, TableColumnOption } from "@/hooks/useTableColumns";
 
@@ -31,6 +32,9 @@ export interface UseDataTableOptions<T> {
 
     // Pagination options
     pagination?: PaginationConfig | false;
+
+    // Optional server-side mode (skips client-side search, tab filter, and slicing)
+    serverSide?: ServerSideTableConfig;
 
     // Selection options
     selectable?: boolean;
@@ -61,10 +65,14 @@ export function useDataTable<T>({
     filterFn,
     initialFilter = "ALL",
     defaultSort,
-    pagination = { enabled: true, pageSize: 15, pageSizeOptions: [10, 15, 25, 50, 100] }
+    pagination = { enabled: true, pageSize: 15, pageSizeOptions: [10, 15, 25, 50, 100] },
+    serverSide
 }: UseDataTableOptions<T>) {
+    const isServerSide = Boolean(serverSide && (serverSide.enabled ?? true));
+
     // 1. Search State
-    const [searchQuery, setSearchQuery] = useState("");
+    const [internalSearchQuery, setInternalSearchQuery] = useState("");
+    const searchQuery = isServerSide ? (serverSide?.searchQuery ?? internalSearchQuery) : internalSearchQuery;
 
     // 2. Filter Tab State
     const [activeFilter, setActiveFilter] = useState(initialFilter);
@@ -73,11 +81,15 @@ export function useDataTable<T>({
     const [sortConfig, setSortConfig] = useState<SortConfig | null>(defaultSort || null);
 
     // 4. Pagination State
-    const isPaginationEnabled = pagination !== false && (pagination.enabled ?? true);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [pageSize, setPageSize] = useState(
+    const isPaginationEnabled = isServerSide
+        ? true
+        : pagination !== false && (pagination.enabled ?? true);
+    const [internalPage, setInternalPage] = useState(1);
+    const [internalPageSize, setInternalPageSize] = useState(
         (pagination && typeof pagination === "object" && pagination.pageSize) ? pagination.pageSize : 15
     );
+    const currentPage = isServerSide ? (serverSide?.page || 1) : internalPage;
+    const pageSize = isServerSide ? (serverSide?.pageSize || 15) : internalPageSize;
 
     // 5. Selection State
     const [selectedIds, setSelectedIds] = useState<Set<string | number>>(new Set());
@@ -112,6 +124,8 @@ export function useDataTable<T>({
 
         return filterTabs.map((tab) => {
             if (tab.count !== undefined) return tab;
+            // In server-side mode, never display misleading page-scoped counts
+            if (isServerSide) return tab;
 
             if (tab.value === "ALL") {
                 return { ...tab, count: data.length };
@@ -128,10 +142,11 @@ export function useDataTable<T>({
 
             return { ...tab, count };
         });
-    }, [data, filterTabs, filterKey, filterFn]);
+    }, [data, filterTabs, filterKey, filterFn, isServerSide]);
 
-    // Pipeline Step 2: Global Search Filtering
+    // Pipeline Step 2: Global Search Filtering (skipped in server-side mode)
     const searchFilteredData = useMemo(() => {
+        if (isServerSide) return data;
         const query = searchQuery.trim().toLowerCase();
         if (!query) return data;
 
@@ -160,10 +175,11 @@ export function useDataTable<T>({
                 return String(val).toLowerCase().includes(query);
             });
         });
-    }, [data, searchQuery, searchFn, searchKeys, columns]);
+    }, [data, searchQuery, searchFn, searchKeys, columns, isServerSide]);
 
-    // Pipeline Step 3: Tab / Category Filtering
+    // Pipeline Step 3: Tab / Category Filtering (skipped in server-side mode)
     const tabFilteredData = useMemo(() => {
+        if (isServerSide) return searchFilteredData;
         if (!activeFilter || activeFilter === "ALL") {
             return searchFilteredData;
         }
@@ -184,7 +200,7 @@ export function useDataTable<T>({
         }
 
         return searchFilteredData;
-    }, [searchFilteredData, activeFilter, filterFn, filterKey, filterTabs]);
+    }, [searchFilteredData, activeFilter, filterFn, filterKey, filterTabs, isServerSide]);
 
     // Pipeline Step 4: Sorting
     const sortedData = useMemo(() => {
@@ -231,16 +247,20 @@ export function useDataTable<T>({
         return sorted;
     }, [tabFilteredData, sortConfig, columns]);
 
-    // Pipeline Step 5: Pagination Slicing
-    const totalItems = sortedData.length;
-    const totalPages = isPaginationEnabled ? Math.max(1, Math.ceil(totalItems / pageSize)) : 1;
-    const safeCurrentPage = Math.min(currentPage, totalPages);
+    // Pipeline Step 5: Pagination Slicing (skipped in server-side mode)
+    const totalItems = isServerSide ? (serverSide?.totalItems ?? 0) : sortedData.length;
+    const totalPages = isServerSide
+        ? Math.max(1, serverSide?.totalPages ?? 1)
+        : isPaginationEnabled
+            ? Math.max(1, Math.ceil(totalItems / pageSize))
+            : 1;
+    const safeCurrentPage = isServerSide ? currentPage : Math.min(currentPage, totalPages);
 
     const paginatedData = useMemo(() => {
-        if (!isPaginationEnabled) return sortedData;
+        if (isServerSide || !isPaginationEnabled) return sortedData;
         const start = (safeCurrentPage - 1) * pageSize;
         return sortedData.slice(start, start + pageSize);
-    }, [sortedData, isPaginationEnabled, safeCurrentPage, pageSize]);
+    }, [sortedData, isServerSide, isPaginationEnabled, safeCurrentPage, pageSize]);
 
     // ─── SORTING CONTROLS ─────────────────────────────────────────────
     const toggleSort = useCallback((columnId: string) => {
@@ -305,31 +325,69 @@ export function useDataTable<T>({
     }, []);
 
     // ─── PAGINATION CONTROLS ──────────────────────────────────────────
-    const handlePageChange = useCallback((page: number) => {
-        setCurrentPage(page);
-    }, []);
+    const handlePageChange = useCallback(
+        (page: number) => {
+            if (isServerSide) {
+                serverSide?.onPageChange(page);
+            } else {
+                setInternalPage(page);
+            }
+        },
+        [isServerSide, serverSide]
+    );
 
-    const handlePageSizeChange = useCallback((newPageSize: number) => {
-        setPageSize(newPageSize);
-        setCurrentPage(1);
-    }, []);
+    const handlePageSizeChange = useCallback(
+        (newPageSize: number) => {
+            if (isServerSide) {
+                serverSide?.onPageSizeChange(newPageSize);
+            } else {
+                setInternalPageSize(newPageSize);
+                setInternalPage(1);
+            }
+        },
+        [isServerSide, serverSide]
+    );
 
     // ─── SEARCH & FILTER CONTROLS ─────────────────────────────────────
-    const handleSearchChange = useCallback((query: string) => {
-        setSearchQuery(query);
-        setCurrentPage(1); // Reset to page 1 on new search without useEffect!
-    }, []);
+    const handleSearchChange = useCallback(
+        (query: string) => {
+            setInternalSearchQuery(query);
+            if (isServerSide) {
+                serverSide?.onSearchChange?.(query);
+            } else {
+                setInternalPage(1); // Reset to page 1 on new search without useEffect!
+            }
+        },
+        [isServerSide, serverSide]
+    );
 
-    const handleFilterChange = useCallback((filter: string) => {
-        setActiveFilter(filter);
-        setCurrentPage(1); // Reset to page 1 on filter tab change without useEffect!
-    }, []);
+    const handleFilterChange = useCallback(
+        (filter: string) => {
+            setActiveFilter(filter);
+            if (isServerSide) {
+                serverSide?.onFilterChange?.(filter);
+            } else {
+                setInternalPage(1); // Reset to page 1 on filter tab change without useEffect!
+            }
+        },
+        [isServerSide, serverSide]
+    );
 
     const resetFilters = useCallback(() => {
-        setSearchQuery("");
+        setInternalSearchQuery("");
         setActiveFilter(initialFilter);
-        setCurrentPage(1);
-    }, [initialFilter]);
+        if (isServerSide) {
+            if (serverSide?.onResetFilters) {
+                serverSide.onResetFilters();
+            } else {
+                serverSide?.onSearchChange?.("");
+                serverSide?.onFilterChange?.(initialFilter);
+                serverSide?.onPageChange(1);
+            }
+        } else {
+            setInternalPage(1);
+        }
+    }, [initialFilter, isServerSide, serverSide]);
 
     const hasActiveFilters = Boolean(searchQuery.trim() || activeFilter !== "ALL");
 
