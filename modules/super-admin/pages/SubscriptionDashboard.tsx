@@ -90,7 +90,7 @@ export function SubscriptionDashboard() {
 
   return (
     <CanAccess role="SUPER_ADMIN">
-      <div className="space-y-7 max-w-7xl mx-auto pb-10">
+      <div className="space-y-7 pb-10">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-light-border pb-5">
           <div>
             <h1 className="text-xl font-bold text-black">Subscription Tiers & Licensing</h1>

@@ -48,7 +48,7 @@ export default function AddStudentPage() {
                 </div>
 
                 {isSuperAdmin && (
-                    <div className="max-w-3xl mx-auto p-4 bg-white border border-light-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                    <div className="p-4 bg-white border border-light-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                         <span className="text-xs font-semibold text-black/75">Select Campus</span>
                         <Select
                             size="sm"
@@ -64,7 +64,7 @@ export default function AddStudentPage() {
                 )}
 
                 {needsSchoolSelection ? (
-                    <div className="max-w-3xl mx-auto h-[35vh] flex flex-col items-center justify-center border border-dashed border-light-border rounded-xl p-8 bg-neutral-50/20 text-center">
+                    <div className="h-[35vh] flex flex-col items-center justify-center border border-dashed border-light-border rounded-xl p-8 bg-neutral-50/20 text-center">
                         <Landmark size={34} className="text-black/20 mb-2" />
                         <p className="text-xs font-semibold text-black">
                             Pick a campus first to load its classes and academic years.

@@ -132,7 +132,7 @@ export default function CreateStudentForm({
     };
 
     return (
-        <div className="bg-white border border-light-border rounded-xl p-6 shadow-xs max-w-3xl mx-auto space-y-8">
+        <div className="bg-white border border-light-border rounded-xl p-6 shadow-xs space-y-8">
             <StepIndicator steps={STEPS} current={step} />
 
             <form
