@@ -152,7 +152,7 @@ export function AppToaster() {
                             <div
                                 role={isError ? "alert" : "status"}
                                 aria-live={isError ? "assertive" : "polite"}
-                                className={`group relative overflow-hidden min-w-[260px] max-w-[380px] w-full bg-white/95 backdrop-blur-md border rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out ${
+                                className={`group relative overflow-hidden min-w-65 max-w-95 w-full bg-white/95 backdrop-blur-md border rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-200 ease-out ${
                                     isError ? "border-rose-200/80" : "border-light-border"
                                 } ${
                                     t.visible
@@ -180,7 +180,7 @@ export function AppToaster() {
                                 </div>
 
                                 {!isLoading && Number.isFinite(durationMs) && durationMs > 0 && (
-                                    <div className="h-[2px] w-full bg-neutral-100/80 overflow-hidden">
+                                    <div className="h-0.5 w-full bg-neutral-100/80 overflow-hidden">
                                         <div
                                             key={t.id}
                                             className={`h-full origin-left group-hover:[animation-play-state:paused] ${
