@@ -16,7 +16,7 @@ import toast from "react-hot-toast";
 
 export function useSchoolsList() {
     return useQuery({
-        queryKey: [SETTINGS_QUERY_KEYS.ALL_SCHOOLS],
+        queryKey: [SETTINGS_QUERY_KEYS.ALL_SCHOOLS, "summary"],
         queryFn: settingsService.getAllSchools,
         refetchOnWindowFocus: false,
     });

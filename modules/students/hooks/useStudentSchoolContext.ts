@@ -26,16 +26,18 @@ export function useStudentSchoolContext(override?: SchoolContextOverride) {
 
     const [selectedSchoolSlug, setSelectedSchoolSlug] = useState<string>("");
 
-    const { data: schools = [], isLoading: isSchoolsLoading } = useQuery<SchoolOption[]>({
+    const { data: schools = [], isLoading: isSchoolsLoading } = useQuery<any[], Error, SchoolOption[]>({
         queryKey: ["getSchoolsSettingsList"],
         queryFn: async () => {
             const res = await ApiClient.get(`${BASE_URL}/institute/allSchools`);
-            return (res.data?.data || []).map((s: any) => ({
+            return res.data?.data || [];
+        },
+        select: (rows) =>
+            (rows || []).map((s: any) => ({
                 schoolId: Number(s.schoolId || s.id),
                 schoolName: s.schoolName || s.name || "School",
                 schoolSlug: s.schoolSlug || s.slug || ""
-            }));
-        },
+            })),
         enabled: isSuperAdmin,
         staleTime: 60_000,
         refetchOnWindowFocus: false

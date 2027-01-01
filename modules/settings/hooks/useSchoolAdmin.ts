@@ -14,7 +14,7 @@ import {
 import toast from "react-hot-toast";
 
 export const SCHOOL_ADMIN_QUERY_KEYS = {
-  SCHOOLS_LIST: ["getSchoolsSettingsList"],
+  SCHOOLS_LIST: ["getSchoolsSettingsList", "summary"],
   SCHOOL_DETAILS: (slug: string) => ["getSchoolDetails", slug],
   ACADEMIC_YEARS: (schoolId: number) => ["getAcademicYearsList", schoolId],
   FEE_HEADS: (schoolId: number) => ["getFeeHeadsList", schoolId],
@@ -74,7 +74,7 @@ export function useSchoolAdminMutations(options?: {
       settingsService.updateSchoolStatus(slug, status),
     onSuccess: (_, variables) => {
       toast.success(`Institute status updated to ${variables.status}`);
-      queryClient.invalidateQueries({ queryKey: SCHOOL_ADMIN_QUERY_KEYS.SCHOOLS_LIST });
+      queryClient.invalidateQueries({ queryKey: ["getSchoolsSettingsList"] });
       if (variables.slug === slug) {
         invalidateSchoolDetails();
       }
