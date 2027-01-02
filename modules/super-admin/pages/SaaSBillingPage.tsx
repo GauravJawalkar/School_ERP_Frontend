@@ -14,7 +14,7 @@ import LoadingSpinner from "@/shared_components/Commons/LoadingSpinner";
 import SaaSBillingStats from "../components/saas-billing/SaaSBillingStats";
 import SaaSBillingHistoryChart from "../components/saas-billing/SaaSBillingHistoryChart";
 import SaaSTransactionsTable from "../components/saas-billing/SaaSTransactionsTable";
-import SaaSInvoiceDrawer from "../components/saas-billing/SaaSInvoiceDrawer";
+import SaaSInvoiceDrawer, { type ManualInvoicePayload } from "../components/saas-billing/SaaSInvoiceDrawer";
 
 interface Transaction {
     invoiceId: string;
@@ -133,7 +133,7 @@ export function SaaSBillingPage() {
 
     // 3. Mutation: Manually issue statement
     const generateInvoiceMutation = useMutation({
-        mutationFn: async (newInvoice: Transaction) => {
+        mutationFn: async (newInvoice: ManualInvoicePayload) => {
             const res = await ApiClient.post(`${BASE_URL}/saas/billing/issue`, newInvoice);
             return res.data;
         },
@@ -230,7 +230,8 @@ export function SaaSBillingPage() {
                 <SaaSInvoiceDrawer
                     isOpen={isDrawerOpen}
                     onClose={() => setIsDrawerOpen(false)}
-                    onGenerate={(newInv) => generateInvoiceMutation.mutate(newInv)}
+                    isPending={generateInvoiceMutation.isPending}
+                    onGenerate={(newInv) => generateInvoiceMutation.mutateAsync(newInv)}
                 />
 
             </div>
